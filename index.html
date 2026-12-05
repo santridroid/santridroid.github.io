@@ -1864,7 +1864,15 @@
 
 
     // ================= PENGATURAN AWAL =================
-    const DEFAULT_USERS = ["UMAM", "YANTO", "MIA", "NAZILA", "MAHFUDZ", "MIFTAH"];
+    const USER_RENAME_MAP = {
+        "MIA": "BUSTANUL",
+        "BUSTANUL": "MIA",
+        "NAZILA": "DAVIN",
+        "MIFTAH": "KARIM",
+        "AMBIYA": "JAHID",
+        "HANI": "FATIH"
+    };
+    const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "DAVIN", "MAHFUDZ", "KARIM", "UBAYD", "FATIH", "JAHID", "MAMBAUS", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
     let dynamicUsers = [...DEFAULT_USERS]; 
     
     let WORKER_URL = localStorage.getItem('xurel_worker_url') || "https://sms.laivia-agassy.workers.dev"; 
@@ -1923,15 +1931,31 @@
 
     function initUserDropdown() {
         isUserLocked = localStorage.getItem('xurel_user_locked') === 'true';
+        const LEGACY_SAVED_USER_MAP = {
+            "NAZILA": "DAVIN",
+            "MIFTAH": "KARIM",
+            "AMBIYA": "JAHID",
+            "HANI": "FATIH"
+        };
         const savedUser = localStorage.getItem('xurel_selected_user');
-        if(savedUser) currentUser = savedUser;
+        if(savedUser) {
+            const upperSaved = savedUser.toUpperCase();
+            currentUser = LEGACY_SAVED_USER_MAP[upperSaved] || upperSaved;
+            if (currentUser !== upperSaved) localStorage.setItem('xurel_selected_user', currentUser);
+        }
 
         const savedProvider = localStorage.getItem('xurel_provider');
         if(savedProvider) document.getElementById('provider-selector').value = savedProvider;
 
         db.ref('custom_users').on('value', snap => {
             const customUsers = snap.val() ? Object.values(snap.val()) : [];
-            dynamicUsers = [...new Set([...DEFAULT_USERS, ...customUsers])];
+            const mappedCustom = customUsers
+                .map(u => {
+                    const upper = String(u || '').trim().toUpperCase();
+                    return USER_RENAME_MAP[upper] || upper;
+                })
+                .filter(u => u.length > 0);
+            dynamicUsers = [...new Set([...DEFAULT_USERS, ...mappedCustom])];
             updateDropdownUI();
         }, err => {
             console.error("Error membaca custom_users dari Firebase:", err);
@@ -2038,7 +2062,15 @@
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
         toast.className = 'otp-toast';
-        toast.innerHTML = `<i class="fa-solid fa-bell"></i> OTP: <span>${otpCode}</span>`;
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-bell';
+        const label = document.createTextNode(' OTP: ');
+        const span = document.createElement('span');
+        span.style.wordBreak = 'break-all';
+        span.textContent = otpCode;
+        toast.appendChild(icon);
+        toast.appendChild(label);
+        toast.appendChild(span);
         container.appendChild(toast);
         playNotifSound();
         setTimeout(() => { toast.remove(); }, 5000);
@@ -3172,11 +3204,13 @@
     async function fetchWorker(path, options = {}) {
         const provider = document.getElementById('provider-selector').value || "smscode";
         const srvHeader = currentTargetService === 'wa' ? 'wa' : 'ka';
-        return fetch(`${WORKER_URL}${path}`, { 
+        const sep = path.includes('?') ? '&' : '?';
+        return fetch(`${WORKER_URL}${path}${sep}site=index`, { 
             ...options, 
             headers: { 
                 ...options.headers, 
                 "X-User-Name": currentUser, 
+                "X-Client-Site": "index",
                 "X-Provider": provider,
                 "X-Hero-Service": srvHeader
             } 
@@ -3386,14 +3420,25 @@
             const res = await fetchWorker(`/create-order`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ product_id: pid }) });
             const j = await res.json();
             if(j.success) {
-                const o = j.data.orders[0]; 
-                // Di sini penyimpanan key localStorage akan menggunakan NAMA USER yang sedang dipilih, contoh: YANTO_phone_123
-                localStorage.setItem(`${currentUser}_phone_${o.id}`, o.phone_number); 
-                localStorage.setItem(`${currentUser}_price_${o.id}`, price);
-                localStorage.setItem(`${currentUser}_provider_${o.id}`, provider); 
-                pollSms(); updateSmsBal();
-            } else showModal("Gagal", j.error?.message || "Gagal order", "alert");
-        } catch(e){}
+                const ordersArr = j.data?.orders || (Array.isArray(j.data) ? j.data : [j.data]);
+                const o = ordersArr[0] || {};
+                const orderId = String(o.id || o.order_id || '');
+                const phoneNum = o.phone_number || o.phone || o.number || '';
+                
+                if (orderId) {
+                    localStorage.setItem(`${currentUser}_phone_${orderId}`, phoneNum || 'Mencari...'); 
+                    localStorage.setItem(`${currentUser}_price_${orderId}`, price);
+                    localStorage.setItem(`${currentUser}_provider_${orderId}`, provider); 
+                    pollSms(); updateSmsBal();
+                } else {
+                    showModal("Gagal", "ID pesanan tidak ditemukan dari server", "alert");
+                }
+            } else {
+                showModal("Gagal", j.error?.message || j.message || "Gagal order", "alert");
+            }
+        } catch(e){
+            showModal("Gagal", "Terjadi kesalahan: " + (e.message || "Gagal menghubungi server"), "alert");
+        }
     }
 
     async function pollSms() { 
@@ -3435,9 +3480,16 @@
 
             const fetchOrders = async (provider, ids) => {
                 if (ids.length === 0) return;
-                const res = await fetch(`${WORKER_URL}/get-active`, {
+                const sep = WORKER_URL.includes('?') ? '&' : '?';
+                const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
+                const res = await fetch(`${WORKER_URL}/get-active${sep}site=${siteParam}`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "X-User-Name": currentUser, "X-Provider": provider },
+                    headers: { 
+                        "Content-Type": "application/json", 
+                        "X-User-Name": currentUser, 
+                        "X-Client-Site": siteParam,
+                        "X-Provider": provider 
+                    },
                     body: JSON.stringify({ active_ids: ids })
                 });
                 const j = await res.json();
@@ -3583,8 +3635,24 @@
                 return;
             }
 
-            if (o.otp_code && !localStorage.getItem(`${currentUser}_notif_otp_${o.id}_${o.otp_code}`)) {
-                showOtpToast(o.otp_code); localStorage.setItem(`${currentUser}_notif_otp_${o.id}_${o.otp_code}`, 'true');
+            const rawOtpCandidates = [
+                o.otp_code,
+                o.otp_message_decoded,
+                o.otp_message,
+                (o.sms && o.sms.length > 0 ? (o.sms[0].code || o.sms[0].text || o.sms[0].sms) : null)
+            ].filter(v => v !== null && v !== undefined && String(v).trim() !== '').map(v => String(v).trim());
+
+            let displayOtpVal = rawOtpCandidates.length > 0 ? rawOtpCandidates[0] : null;
+            for (const cand of rawOtpCandidates) {
+                const urlMatch = cand.match(/https?:\/\/[^\s"'<>()]+/i);
+                if (urlMatch) {
+                    displayOtpVal = urlMatch[0].replace(/[.,;!?]+$/, '');
+                    break;
+                }
+            }
+
+            if (displayOtpVal && !localStorage.getItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`)) {
+                showOtpToast(displayOtpVal); localStorage.setItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`, 'true');
             }
 
             const isHidden = localStorage.getItem(`${currentUser}_hide_${o.id}`) === 'true';
@@ -3611,20 +3679,26 @@
             const resendPending = localStorage.getItem(`${currentUser}_resend_pending_${o.id}`);
             let isResendWaiting = false;
             if (resendPending) {
-                if (o.otp_code && o.otp_code !== resendPending && resendPending !== 'pending') {
+                if (displayOtpVal && displayOtpVal !== resendPending && resendPending !== 'pending') {
                     localStorage.removeItem(`${currentUser}_resend_pending_${o.id}`);
-                    localStorage.setItem(`${currentUser}_last_otp_${o.id}`, o.otp_code);
+                    localStorage.setItem(`${currentUser}_last_otp_${o.id}`, displayOtpVal);
                 } else {
                     isResendWaiting = true;
                 }
-            } else if (o.otp_code) {
-                localStorage.setItem(`${currentUser}_last_otp_${o.id}`, o.otp_code);
+            } else if (displayOtpVal) {
+                localStorage.setItem(`${currentUser}_last_otp_${o.id}`, displayOtpVal);
             }
 
-            let isUrl = o.otp_code && /^https?:\/\//i.test(o.otp_code);
+            const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            let isUrl = displayOtpVal && /^https?:\/\//i.test(displayOtpVal);
+            let safeOtpAttr = escAttr(displayOtpVal || '');
             let otpDisplay = isResendWaiting 
                 ? `<div class="loader-bars"><span></span><span></span><span></span></div><div style="font-size:11px; color:#888; text-align:center; margin-top:2px;">Menunggu SMS baru...</div>`
-                : (o.otp_code ? o.otp_code : `<div class="loader-bars"><span></span><span></span><span></span></div>`);
+                : (displayOtpVal 
+                    ? (isUrl 
+                        ? `<a href="${safeOtpAttr}" target="_blank" rel="noopener noreferrer" style="color: #2980b9; text-decoration: underline; word-break: break-all;">${safeOtpAttr}</a>` 
+                        : escAttr(displayOtpVal))
+                    : `<div class="loader-bars"><span></span><span></span><span></span></div>`);
             let otpClass = isUrl ? 'order-otp otp-url' : 'order-otp';
             const fullCardHtml = `
                 <div class="order-header"><span>#${o.id} - ${currStr}${serverPrice||'...'}</span><span class="sms-timer" data-id="${o.id}">--:--</span></div>
@@ -3633,9 +3707,9 @@
                 <div class="btn-grid">
                     <button class="btn-sm btn-hide" style="grid-column: 1; grid-row: 1; background-color: #38bdf8; color: white;" onclick="toggleHideSms('${o.id}')">HIDE</button>
                     <button class="btn-sm btn-cancel" style="grid-column: 2; grid-row: 1; background-color: #ef4444; color: white;" onclick="actSms('cancel', '${o.id}')" ${passed2Mins?'':'disabled'}>CANCEL</button>
-                    <button class="btn-sm btn-resend" style="grid-column: 3; grid-row: 1; background-color: #f59e0b; color: white;" onclick="actSms('resend', '${o.id}')" ${(o.otp_code && !isResendWaiting)?'':'disabled'}>RESEND</button>
-                    <button class="btn-sm btn-done" style="grid-column: 1; grid-row: 2; background-color: #22c55e; color: white;" onclick="actSms('finish', '${o.id}')" ${o.otp_code?'':'disabled'}>DONE</button>
-                    <button class="btn-sm btn-salin" style="grid-column: 2; grid-row: 2; background-color: #8b5cf6; color: white;" onclick="copyOTP('${o.otp_code||''}', this)" ${o.otp_code?'':'disabled'}>SALIN</button>
+                    <button class="btn-sm btn-resend" style="grid-column: 3; grid-row: 1; background-color: #f59e0b; color: white;" onclick="actSms('resend', '${o.id}')" ${(displayOtpVal && !isResendWaiting)?'':'disabled'}>RESEND</button>
+                    <button class="btn-sm btn-done" style="grid-column: 1; grid-row: 2; background-color: #22c55e; color: white;" onclick="actSms('finish', '${o.id}')" ${displayOtpVal?'':'disabled'}>DONE</button>
+                    <button class="btn-sm btn-salin" data-otp="${safeOtpAttr}" style="grid-column: 2; grid-row: 2; background-color: #8b5cf6; color: white;" onclick="copyOTP(this.getAttribute('data-otp'), this)" ${displayOtpVal?'':'disabled'}>SALIN</button>
                     <button class="btn-sm btn-block" style="grid-column: 3; grid-row: 2; background-color: #6b7280; color: white;" onclick="blockSms('${o.id}')">BLOCK</button>
                 </div>
             `;
@@ -3654,13 +3728,14 @@
                     existing.querySelector('.order-otp').innerHTML = otpDisplay;
                     existing.querySelector('.order-otp').className = otpClass;
                     let resendBtn = existing.querySelector('.btn-resend');
-                    if(resendBtn) resendBtn.disabled = !(o.otp_code && !isResendWaiting);
+                    if(resendBtn) resendBtn.disabled = !(displayOtpVal && !isResendWaiting);
                     let doneBtn = existing.querySelector('.btn-done');
-                    if(doneBtn) doneBtn.disabled = !o.otp_code;
+                    if(doneBtn) doneBtn.disabled = !displayOtpVal;
                     let salinBtn = existing.querySelector('.btn-salin');
                     if(salinBtn) {
-                        salinBtn.disabled = !o.otp_code;
-                        salinBtn.setAttribute('onclick', `copyOTP('${o.otp_code||''}', this)`);
+                        salinBtn.disabled = !displayOtpVal;
+                        salinBtn.setAttribute('data-otp', displayOtpVal || '');
+                        salinBtn.setAttribute('onclick', `copyOTP(this.getAttribute('data-otp'), this)`);
                     }
                     if(passed2Mins) { 
                         let cancelBtn = existing.querySelector('.btn-cancel');
@@ -3763,10 +3838,17 @@
         if(!await showModal("Konfirmasi", action === 'cancel' ? "Batalkan pesanan ini?" : "Lanjutkan aksi ini?")) return;
         try {
             const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
+            const sep = WORKER_URL.includes('?') ? '&' : '?';
+            const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
 
-            const res = await fetch(`${WORKER_URL}/order-action`, { 
+            const res = await fetch(`${WORKER_URL}/order-action${sep}site=${siteParam}`, { 
                 method:"POST", 
-                headers:{ "Content-Type":"application/json", "X-User-Name": currentUser, "X-Provider": orderProvider }, 
+                headers:{ 
+                    "Content-Type":"application/json", 
+                    "X-User-Name": currentUser, 
+                    "X-Client-Site": siteParam,
+                    "X-Provider": orderProvider 
+                }, 
                 body: JSON.stringify({id, action}) 
             });
 
@@ -3791,9 +3873,16 @@
     async function autoCancelSms(id) {
         try {
             const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
-            const res = await fetch(`${WORKER_URL}/order-action`, { 
+            const sep = WORKER_URL.includes('?') ? '&' : '?';
+            const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
+            const res = await fetch(`${WORKER_URL}/order-action${sep}site=${siteParam}`, { 
                 method:"POST", 
-                headers:{ "Content-Type":"application/json", "X-User-Name": currentUser, "X-Provider": orderProvider }, 
+                headers:{ 
+                    "Content-Type":"application/json", 
+                    "X-User-Name": currentUser, 
+                    "X-Client-Site": siteParam,
+                    "X-Provider": orderProvider 
+                }, 
                 body: JSON.stringify({id, action: 'cancel'}) 
             });
             const j = await res.json();
