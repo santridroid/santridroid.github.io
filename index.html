@@ -198,6 +198,10 @@
                 </div>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Kode:</div>
+                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                    <input type="text" id="admin-kode-label" class="form-input" placeholder="Nama Tombol (Copy Kode)" style="margin-bottom: 0; flex: 1;">
+                    <button class="btn btn-blue" onclick="saveButtonLabel('kode')" style="width: auto; padding: 0 12px;">Simpan</button>
+                </div>
                 <select id="admin-kode-mode" class="form-input" onchange="changeKodeMode()" style="margin-bottom: 10px;">
                     <option value="cut">Mode Cut Kode</option>
                     <option value="rotator">Mode Rotator Kode</option>
@@ -210,6 +214,10 @@
                 </div>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Link:</div>
+                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                    <input type="text" id="admin-link-label" class="form-input" placeholder="Nama Tombol (Copy Link)" style="margin-bottom: 0; flex: 1;">
+                    <button class="btn btn-blue" onclick="saveButtonLabel('link')" style="width: auto; padding: 0 12px;">Simpan</button>
+                </div>
                 <select id="admin-link-mode" class="form-input" onchange="changeLinkMode()" style="margin-bottom: 10px;">
                     <option value="cut">Mode Cut Link</option>
                     <option value="rotator">Mode Rotator Link</option>
@@ -222,6 +230,10 @@
                 </div>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Order:</div>
+                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                    <input type="text" id="admin-order-label" class="form-input" placeholder="Nama Tombol (ORDER)" style="margin-bottom: 0; flex: 1;">
+                    <button class="btn btn-blue" onclick="saveButtonLabel('order')" style="width: auto; padding: 0 12px;">Simpan</button>
+                </div>
                 <select id="admin-order-mode" class="form-input" onchange="changeOrderMode()" style="margin-bottom: 10px;">
                     <option value="rotator">Mode Rotator Order</option>
                     <option value="cut">Mode Cut Order</option>
@@ -231,6 +243,22 @@
                 <div style="display: flex; gap: 10px; margin-bottom: 15px;">
                     <button class="btn btn-green" onclick="addOrderData()" style="flex: 1;">Terbitkan Order</button>
                     <button class="btn btn-orange" onclick="openEditOrderModal()" style="flex: 1;">Edit Order</button>
+                </div>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
+                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Login:</div>
+                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                    <input type="text" id="admin-login-label" class="form-input" placeholder="Nama Tombol (LOGIN)" style="margin-bottom: 0; flex: 1;">
+                    <button class="btn btn-blue" onclick="saveButtonLabel('login')" style="width: auto; padding: 0 12px;">Simpan</button>
+                </div>
+                <select id="admin-login-mode" class="form-input" onchange="changeLoginMode()" style="margin-bottom: 10px;">
+                    <option value="rotator">Mode Rotator Login</option>
+                    <option value="cut">Mode Cut Login</option>
+                </select>
+                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Masukkan Login:</div>
+                <textarea id="login-input" class="form-input" placeholder="Masukkan Teks/Link Login (Bisa lebih dari 1, pisahkan dengan enter)" style="height: 80px; resize: vertical;"></textarea>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button class="btn btn-green" onclick="addLoginData()" style="flex: 1;">Terbitkan Login</button>
+                    <button class="btn btn-orange" onclick="openEditLoginModal()" style="flex: 1;">Edit Login</button>
                 </div>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 <button class="btn btn-red" onclick="globalLogout()">Logout</button>
@@ -244,7 +272,7 @@
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0px;">
             <button id="btn-copy-email" class="btn btn-orange btn-lg" onclick="copyAndIncrementEmail()"><i class="far fa-copy"></i> Copy Email</button>
-            <button id="btn-copy-password" class="btn btn-purple btn-lg" onclick="copyPassword(this)"><i class="fas fa-key"></i> Copy Password</button>
+            <button id="btn-login-link" class="btn btn-purple btn-lg" onclick="copyLogin(this)"><i class="fas fa-sign-in-alt"></i> LOGIN (1)</button>
             <button id="btn-data-acak" class="btn btn-blue btn-lg" onclick="generateDataAcak(this)"><i class="fas fa-spinner fa-spin"></i> Menyiapkan Data...</button>
             <button id="btn-order-link" class="btn btn-red btn-lg" onclick="copyOrder(this)"><i class="fas fa-shopping-cart"></i> ORDER (1)</button>
             <button id="btn-copy-kode" class="btn btn-lg" style="background-color: #95a5a6;" disabled onclick="copyKode(this)"><i class="fas fa-spinner fa-spin"></i> Memuat Kode...</button>
@@ -438,6 +466,17 @@
             <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditOrderModal()">Batal</button>
             <button class="btn btn-red" style="flex: 1;" onclick="deleteAllOrder()">Hapus Semua</button>
             <button class="btn btn-green" style="flex: 1;" onclick="saveEditedOrder()">Simpan</button>
+        </div>
+    </div>
+</div>
+<div id="edit-login-modal" class="modal-overlay" style="z-index: 2005;">
+    <div class="modal-box" style="width: 90%; max-width: 400px;">
+        <h3 style="margin-bottom:15px; color:#333;">Edit Login</h3>
+        <textarea id="edit-login-textarea" class="form-input" style="height: 200px; resize: vertical; font-size: 12px; white-space: pre; overflow-wrap: normal; overflow-x: auto;" placeholder="Daftar login..."></textarea>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditLoginModal()">Batal</button>
+            <button class="btn btn-red" style="flex: 1;" onclick="deleteAllLogin()">Hapus Semua</button>
+            <button class="btn btn-green" style="flex: 1;" onclick="saveEditedLogin()">Simpan</button>
         </div>
     </div>
 </div>
@@ -2323,24 +2362,89 @@
         });
     }
 
-    // ================= LOGIKA KODE, LINK & ORDER REALTIME =================
+    // ================= LOGIKA KODE, LINK, ORDER & LOGIN REALTIME =================
     const DEFAULT_ORDER_LINK = "intent://shopee.co.id/search?keyword=Link%20co%2099#Intent;scheme=https;package=com.shopee.id;end";
+    const DEFAULT_LOGIN_LINK = "intent://shopee.co.id/buyer/signup?from=/&next=/#Intent;scheme=https;package=com.shopee.id;end";
+    const DEFAULT_BUTTON_LABELS = {
+        kode: "Copy Kode",
+        link: "Copy Link",
+        order: "ORDER",
+        login: "LOGIN"
+    };
+    let buttonLabels = { ...DEFAULT_BUTTON_LABELS };
     let availableKodeData = [];
     let availableShopeeLinks = [];
     let rawFirebaseOrders = [];
     let hasFirebaseOrdersSnap = false;
     let isOrderCleared = false;
     let availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK }];
+    let rawFirebaseLogins = [];
+    let hasFirebaseLoginsSnap = false;
+    let isLoginCleared = false;
+    let availableLoginData = [{ key: '__default__', login: DEFAULT_LOGIN_LINK }];
     let isCuttingKode = false;
     let isCuttingLink = false;
     let isCuttingOrder = false;
+    let isCuttingLogin = false;
     let currentKodeMode = 'cut';
     let currentLinkMode = 'cut';
     let currentOrderMode = 'rotator';
+    let currentLoginMode = 'rotator';
     let currentBottomMode = localStorage.getItem('xurel_bottom_mode') || 'paste_unduh';
     let kodeRotatorIndex = 0;
     let linkRotatorIndex = 0;
     let orderRotatorIndex = 0;
+    let loginRotatorIndex = 0;
+
+    function escapeBtnHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getButtonLabel(type) {
+        const val = buttonLabels[type];
+        return (val && String(val).trim()) ? String(val).trim() : DEFAULT_BUTTON_LABELS[type];
+    }
+
+    function refreshAllManagedButtons() {
+        updateKodeButtonState();
+        updateLinkButtonState();
+        updateOrderButtonState();
+        updateLoginButtonState();
+    }
+
+    // --- LISTENER NAMA TOMBOL CUSTOM ---
+    db.ref('worker_status/btn_labels').on('value', snap => {
+        const val = snap.val() || {};
+        ['kode', 'link', 'order', 'login'].forEach(type => {
+            const custom = val[type] && String(val[type]).trim() ? String(val[type]).trim() : DEFAULT_BUTTON_LABELS[type];
+            buttonLabels[type] = custom;
+            const inp = document.getElementById(`admin-${type}-label`);
+            if (inp && document.activeElement !== inp) {
+                inp.value = val[type] ? String(val[type]) : '';
+            }
+        });
+        refreshAllManagedButtons();
+    }, error => {
+        console.warn("Gagal membaca btn_labels dari Firebase:", error);
+    });
+
+    function saveButtonLabel(type) {
+        const inp = document.getElementById(`admin-${type}-label`);
+        if (!inp) return;
+        const newName = inp.value.trim();
+        buttonLabels[type] = newName || DEFAULT_BUTTON_LABELS[type];
+        refreshAllManagedButtons();
+        db.ref(`worker_status/btn_labels/${type}`).set(newName).then(() => {
+            showModal("Sukses", `Nama tombol berhasil diubah menjadi "${buttonLabels[type]}"`, "alert");
+        }).catch(err => {
+            showModal("Gagal", "Gagal menyimpan nama tombol: " + err.message, "alert");
+        });
+    }
 
     // --- LISTENER MODE KODE ---
     db.ref('worker_status/kode_mode').on('value', snap => {
@@ -2407,6 +2511,33 @@
         syncAvailableOrderData();
     }, error => {
         console.warn("Gagal membaca order_cleared dari Firebase:", error);
+    });
+
+    // --- LISTENER MODE LOGIN ---
+    db.ref('worker_status/login_mode').on('value', snap => {
+        const val = snap.val();
+        currentLoginMode = val ? val : 'rotator';
+        const selectMode = document.getElementById('admin-login-mode');
+        if (selectMode) selectMode.value = currentLoginMode;
+        updateLoginButtonState();
+    }, error => {
+        console.warn("Gagal membaca login_mode dari Firebase:", error);
+    });
+
+    function changeLoginMode() {
+        const mode = document.getElementById('admin-login-mode').value;
+        currentLoginMode = mode;
+        db.ref('worker_status/login_mode').set(mode).catch(err => {
+            console.warn("Gagal simpan login_mode ke Firebase:", err);
+        });
+        updateLoginButtonState();
+    }
+
+    db.ref('worker_status/login_cleared').on('value', snap => {
+        isLoginCleared = snap.val() === true;
+        syncAvailableLoginData();
+    }, error => {
+        console.warn("Gagal membaca login_cleared dari Firebase:", error);
     });
 
     // --- LISTENER MODE TOMBOL BAWAH (PASTE/UNDUH VS COPY NOMOR) ---
@@ -2830,61 +2961,72 @@
         syncAvailableOrderData();
     });
 
-    // --- UPDATE TOMBOL KODE ---
-    function updateKodeButtonState() {
-        const btn = document.getElementById('btn-copy-kode');
-        if(!btn || isCuttingKode) return; 
-        
-        if(availableKodeData.length > 0) {
-            btn.className = "btn btn-green btn-lg";
-            btn.style.backgroundColor = ""; 
-            btn.innerHTML = `<i class="fas fa-copy"></i> Copy Kode (${availableKodeData.length})`;
+    // --- LISTENER DATA LOGIN ---
+    function syncAvailableLoginData() {
+        if (rawFirebaseLogins && rawFirebaseLogins.length > 0) {
+            availableLoginData = [...rawFirebaseLogins];
+        } else if (hasFirebaseLoginsSnap && isLoginCleared) {
+            availableLoginData = [];
+        } else {
+            availableLoginData = [{ key: '__default__', login: DEFAULT_LOGIN_LINK }];
+        }
+        updateLoginButtonState();
+    }
+
+    db.ref('loginshopee').orderByChild('createdAt').on('value', snap => {
+        rawFirebaseLogins = [];
+        hasFirebaseLoginsSnap = true;
+        snap.forEach(child => {
+            const data = child.val();
+            if(data && data.login) {
+                rawFirebaseLogins.push({ key: child.key, login: data.login });
+            }
+        });
+        syncAvailableLoginData();
+    }, error => {
+        console.warn("Gagal memuat Login, cek Aturan Firebase!", error);
+        syncAvailableLoginData();
+    });
+
+    // --- HELPER RENDER TOMBOL KODE / LINK / ORDER / LOGIN ---
+    function renderManagedButton(btn, isBusy, count, labelType, activeClass, iconHtml, emptySuffix = 'Habis') {
+        if (!btn || isBusy) return;
+        const label = escapeBtnHtml(getButtonLabel(labelType));
+        if (count > 0) {
+            btn.className = `btn ${activeClass} btn-lg`;
+            btn.style.backgroundColor = "";
+            btn.innerHTML = `${iconHtml} ${label} (${count})`;
             btn.disabled = false;
         } else {
             btn.className = "btn btn-lg";
-            btn.style.backgroundColor = "#95a5a6"; 
-            btn.innerHTML = `<i class="fas fa-copy"></i> Kode Habis`;
+            btn.style.backgroundColor = "#95a5a6";
+            btn.innerHTML = `${iconHtml} ${label} ${emptySuffix}`;
             btn.disabled = true;
         }
+    }
+
+    // --- UPDATE TOMBOL KODE ---
+    function updateKodeButtonState() {
+        const btn = document.getElementById('btn-copy-kode');
+        renderManagedButton(btn, isCuttingKode, availableKodeData.length, 'kode', 'btn-green', '<i class="fas fa-copy"></i>');
     }
 
     // --- UPDATE TOMBOL LINK (Copy Link) ---
     function updateLinkButtonState() {
         const btnCopy = document.getElementById('btn-copy-link');
-        
-        if(availableShopeeLinks.length > 0) {
-            if(btnCopy && !isCuttingLink) {
-                btnCopy.className = "btn btn-orange btn-lg";
-                btnCopy.style.backgroundColor = ""; 
-                btnCopy.innerHTML = `<i class="fas fa-link"></i> Copy Link (${availableShopeeLinks.length})`;
-                btnCopy.disabled = false;
-            }
-        } else {
-            if(btnCopy) {
-                btnCopy.className = "btn btn-lg";
-                btnCopy.style.backgroundColor = "#95a5a6"; 
-                btnCopy.innerHTML = `<i class="fas fa-link"></i> Link Habis`;
-                btnCopy.disabled = true;
-            }
-        }
+        renderManagedButton(btnCopy, isCuttingLink, availableShopeeLinks.length, 'link', 'btn-orange', '<i class="fas fa-link"></i>');
     }
 
     // --- UPDATE TOMBOL ORDER ---
     function updateOrderButtonState() {
         const btn = document.getElementById('btn-order-link');
-        if(!btn || isCuttingOrder) return;
+        renderManagedButton(btn, isCuttingOrder, availableOrderData.length, 'order', 'btn-red', '<i class="fas fa-shopping-cart"></i>');
+    }
 
-        if(availableOrderData.length > 0) {
-            btn.className = "btn btn-red btn-lg";
-            btn.style.backgroundColor = "";
-            btn.innerHTML = `<i class="fas fa-shopping-cart"></i> ORDER (${availableOrderData.length})`;
-            btn.disabled = false;
-        } else {
-            btn.className = "btn btn-lg";
-            btn.style.backgroundColor = "#95a5a6";
-            btn.innerHTML = `<i class="fas fa-shopping-cart"></i> Order Habis`;
-            btn.disabled = true;
-        }
+    // --- UPDATE TOMBOL LOGIN ---
+    function updateLoginButtonState() {
+        const btn = document.getElementById('btn-login-link');
+        renderManagedButton(btn, isCuttingLogin, availableLoginData.length, 'login', 'btn-purple', '<i class="fas fa-sign-in-alt"></i>');
     }
 
     // --- ADMIN: TAMBAH KODE ---
@@ -2942,6 +3084,26 @@
 
         document.getElementById('order-input').value = "";
         showModal("Sukses", `${orderArray.length} order berhasil ditambahkan`, "alert");
+    }
+
+    // --- ADMIN: TAMBAH LOGIN ---
+    async function addLoginData() {
+        const raw = document.getElementById('login-input').value;
+        if(!raw) return showModal("Peringatan", "Isi Login wajib diisi!", "alert");
+
+        const loginArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+        if(loginArray.length === 0) return showModal("Peringatan", "Isi Login wajib diisi!", "alert");
+
+        await db.ref('worker_status/login_cleared').set(false).catch(() => {});
+        loginArray.forEach(item => {
+            db.ref('loginshopee').push({
+                login: item,
+                createdAt: Date.now()
+            });
+        });
+
+        document.getElementById('login-input').value = "";
+        showModal("Sukses", `${loginArray.length} login berhasil ditambahkan`, "alert");
     }
 
     // --- MODAL EDIT KODE ---
@@ -3065,6 +3227,49 @@
         }
     }
 
+    // --- MODAL EDIT LOGIN ---
+    function openEditLoginModal() {
+        const ta = document.getElementById('edit-login-textarea');
+        ta.value = availableLoginData.map(l => l.login).join('\n');
+        document.getElementById('edit-login-modal').classList.add('active');
+    }
+
+    function closeEditLoginModal() {
+        document.getElementById('edit-login-modal').classList.remove('active');
+    }
+
+    async function saveEditedLogin() {
+        const raw = document.getElementById('edit-login-textarea').value;
+        const loginArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+
+        await db.ref('loginshopee').remove();
+
+        const updates = {};
+        loginArray.forEach(item => {
+            const newKey = db.ref('loginshopee').push().key;
+            updates[newKey] = { login: item, createdAt: Date.now() };
+        });
+
+        if (Object.keys(updates).length > 0) {
+            await db.ref('worker_status/login_cleared').set(false).catch(() => {});
+            await db.ref('loginshopee').update(updates);
+        } else {
+            await db.ref('worker_status/login_cleared').set(true).catch(() => {});
+        }
+
+        closeEditLoginModal();
+        showModal("Sukses", "Daftar login berhasil diperbarui", "alert");
+    }
+
+    async function deleteAllLogin() {
+        if(await showModal("Hapus Semua", "Yakin ingin menghapus semua daftar login?")) {
+            await db.ref('loginshopee').remove();
+            await db.ref('worker_status/login_cleared').set(true).catch(() => {});
+            closeEditLoginModal();
+            showModal("Sukses", "Semua login telah dihapus", "alert");
+        }
+    }
+
     // --- FUNGSI COPY KODE (Cut/Rotator) ---
     function copyKode(btnElement) {
         if(availableKodeData.length === 0 || isCuttingKode) return;
@@ -3131,51 +3336,87 @@
         }
     }
 
-    // --- FUNGSI COPY ORDER (Cut/Rotator) - Copy ke clipboard ---
-    function copyOrder(btnElement) {
-        if(availableOrderData.length === 0 || isCuttingOrder) return;
+    // --- HELPER COPY CUT/ROTATOR UNTUK ORDER & LOGIN ---
+    function handleDefaultableManagedCopy(btnElement, cfg) {
+        const list = cfg.getList();
+        if (list.length === 0 || cfg.isBusy()) return;
 
-        isCuttingOrder = true;
+        cfg.setBusy(true);
         btnElement.disabled = true;
 
-        if (currentOrderMode === 'rotator') {
-            if (orderRotatorIndex >= availableOrderData.length) orderRotatorIndex = 0;
-            const orderData = availableOrderData[orderRotatorIndex];
-            orderRotatorIndex++;
-
+        if (cfg.getMode() === 'rotator') {
+            const idx = cfg.nextIndex(list.length);
+            const item = list[idx];
             const processSuccess = () => {
                 btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
-                setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 1000);
+                setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
             };
-            doCopy(orderData.order, processSuccess, () => { isCuttingOrder = false; updateOrderButtonState(); });
+            doCopy(item[cfg.field], processSuccess, () => { cfg.setBusy(false); cfg.updateUI(); });
         } else {
-            const orderData = availableOrderData[0];
+            const item = list[0];
             const processSuccess = () => {
-                if (orderData.key === '__default__') {
-                    db.ref('worker_status/order_cleared').set(true).then(() => {
-                        isOrderCleared = true;
-                        availableOrderData = [];
+                if (item.key === '__default__') {
+                    db.ref(`worker_status/${cfg.clearedKey}`).set(true).then(() => {
+                        cfg.onClearedLocal();
                         btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
-                        setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 1000);
+                        setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
                     }).catch(() => {
                         showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
-                        isCuttingOrder = false; updateOrderButtonState();
+                        cfg.setBusy(false); cfg.updateUI();
                     });
                     return;
                 }
-                const markCleared = availableOrderData.length <= 1
-                    ? db.ref('worker_status/order_cleared').set(true).catch(() => {})
+                const markCleared = list.length <= 1
+                    ? db.ref(`worker_status/${cfg.clearedKey}`).set(true).catch(() => {})
                     : Promise.resolve();
-                markCleared.then(() => db.ref('ordershopee/' + orderData.key).remove()).then(() => {
+                markCleared.then(() => db.ref(`${cfg.firebaseNode}/${item.key}`).remove()).then(() => {
                     btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
-                    setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 1000);
+                    setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
                 }).catch(() => {
                     showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
-                    isCuttingOrder = false; updateOrderButtonState();
+                    cfg.setBusy(false); cfg.updateUI();
                 });
             };
-            doCopy(orderData.order, processSuccess, () => { isCuttingOrder = false; updateOrderButtonState(); });
+            doCopy(item[cfg.field], processSuccess, () => { cfg.setBusy(false); cfg.updateUI(); });
         }
+    }
+
+    // --- FUNGSI COPY ORDER (Cut/Rotator) - Copy ke clipboard ---
+    function copyOrder(btnElement) {
+        handleDefaultableManagedCopy(btnElement, {
+            getList: () => availableOrderData,
+            isBusy: () => isCuttingOrder,
+            setBusy: v => { isCuttingOrder = v; },
+            getMode: () => currentOrderMode,
+            nextIndex: len => {
+                if (orderRotatorIndex >= len) orderRotatorIndex = 0;
+                return orderRotatorIndex++;
+            },
+            field: 'order',
+            clearedKey: 'order_cleared',
+            firebaseNode: 'ordershopee',
+            onClearedLocal: () => { isOrderCleared = true; availableOrderData = []; },
+            updateUI: updateOrderButtonState
+        });
+    }
+
+    // --- FUNGSI COPY LOGIN (Cut/Rotator) - Copy ke clipboard ---
+    function copyLogin(btnElement) {
+        handleDefaultableManagedCopy(btnElement, {
+            getList: () => availableLoginData,
+            isBusy: () => isCuttingLogin,
+            setBusy: v => { isCuttingLogin = v; },
+            getMode: () => currentLoginMode,
+            nextIndex: len => {
+                if (loginRotatorIndex >= len) loginRotatorIndex = 0;
+                return loginRotatorIndex++;
+            },
+            field: 'login',
+            clearedKey: 'login_cleared',
+            firebaseNode: 'loginshopee',
+            onClearedLocal: () => { isLoginCleared = true; availableLoginData = []; },
+            updateUI: updateLoginButtonState
+        });
     }
 
     // --- HELPER: Copy ke clipboard dengan fallback ---
@@ -3335,12 +3576,6 @@
             if (match) input.value = `${match[1]}${parseInt(match[2], 10) + 1}${match[3]}`;
             else { const atIdx = email.lastIndexOf('@'); if (atIdx !== -1) input.value = `${email.substring(0, atIdx)}1${email.substring(atIdx)}`; }
             localStorage.setItem('xurel_saved_email', input.value);
-        });
-    }
-
-    function copyPassword(btnElement) {
-        navigator.clipboard.writeText("santridroid").then(() => {
-            showTempNotif(btnElement, '<i class="fa-solid fa-check"></i> Tersalin!', '<i class="fas fa-key"></i> Copy Password');
         });
     }
 
