@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem SMS & Catatan - MAHFUDZ</title>
+    <title>Sistem SMS & Catatan - USER 3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -37,17 +37,19 @@
         .menu-item:hover { background-color: #f5f5f5; border-radius: 5px; }
         .menu-item:last-child { border-bottom: none; }
         .card { background-color: white; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e0e0e0; }
-        .email-input { width: 100%; border: 1px solid #ccc; padding: 6px 10px; text-align: center; font-weight: bold; border-radius: 5px; margin-bottom: 8px; font-size: 13px; }
-        .btn { width: 100%; padding: 8px 10px; border: none; border-radius: 5px; font-weight: bold; color: white; cursor: pointer; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 6px; transition: 0.2s; }
-        .btn:hover { opacity: 0.9; }
-        .btn-lg { padding: 11px 8px; font-size: 14px; min-height: 45px; }
-        .btn-orange { background-color: #f39c12; }
-        .btn-blue { background-color: #2e86de; }
-        .btn-green { background-color: #27ae60; }
-        .btn-purple { background-color: #8e44ad; }
-        .btn-red { background-color: #e74c3c; }
-        .btn-teal { background-color: #16a085; }
-        .btn-pink { background-color: #e84393; }
+        .email-input { width: 100%; border: 1px solid #9ca3af; padding: 6px 10px; text-align: center; font-weight: 700; border-radius: 5px; margin-bottom: 8px; font-size: 13px; color: #111827; font-family: Arial, 'Segoe UI', sans-serif; letter-spacing: 0.2px; }
+        .email-input::placeholder { color: #374151; opacity: 0.88; font-weight: 700; }
+        #vaSeabankInput::placeholder { color: #064e3b; opacity: 0.92; font-weight: 700; }
+        .btn { width: 100%; padding: 8px 10px; border: none; border-radius: 5px; font-weight: 700; color: #ffffff; cursor: pointer; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 7px; transition: 0.2s; font-family: Arial, 'Segoe UI', sans-serif; letter-spacing: 0.3px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+        .btn:hover { opacity: 0.92; }
+        .btn-lg { padding: 0 8px; font-size: 15px; height: 45px; min-height: 45px; line-height: 1.1; }
+        .btn-orange { background-color: #d97706; }
+        .btn-blue { background-color: #1d4ed8; }
+        .btn-green { background-color: #15803d; }
+        .btn-purple { background-color: #7e22ce; }
+        .btn-red { background-color: #dc2626; }
+        .btn-teal { background-color: #0f766e; }
+        .btn-pink { background-color: #be185d; }
         .btn-row { display: flex; gap: 10px; }
         .section-title { text-align: center; font-size: 12px; font-weight: bold; color: #7f8c8d; margin-bottom: 8px; letter-spacing: 1px; }
         .list-header { font-size: 12px; font-weight: bold; color: #555; margin: 8px 0 4px 4px; }
@@ -140,7 +142,7 @@
                     <option value="smsvirtual">SMS Virtual</option>
                     <option value="otpinstan">Otp Instan</option>
                 </select>
-                <select id="user-selector" onchange="changeGlobalUser()"><option value="MAHFUDZ" selected>MAHFUDZ</option></select>
+                <select id="user-selector" onchange="changeGlobalUser()"><option value="USER 3" selected>USER 3</option></select>
             </div>
             <div class="header-right">
                 <span class="saldo-text" id="sms-balance">Rp 0</span>
@@ -177,32 +179,32 @@
         </div>
     </div>
     <div class="card">
-        <div style="display: flex; align-items: stretch; gap: 6px; margin-bottom: 6px;">
-            <button class="btn btn-red" style="width: 36px; padding: 0; margin: 0; flex-shrink: 0;" onclick="decrementEmail()" title="Undo Email"><i class="fas fa-undo"></i></button>
-            <input type="text" id="genEmailInput" class="email-input" style="margin-bottom: 0;" placeholder="Masukkan email disini" oninput="localStorage.setItem('xurel_saved_email', this.value)">
+        <div style="display: flex; align-items: stretch; gap: 6px; margin-bottom: 5px;">
+            <button class="btn btn-red" style="width: 36px; padding: 0; margin: 0; flex-shrink: 0;" onclick="decrementEmail()" title="Undo Email" aria-label="Undo Email"><i class="fas fa-undo" aria-hidden="true"></i></button>
+            <input type="text" id="genEmailInput" class="email-input" style="margin-bottom: 0; height: 38px;" placeholder="Masukkan email disini" oninput="localStorage.setItem('xurel_saved_email', this.value)">
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0px;">
-            <button id="btn-copy-email" class="btn btn-orange btn-lg" onclick="copyAndIncrementEmail()"><i class="far fa-copy"></i> Copy Email</button>
-            <button id="btn-copy-password" class="btn btn-purple btn-lg" onclick="copyPassword(this)"><i class="fas fa-key"></i> Copy Password</button>
-            <button id="btn-data-acak" class="btn btn-blue btn-lg" onclick="generateDataAcak(this)"><i class="fas fa-spinner fa-spin"></i> Menyiapkan Data...</button>
-            <button id="btn-data-asli" class="btn btn-blue btn-lg" onclick="generateDataAsli(this)"><i class="fas fa-id-card"></i> Data Asli</button>
-            <button id="btn-copy-kode" class="btn btn-lg" style="background-color: #95a5a6;" disabled onclick="copyKode(this)"><i class="fas fa-spinner fa-spin"></i> Memuat Kode...</button>
-            <button id="btn-copy-link" class="btn btn-lg" style="background-color: #95a5a6;" disabled onclick="copyLink(this)"><i class="fas fa-spinner fa-spin"></i> Memuat...</button>
-            <button id="btn-paste" class="btn btn-teal btn-lg" onclick="handlePasteAction(this)"><i class="fas fa-paste"></i> Paste</button>
-            <button id="btn-unduh" class="btn btn-pink btn-lg" onclick="handleUnduhAction(this)"><i class="fas fa-download"></i> Unduh</button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; row-gap: 5px; column-gap: 10px; margin-bottom: 0px;">
+            <button id="btn-copy-email" class="btn btn-orange btn-lg" onclick="copyAndIncrementEmail()"><i class="far fa-copy" aria-hidden="true"></i> Copy Email</button>
+            <button id="btn-login-link" class="btn btn-purple btn-lg" onclick="copyLogin(this)"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> LOGIN (1)</button>
+            <button id="btn-data-acak" class="btn btn-blue btn-lg" onclick="generateDataAcak(this)"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyiapkan Data...</button>
+            <button id="btn-order-link" class="btn btn-red btn-lg" onclick="copyOrder(this)"><i class="fas fa-shopping-cart" aria-hidden="true"></i> ORDER (1)</button>
+            <button id="btn-copy-kode" class="btn btn-lg" style="background-color: #6b7280;" disabled onclick="copyKode(this)"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Memuat Kode...</button>
+            <button id="btn-copy-link" class="btn btn-lg" style="background-color: #6b7280;" disabled onclick="copyLink(this)"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Memuat...</button>
+            <button id="btn-paste" class="btn btn-teal btn-lg" onclick="handlePasteAction(this)"><i class="fas fa-paste" aria-hidden="true"></i> Paste</button>
+            <button id="btn-unduh" class="btn btn-pink btn-lg" onclick="handleUnduhAction(this)"><i class="fas fa-download" aria-hidden="true"></i> Unduh</button>
             <!-- CONTAINER TOMBOL COPY NOMOR & NEXT -->
-            <div id="nomor-actions-container" style="display: none; gap: 4px;">
-                <button id="btn-copy-nomor" class="btn btn-teal btn-lg" style="flex: 1.25; padding: 11px 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center;" onclick="copyNomor(this)">
+            <div id="nomor-actions-container" style="display: none; gap: 4px; height: 45px;">
+                <button id="btn-copy-nomor" class="btn btn-teal btn-lg" style="flex: 1.25; height: 45px; min-height: 45px; padding: 0 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center;" onclick="copyNomor(this)">
                     Copy Nomor
                 </button>
-                <button id="btn-next-nomor" class="btn btn-orange btn-lg" style="flex: 0.75; padding: 11px 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="nextNomor(this)">
-                    <i class="fas fa-forward" style="font-size: 11px;"></i> Next
+                <button id="btn-next-nomor" class="btn btn-orange btn-lg" style="flex: 0.75; height: 45px; min-height: 45px; padding: 0 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 5px;" onclick="nextNomor(this)">
+                    <i class="fas fa-forward" style="font-size: 11px;" aria-hidden="true"></i> Next
                 </button>
             </div>
             <!-- CONTAINER TEXTBOX NOMOR BESERTA BADGE JUMLAH LINE -->
-            <div id="nomor-input-container" style="display: none; position: relative; width: 100%; height: 100%;">
+            <div id="nomor-input-container" style="display: none; position: relative; width: 100%; height: 45px;">
                 <input type="text" id="manualNomorInput" class="email-input" 
-                    style="margin-bottom: 0; width: 100%; height: 100%; min-height: 45px; box-sizing: border-box; padding-right: 38px; font-size: 13px; text-align: center; font-weight: bold;" 
+                    style="margin-bottom: 0; width: 100%; height: 45px; min-height: 45px; box-sizing: border-box; padding: 0 34px 0 8px; font-size: 12.5px; text-align: center; font-weight: 700;" 
                     placeholder="Masukkan nomor disini" 
                     onpaste="handleNomorPaste(event)"
                     oninput="handleNomorInputSingle(this.value)"
@@ -210,9 +212,23 @@
                 <span id="nomor-count-badge" 
                     onclick="openEditNomorModal()" 
                     title="Klik untuk melihat / mengedit semua nomor"
-                    style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #2c3e50; color: #fff; font-size: 11px; font-weight: bold; min-width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 11px; cursor: pointer; user-select: none; box-shadow: 0 1px 3px rgba(0,0,0,0.25);">
+                    style="position: absolute; right: 7px; top: 50%; transform: translateY(-50%); background: #1e293b; color: #fff; font-size: 11px; font-weight: 700; min-width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 11px; cursor: pointer; user-select: none; box-shadow: 0 1px 3px rgba(0,0,0,0.25);">
                     0
                 </span>
+            </div>
+            <!-- CONTAINER TOMBOL UNDUH VA, SIMPAN VA & TEXTBOX VA SEABANK -->
+            <div id="va-actions-container" style="display: flex; gap: 4px; height: 45px;">
+                <button id="btn-unduh-va" class="btn btn-blue btn-lg" style="flex: 1; height: 45px; min-height: 45px; padding: 0 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center;" onclick="openVaPopup()">
+                    Unduh VA
+                </button>
+                <button id="btn-simpan-va" class="btn btn-green btn-lg" style="flex: 1; height: 45px; min-height: 45px; padding: 0 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center;" onclick="saveVaSeabank(this)">
+                    Simpan VA
+                </button>
+            </div>
+            <div id="va-input-container" style="position: relative; width: 100%; height: 45px;">
+                <textarea id="vaSeabankInput" rows="1" class="email-input"
+                    style="margin-bottom: 0; width: 100%; height: 45px; min-height: 45px; max-height: 45px; box-sizing: border-box; padding: 10px 8px; font-size: 13px; line-height: 23px; text-align: center; font-weight: 700; background-color: #bbf7d0; border: 1px solid #22c55e; color: #064e3b; resize: none; overflow-y: auto;"
+                    placeholder="VA Seabank"></textarea>
             </div>
         </div>
     </div>
@@ -369,6 +385,51 @@
         </div>
     </div>
 </div>
+<div id="edit-order-modal" class="modal-overlay" style="z-index: 2005;">
+    <div class="modal-box" style="width: 90%; max-width: 400px;">
+        <h3 style="margin-bottom:15px; color:#333;">Edit Order</h3>
+        <textarea id="edit-order-textarea" class="form-input" style="height: 200px; resize: vertical; font-size: 12px; white-space: pre; overflow-wrap: normal; overflow-x: auto;" placeholder="Daftar order..."></textarea>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditOrderModal()">Batal</button>
+            <button class="btn btn-red" style="flex: 1;" onclick="deleteAllOrder()">Hapus Semua</button>
+            <button class="btn btn-green" style="flex: 1;" onclick="saveEditedOrder()">Simpan</button>
+        </div>
+    </div>
+</div>
+<div id="edit-login-modal" class="modal-overlay" style="z-index: 2005;">
+    <div class="modal-box" style="width: 90%; max-width: 400px;">
+        <h3 style="margin-bottom:15px; color:#333;">Edit Login</h3>
+        <textarea id="edit-login-textarea" class="form-input" style="height: 200px; resize: vertical; font-size: 12px; white-space: pre; overflow-wrap: normal; overflow-x: auto;" placeholder="Daftar login..."></textarea>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditLoginModal()">Batal</button>
+            <button class="btn btn-red" style="flex: 1;" onclick="deleteAllLogin()">Hapus Semua</button>
+            <button class="btn btn-green" style="flex: 1;" onclick="saveEditedLogin()">Simpan</button>
+        </div>
+    </div>
+</div>
+<!-- MODAL VA SEABANK PER USER -->
+<div id="va-seabank-modal" class="modal-overlay" style="z-index: 2005;" onclick="closeVaPopup()">
+    <div class="modal-box" style="width: 92%; max-width: 400px;" onclick="event.stopPropagation()">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3 style="margin: 0; color: #14532d; font-size: 16px;">
+                <i class="fas fa-university" style="color: #16a34a;"></i> VA Seabank - <span id="va-modal-username">UMAM</span>
+            </h3>
+            <button type="button" onclick="closeVaPopup()" style="background: none; border: none; font-size: 18px; color: #7f8c8d; cursor: pointer; padding: 2px 6px;" title="Tutup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="va-edit-status" style="font-size: 11px; color: #16a34a; margin-bottom: 6px; text-align: left; font-weight: bold;">Sinkronisasi Realtime</div>
+        <textarea id="va-popup-textarea" class="form-input" readonly
+            style="height: 200px; resize: vertical; font-family: monospace; font-size: 13px; text-align: left; background-color: #dcfce7; border: 1px solid #86efac; color: #14532d; line-height: 1.5; white-space: pre-wrap; margin-bottom: 8px;"
+            placeholder="Belum ada VA tersimpan untuk user ini..."></textarea>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+            <button id="btn-va-edit" class="btn btn-orange" style="padding: 9px 4px; font-size: 12px;" onclick="enableVaEditMode()">Edit</button>
+            <button id="btn-va-unduh" class="btn btn-blue" style="padding: 9px 4px; font-size: 12px;" onclick="unduhVaPopup(this)">Unduh</button>
+            <button id="btn-va-delete" class="btn btn-red" style="padding: 9px 4px; font-size: 12px;" onclick="deleteVaPopup()">Delete</button>
+            <button id="btn-va-simpan" class="btn btn-green" style="padding: 9px 4px; font-size: 12px;" onclick="saveVaPopup()">Simpan</button>
+        </div>
+    </div>
+</div>
 <button class="fab-quick-note" onclick="switchToNotesView()">
     <i class="fas fa-pencil-alt"></i>
 </button>
@@ -470,6 +531,15 @@
             <button id="editorColorIndicator" onclick="toggleModal('editorColorModal')" class="w-7 h-7 rounded border border-black border-opacity-20 ml-3 shadow-sm"></button>
             <button onclick="openEditorMenu()" class="ml-3 p-2 text-inherit"><i class="fas fa-ellipsis-v text-lg"></i></button>
         </div>
+
+        <div id="editorSearchBar" class="hidden bg-white p-2 flex items-center gap-2 border-b border-gray-300 shadow-sm text-black z-20 shrink-0">
+            <i class="fas fa-search text-gray-400 ml-1"></i>
+            <input type="text" id="editorSearchInput" oninput="runEditorSearch(true)" onkeydown="if(event.key==='Enter'){event.preventDefault(); navigateEditorSearch(1);}" placeholder="Cari teks dalam catatan..." class="flex-1 bg-gray-100 px-2 py-1.5 rounded text-sm outline-none border border-gray-300 focus:border-teal-500 text-black">
+            <span id="editorSearchCount" class="text-xs font-semibold text-gray-600 whitespace-nowrap min-w-[44px] text-center">0/0</span>
+            <button type="button" onclick="navigateEditorSearch(-1)" class="px-2 py-1 bg-gray-200 hover:bg-gray-300 rounded text-xs font-bold text-gray-700" title="Sebelumnya"><i class="fas fa-chevron-up"></i></button>
+            <button type="button" onclick="navigateEditorSearch(1)" class="px-2 py-1 bg-gray-200 hover:bg-gray-300 rounded text-xs font-bold text-gray-700" title="Berikutnya"><i class="fas fa-chevron-down"></i></button>
+            <button type="button" onclick="closeEditorSearchBar()" class="px-2 py-1 text-gray-500 hover:text-red-500 text-sm" title="Tutup"><i class="fas fa-times"></i></button>
+        </div>
         
         <div id="adminSaveOptions" class="hidden p-2 theme-bg-header bg-opacity-50 flex justify-between items-center border-b border-black border-opacity-10 text-inherit text-sm">
             <span class="font-semibold"><i class="fas fa-folder-open mr-1"></i> Lokasi Simpan:</span>
@@ -482,8 +552,11 @@
             <span>Suntingan</span>
             <span id="editorTimestamp">Sekarang</span>
         </div>
-        <div class="flex-1 overflow-y-auto relative w-full h-full text-inherit">
-            <textarea id="textEditorBody" oninput="recordHistory()" class="w-full min-h-full p-4 outline-none bg-transparent lined-paper resize-none hidden text-lg" placeholder="Masukkan catatan..."></textarea>
+        <div id="editorBodyScrollContainer" class="flex-1 overflow-y-auto relative w-full h-full text-inherit">
+            <div id="textEditorWrapper" class="relative w-full h-full hidden">
+                <div id="textEditorSearchBackdrop" aria-hidden="true" class="pointer-events-none absolute inset-0 p-4 lined-paper whitespace-pre-wrap break-words text-transparent overflow-y-auto text-lg" style="z-index: 1; background-image: none; scrollbar-width: none;"></div>
+                <textarea id="textEditorBody" oninput="recordHistory(); if(typeof runEditorSearch==='function') runEditorSearch(false);" onscroll="syncEditorSearchScroll()" class="relative w-full h-full p-4 outline-none bg-transparent lined-paper resize-none text-lg" style="z-index: 2; scrollbar-width: none;" placeholder="Masukkan catatan..."></textarea>
+            </div>
             <div id="checklistEditorBody" class="w-full min-h-full p-2 hidden">
                 <div id="checklistItemsContainer" class="flex flex-col"></div>
                 <button onclick="addChecklistItemDOM('', false, true)" class="flex items-center p-3 w-full hover:bg-black hover:bg-opacity-10 rounded font-semibold mt-2 opacity-90">
@@ -610,6 +683,7 @@
 
     <div id="editorMenuModal" class="hidden fixed inset-0 z-[60] bg-transparent" onclick="toggleModal('editorMenuModal')">
         <div class="absolute top-12 right-2 bg-white rounded shadow-xl py-2 w-44 text-gray-800 text-sm border border-gray-200" onclick="event.stopPropagation()">
+            <div onclick="openEditorSearchBar()" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="fas fa-search w-6 text-gray-600"></i> Pencarian</div>
             <div onclick="executeCopySingle()" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="far fa-copy w-6 text-gray-600"></i> Salin Catatan</div>
             <div onclick="openShareModal('single')" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="fas fa-paper-plane w-6 text-gray-600"></i> Kirim / Bagikan</div>
             <div onclick="toggleLockSingle()" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="fas fa-lock w-6 text-gray-600"></i> <span id="lockMenuText">Kunci</span></div>
@@ -1816,13 +1890,13 @@
 
     // ================= PENGATURAN AWAL =================
     const SITE_NAME = "mahfudz";
-    const TARGET_USER_NAME = "MAHFUDZ";
-    const DEFAULT_USERS = ["MAHFUDZ"];
-    let dynamicUsers = ["MAHFUDZ"]; 
+    const TARGET_USER_NAME = "USER 3";
+    const DEFAULT_USERS = ["USER 3"];
+    let dynamicUsers = ["USER 3"]; 
     
     let WORKER_URL = localStorage.getItem('xurel_worker_url') || "https://sms.laivia-agassy.workers.dev"; 
     
-    let currentUser = "MAHFUDZ"; 
+    let currentUser = "USER 3"; 
     let isUserLocked = false;
     let audioCtx;
     let isWorkerLocked = true; // State bawaan tersambung
@@ -1887,6 +1961,7 @@
         dynamicUsers = [TARGET_USER_NAME];
         updateDropdownUI();
         applyUserLockUI();
+        subscribeUserVaListener(currentUser);
         refreshAllData();
         
         setInterval(pollSms, 5000);
@@ -1926,7 +2001,168 @@
         if(isUserLocked) return;
         currentUser = document.getElementById('user-selector').value;
         localStorage.setItem('xurel_selected_user', currentUser);
+        isEditingVa = false;
+        subscribeUserVaListener(currentUser);
         refreshAllData();
+    }
+
+    // ================= LOGIKA VA SEABANK REALTIME PER USER =================
+    let vaListenerRef = null;
+    let currentUserVaText = "";
+    let isEditingVa = false;
+
+    function getSafeVaUserKey(userName) {
+        if (typeof SITE_NAME !== 'undefined' && SITE_NAME && SITE_NAME !== 'index') {
+            return `site_${String(SITE_NAME).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_')}`;
+        }
+        return String(userName || currentUser || 'UMAM').trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    function getVaDisplayLabel() {
+        return String(currentUser || 'UMAM').trim().toUpperCase();
+    }
+
+    function subscribeUserVaListener(userName) {
+        if (vaListenerRef) {
+            vaListenerRef.off();
+            vaListenerRef = null;
+        }
+        currentUserVaText = "";
+        const userKey = getSafeVaUserKey(userName);
+        vaListenerRef = db.ref(`va_seabank/${userKey}`);
+        vaListenerRef.on('value', snap => {
+            const val = snap.val();
+            currentUserVaText = (val && typeof val.text === 'string') ? val.text : '';
+            syncVaPopupDisplay();
+        }, err => {
+            console.warn("Gagal sinkronisasi VA Seabank:", err);
+        });
+        syncVaPopupDisplay();
+    }
+
+    function syncVaPopupDisplay() {
+        const modal = document.getElementById('va-seabank-modal');
+        const userSpan = document.getElementById('va-modal-username');
+        const ta = document.getElementById('va-popup-textarea');
+        const statusEl = document.getElementById('va-edit-status');
+        if (userSpan) userSpan.innerText = getVaDisplayLabel();
+        if (!ta) return;
+
+        if (!isEditingVa) {
+            ta.value = currentUserVaText;
+            ta.readOnly = true;
+            ta.style.backgroundColor = '#dcfce7';
+            ta.style.borderColor = '#86efac';
+            if (statusEl) statusEl.innerText = "Mode Lihat (Realtime)";
+        } else if (modal && modal.classList.contains('active')) {
+            if (statusEl) statusEl.innerText = "Mode Edit aktif (klik Simpan setelah selesai)";
+        }
+    }
+
+    async function saveVaSeabank(btnElement) {
+        const inputEl = document.getElementById('vaSeabankInput');
+        if (!inputEl) return;
+        const rawVal = inputEl.value;
+        const trimmedVal = rawVal.trim();
+        if (!trimmedVal) {
+            return showToast("Masukkan text VA Seabank terlebih dahulu!");
+        }
+
+        const origHTML = btnElement ? btnElement.innerHTML : '';
+        if (btnElement) btnElement.disabled = true;
+
+        try {
+            const userKey = getSafeVaUserKey(currentUser);
+            const ref = db.ref(`va_seabank/${userKey}`);
+            const snap = await ref.once('value');
+            const existing = (snap.val() && typeof snap.val().text === 'string') ? snap.val().text.trim() : '';
+            const combined = existing ? `${existing}\n${trimmedVal}` : trimmedVal;
+            await ref.set({ text: combined, updatedAt: Date.now() });
+            inputEl.value = '';
+            if (btnElement) showTempNotif(btnElement, '<i class="fas fa-check"></i> Tersimpan', origHTML);
+            showToast(`VA tersimpan untuk ${getVaDisplayLabel()}`);
+        } catch (err) {
+            console.error("Gagal simpan VA:", err);
+            showModal("Gagal Simpan VA", "Gagal menyimpan ke database. Pastikan Rules Write Firebase aktif: " + err.message, "alert");
+        } finally {
+            if (btnElement) btnElement.disabled = false;
+        }
+    }
+
+    function openVaPopup() {
+        isEditingVa = false;
+        syncVaPopupDisplay();
+        const modal = document.getElementById('va-seabank-modal');
+        if (modal) modal.classList.add('active');
+    }
+
+    function closeVaPopup() {
+        isEditingVa = false;
+        const modal = document.getElementById('va-seabank-modal');
+        if (modal) modal.classList.remove('active');
+    }
+
+    function enableVaEditMode() {
+        const ta = document.getElementById('va-popup-textarea');
+        const statusEl = document.getElementById('va-edit-status');
+        if (!ta) return;
+        isEditingVa = true;
+        ta.readOnly = false;
+        ta.style.backgroundColor = '#ffffff';
+        ta.style.borderColor = '#2e86de';
+        ta.focus();
+        if (statusEl) statusEl.innerText = "Mode Edit aktif (klik Simpan setelah selesai)";
+    }
+
+    function unduhVaPopup(btnElement) {
+        const ta = document.getElementById('va-popup-textarea');
+        const textToCopy = ta ? ta.value.trim() : currentUserVaText.trim();
+        if (!textToCopy) {
+            return showToast("Tidak ada text VA untuk disalin");
+        }
+        const origHTML = btnElement ? btnElement.innerHTML : 'Unduh';
+        doCopy(textToCopy, () => {
+            if (btnElement) showTempNotif(btnElement, 'Tersalin!', origHTML);
+            showToast(`VA ${getVaDisplayLabel()} disalin ke clipboard`);
+        }, () => {
+            showModal("Gagal", "Gagal menyalin VA ke clipboard", "alert");
+        });
+    }
+
+    async function deleteVaPopup() {
+        const userKey = getSafeVaUserKey(currentUser);
+        const label = getVaDisplayLabel();
+        if (!await showModal("Hapus VA", `Yakin ingin menghapus seluruh text VA milik ${label}?`)) return;
+        try {
+            await db.ref(`va_seabank/${userKey}`).remove();
+            isEditingVa = false;
+            currentUserVaText = "";
+            syncVaPopupDisplay();
+            showToast(`VA milik ${label} berhasil dihapus`);
+        } catch (err) {
+            showModal("Gagal Hapus", "Gagal menghapus dari database: " + err.message, "alert");
+        }
+    }
+
+    async function saveVaPopup() {
+        const ta = document.getElementById('va-popup-textarea');
+        if (!ta) return;
+        const userKey = getSafeVaUserKey(currentUser);
+        const label = getVaDisplayLabel();
+        const newText = ta.value.trim();
+        try {
+            if (newText) {
+                await db.ref(`va_seabank/${userKey}`).set({ text: newText, updatedAt: Date.now() });
+            } else {
+                await db.ref(`va_seabank/${userKey}`).remove();
+            }
+            isEditingVa = false;
+            currentUserVaText = newText;
+            syncVaPopupDisplay();
+            showToast(`VA milik ${label} berhasil disimpan`);
+        } catch (err) {
+            showModal("Gagal Simpan", "Gagal menyimpan ke database: " + err.message, "alert");
+        }
     }
 
     function changeProvider() {
@@ -1979,7 +2215,15 @@
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
         toast.className = 'otp-toast';
-        toast.innerHTML = `<i class="fa-solid fa-bell"></i> OTP: <span>${otpCode}</span>`;
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-bell';
+        const label = document.createTextNode(' OTP: ');
+        const span = document.createElement('span');
+        span.style.wordBreak = 'break-all';
+        span.textContent = otpCode;
+        toast.appendChild(icon);
+        toast.appendChild(label);
+        toast.appendChild(span);
         container.appendChild(toast);
         playNotifSound();
         setTimeout(() => { toast.remove(); }, 5000);
@@ -2212,16 +2456,89 @@
         });
     }
 
-    // ================= LOGIKA KODE & LINK REALTIME =================
+    // ================= LOGIKA KODE, LINK, ORDER & LOGIN REALTIME =================
+    const DEFAULT_ORDER_LINK = "intent://shopee.co.id/search?keyword=Link%20co%2099#Intent;scheme=https;package=com.shopee.id;end";
+    const DEFAULT_LOGIN_LINK = "intent://shopee.co.id/buyer/signup?from=/&next=/#Intent;scheme=https;package=com.shopee.id;end";
+    const DEFAULT_BUTTON_LABELS = {
+        kode: "Copy Kode",
+        link: "Copy Link",
+        order: "ORDER",
+        login: "LOGIN"
+    };
+    let buttonLabels = { ...DEFAULT_BUTTON_LABELS };
     let availableKodeData = [];
     let availableShopeeLinks = [];
+    let rawFirebaseOrders = [];
+    let hasFirebaseOrdersSnap = false;
+    let isOrderCleared = false;
+    let availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK }];
+    let rawFirebaseLogins = [];
+    let hasFirebaseLoginsSnap = false;
+    let isLoginCleared = false;
+    let availableLoginData = [{ key: '__default__', login: DEFAULT_LOGIN_LINK }];
     let isCuttingKode = false;
     let isCuttingLink = false;
+    let isCuttingOrder = false;
+    let isCuttingLogin = false;
     let currentKodeMode = 'cut';
     let currentLinkMode = 'cut';
+    let currentOrderMode = 'rotator';
+    let currentLoginMode = 'rotator';
     let currentBottomMode = localStorage.getItem('xurel_bottom_mode') || 'paste_unduh';
     let kodeRotatorIndex = 0;
     let linkRotatorIndex = 0;
+    let orderRotatorIndex = 0;
+    let loginRotatorIndex = 0;
+
+    function escapeBtnHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getButtonLabel(type) {
+        const val = buttonLabels[type];
+        return (val && String(val).trim()) ? String(val).trim() : DEFAULT_BUTTON_LABELS[type];
+    }
+
+    function refreshAllManagedButtons() {
+        updateKodeButtonState();
+        updateLinkButtonState();
+        updateOrderButtonState();
+        updateLoginButtonState();
+    }
+
+    // --- LISTENER NAMA TOMBOL CUSTOM ---
+    db.ref('worker_status/btn_labels').on('value', snap => {
+        const val = snap.val() || {};
+        ['kode', 'link', 'order', 'login'].forEach(type => {
+            const custom = val[type] && String(val[type]).trim() ? String(val[type]).trim() : DEFAULT_BUTTON_LABELS[type];
+            buttonLabels[type] = custom;
+            const inp = document.getElementById(`admin-${type}-label`);
+            if (inp && document.activeElement !== inp) {
+                inp.value = val[type] ? String(val[type]) : '';
+            }
+        });
+        refreshAllManagedButtons();
+    }, error => {
+        console.warn("Gagal membaca btn_labels dari Firebase:", error);
+    });
+
+    function saveButtonLabel(type) {
+        const inp = document.getElementById(`admin-${type}-label`);
+        if (!inp) return;
+        const newName = inp.value.trim();
+        buttonLabels[type] = newName || DEFAULT_BUTTON_LABELS[type];
+        refreshAllManagedButtons();
+        db.ref(`worker_status/btn_labels/${type}`).set(newName).then(() => {
+            showModal("Sukses", `Nama tombol berhasil diubah menjadi "${buttonLabels[type]}"`, "alert");
+        }).catch(err => {
+            showModal("Gagal", "Gagal menyimpan nama tombol: " + err.message, "alert");
+        });
+    }
 
     // --- LISTENER MODE KODE ---
     db.ref('worker_status/kode_mode').on('value', snap => {
@@ -2262,6 +2579,60 @@
         });
         updateLinkButtonState();
     }
+
+    // --- LISTENER MODE ORDER ---
+    db.ref('worker_status/order_mode').on('value', snap => {
+        const val = snap.val();
+        currentOrderMode = val ? val : 'rotator';
+        const selectMode = document.getElementById('admin-order-mode');
+        if (selectMode) selectMode.value = currentOrderMode;
+        updateOrderButtonState();
+    }, error => {
+        console.warn("Gagal membaca order_mode dari Firebase:", error);
+    });
+
+    function changeOrderMode() {
+        const mode = document.getElementById('admin-order-mode').value;
+        currentOrderMode = mode;
+        db.ref('worker_status/order_mode').set(mode).catch(err => {
+            console.warn("Gagal simpan order_mode ke Firebase:", err);
+        });
+        updateOrderButtonState();
+    }
+
+    db.ref('worker_status/order_cleared').on('value', snap => {
+        isOrderCleared = snap.val() === true;
+        syncAvailableOrderData();
+    }, error => {
+        console.warn("Gagal membaca order_cleared dari Firebase:", error);
+    });
+
+    // --- LISTENER MODE LOGIN ---
+    db.ref('worker_status/login_mode').on('value', snap => {
+        const val = snap.val();
+        currentLoginMode = val ? val : 'rotator';
+        const selectMode = document.getElementById('admin-login-mode');
+        if (selectMode) selectMode.value = currentLoginMode;
+        updateLoginButtonState();
+    }, error => {
+        console.warn("Gagal membaca login_mode dari Firebase:", error);
+    });
+
+    function changeLoginMode() {
+        const mode = document.getElementById('admin-login-mode').value;
+        currentLoginMode = mode;
+        db.ref('worker_status/login_mode').set(mode).catch(err => {
+            console.warn("Gagal simpan login_mode ke Firebase:", err);
+        });
+        updateLoginButtonState();
+    }
+
+    db.ref('worker_status/login_cleared').on('value', snap => {
+        isLoginCleared = snap.val() === true;
+        syncAvailableLoginData();
+    }, error => {
+        console.warn("Gagal membaca login_cleared dari Firebase:", error);
+    });
 
     // --- LISTENER MODE TOMBOL BAWAH (PASTE/UNDUH VS COPY NOMOR) ---
     db.ref('worker_status/bottom_mode').on('value', snap => {
@@ -2657,43 +3028,99 @@
         updateLinkButtonState(); 
     });
 
-    // --- UPDATE TOMBOL KODE ---
-    function updateKodeButtonState() {
-        const btn = document.getElementById('btn-copy-kode');
-        if(!btn || isCuttingKode) return; 
-        
-        if(availableKodeData.length > 0) {
-            btn.className = "btn btn-green btn-lg";
-            btn.style.backgroundColor = ""; 
-            btn.innerHTML = `<i class="fas fa-copy"></i> Copy Kode (${availableKodeData.length})`;
+    // --- LISTENER DATA ORDER ---
+    function syncAvailableOrderData() {
+        if (rawFirebaseOrders && rawFirebaseOrders.length > 0) {
+            availableOrderData = [...rawFirebaseOrders];
+        } else if (hasFirebaseOrdersSnap && isOrderCleared) {
+            availableOrderData = [];
+        } else {
+            availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK }];
+        }
+        updateOrderButtonState();
+    }
+
+    db.ref('ordershopee').orderByChild('createdAt').on('value', snap => {
+        rawFirebaseOrders = [];
+        hasFirebaseOrdersSnap = true;
+        snap.forEach(child => {
+            const data = child.val();
+            if(data && data.order) {
+                rawFirebaseOrders.push({ key: child.key, order: data.order });
+            }
+        });
+        syncAvailableOrderData();
+    }, error => {
+        console.warn("Gagal memuat Order, cek Aturan Firebase!", error);
+        syncAvailableOrderData();
+    });
+
+    // --- LISTENER DATA LOGIN ---
+    function syncAvailableLoginData() {
+        if (rawFirebaseLogins && rawFirebaseLogins.length > 0) {
+            availableLoginData = [...rawFirebaseLogins];
+        } else if (hasFirebaseLoginsSnap && isLoginCleared) {
+            availableLoginData = [];
+        } else {
+            availableLoginData = [{ key: '__default__', login: DEFAULT_LOGIN_LINK }];
+        }
+        updateLoginButtonState();
+    }
+
+    db.ref('loginshopee').orderByChild('createdAt').on('value', snap => {
+        rawFirebaseLogins = [];
+        hasFirebaseLoginsSnap = true;
+        snap.forEach(child => {
+            const data = child.val();
+            if(data && data.login) {
+                rawFirebaseLogins.push({ key: child.key, login: data.login });
+            }
+        });
+        syncAvailableLoginData();
+    }, error => {
+        console.warn("Gagal memuat Login, cek Aturan Firebase!", error);
+        syncAvailableLoginData();
+    });
+
+    // --- HELPER RENDER TOMBOL KODE / LINK / ORDER / LOGIN ---
+    function renderManagedButton(btn, isBusy, count, labelType, activeClass, iconHtml, emptySuffix = 'Habis') {
+        if (!btn || isBusy) return;
+        const label = escapeBtnHtml(getButtonLabel(labelType));
+        if (count > 0) {
+            btn.className = `btn ${activeClass} btn-lg`;
+            btn.style.backgroundColor = "";
+            btn.innerHTML = `${iconHtml} ${label} (${count})`;
             btn.disabled = false;
         } else {
             btn.className = "btn btn-lg";
-            btn.style.backgroundColor = "#95a5a6"; 
-            btn.innerHTML = `<i class="fas fa-copy"></i> Kode Habis`;
+            btn.style.backgroundColor = "#95a5a6";
+            btn.innerHTML = `${iconHtml} ${label} ${emptySuffix}`;
             btn.disabled = true;
         }
+    }
+
+    // --- UPDATE TOMBOL KODE ---
+    function updateKodeButtonState() {
+        const btn = document.getElementById('btn-copy-kode');
+        renderManagedButton(btn, isCuttingKode, availableKodeData.length, 'kode', 'btn-green', '<i class="fas fa-copy"></i>');
     }
 
     // --- UPDATE TOMBOL LINK (Copy Link) ---
     function updateLinkButtonState() {
         const btnCopy = document.getElementById('btn-copy-link');
-        
-        if(availableShopeeLinks.length > 0) {
-            if(btnCopy && !isCuttingLink) {
-                btnCopy.className = "btn btn-orange btn-lg";
-                btnCopy.style.backgroundColor = ""; 
-                btnCopy.innerHTML = `<i class="fas fa-link"></i> Copy Link (${availableShopeeLinks.length})`;
-                btnCopy.disabled = false;
-            }
-        } else {
-            if(btnCopy) {
-                btnCopy.className = "btn btn-lg";
-                btnCopy.style.backgroundColor = "#95a5a6"; 
-                btnCopy.innerHTML = `<i class="fas fa-link"></i> Link Habis`;
-                btnCopy.disabled = true;
-            }
-        }
+        renderManagedButton(btnCopy, isCuttingLink, availableShopeeLinks.length, 'link', 'btn-orange', '<i class="fas fa-link"></i>');
+    }
+
+    // --- UPDATE TOMBOL ORDER ---
+    function updateOrderButtonState() {
+        const btn = document.getElementById('btn-order-link');
+        renderManagedButton(btn, isCuttingOrder, availableOrderData.length, 'order', 'btn-red', '<i class="fas fa-shopping-cart"></i>');
+    }
+
+    // --- UPDATE TOMBOL LOGIN ---
+    function updateLoginButtonState() {
+        const btn = document.getElementById('btn-login-link');
+        renderManagedButton(btn, isCuttingLogin, availableLoginData.length, 'login', 'btn-purple', '<i class="fas fa-sign-in-alt"></i>');
     }
 
     // --- ADMIN: TAMBAH KODE ---
@@ -2731,6 +3158,46 @@
 
         document.getElementById('shopee-url').value = "";
         showModal("Sukses", `${urlsArray.length} link berhasil ditambahkan`, "alert");
+    }
+
+    // --- ADMIN: TAMBAH ORDER ---
+    async function addOrderData() {
+        const raw = document.getElementById('order-input').value;
+        if(!raw) return showModal("Peringatan", "Isi Order wajib diisi!", "alert");
+
+        const orderArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+        if(orderArray.length === 0) return showModal("Peringatan", "Isi Order wajib diisi!", "alert");
+
+        await db.ref('worker_status/order_cleared').set(false).catch(() => {});
+        orderArray.forEach(item => {
+            db.ref('ordershopee').push({
+                order: item,
+                createdAt: Date.now()
+            });
+        });
+
+        document.getElementById('order-input').value = "";
+        showModal("Sukses", `${orderArray.length} order berhasil ditambahkan`, "alert");
+    }
+
+    // --- ADMIN: TAMBAH LOGIN ---
+    async function addLoginData() {
+        const raw = document.getElementById('login-input').value;
+        if(!raw) return showModal("Peringatan", "Isi Login wajib diisi!", "alert");
+
+        const loginArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+        if(loginArray.length === 0) return showModal("Peringatan", "Isi Login wajib diisi!", "alert");
+
+        await db.ref('worker_status/login_cleared').set(false).catch(() => {});
+        loginArray.forEach(item => {
+            db.ref('loginshopee').push({
+                login: item,
+                createdAt: Date.now()
+            });
+        });
+
+        document.getElementById('login-input').value = "";
+        showModal("Sukses", `${loginArray.length} login berhasil ditambahkan`, "alert");
     }
 
     // --- MODAL EDIT KODE ---
@@ -2811,6 +3278,92 @@
         }
     }
 
+    // --- MODAL EDIT ORDER ---
+    function openEditOrderModal() {
+        const ta = document.getElementById('edit-order-textarea');
+        ta.value = availableOrderData.map(o => o.order).join('\n');
+        document.getElementById('edit-order-modal').classList.add('active');
+    }
+
+    function closeEditOrderModal() {
+        document.getElementById('edit-order-modal').classList.remove('active');
+    }
+
+    async function saveEditedOrder() {
+        const raw = document.getElementById('edit-order-textarea').value;
+        const orderArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+
+        await db.ref('ordershopee').remove();
+
+        const updates = {};
+        orderArray.forEach(item => {
+            const newKey = db.ref('ordershopee').push().key;
+            updates[newKey] = { order: item, createdAt: Date.now() };
+        });
+
+        if (Object.keys(updates).length > 0) {
+            await db.ref('worker_status/order_cleared').set(false).catch(() => {});
+            await db.ref('ordershopee').update(updates);
+        } else {
+            await db.ref('worker_status/order_cleared').set(true).catch(() => {});
+        }
+
+        closeEditOrderModal();
+        showModal("Sukses", "Daftar order berhasil diperbarui", "alert");
+    }
+
+    async function deleteAllOrder() {
+        if(await showModal("Hapus Semua", "Yakin ingin menghapus semua daftar order?")) {
+            await db.ref('ordershopee').remove();
+            await db.ref('worker_status/order_cleared').set(true).catch(() => {});
+            closeEditOrderModal();
+            showModal("Sukses", "Semua order telah dihapus", "alert");
+        }
+    }
+
+    // --- MODAL EDIT LOGIN ---
+    function openEditLoginModal() {
+        const ta = document.getElementById('edit-login-textarea');
+        ta.value = availableLoginData.map(l => l.login).join('\n');
+        document.getElementById('edit-login-modal').classList.add('active');
+    }
+
+    function closeEditLoginModal() {
+        document.getElementById('edit-login-modal').classList.remove('active');
+    }
+
+    async function saveEditedLogin() {
+        const raw = document.getElementById('edit-login-textarea').value;
+        const loginArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+
+        await db.ref('loginshopee').remove();
+
+        const updates = {};
+        loginArray.forEach(item => {
+            const newKey = db.ref('loginshopee').push().key;
+            updates[newKey] = { login: item, createdAt: Date.now() };
+        });
+
+        if (Object.keys(updates).length > 0) {
+            await db.ref('worker_status/login_cleared').set(false).catch(() => {});
+            await db.ref('loginshopee').update(updates);
+        } else {
+            await db.ref('worker_status/login_cleared').set(true).catch(() => {});
+        }
+
+        closeEditLoginModal();
+        showModal("Sukses", "Daftar login berhasil diperbarui", "alert");
+    }
+
+    async function deleteAllLogin() {
+        if(await showModal("Hapus Semua", "Yakin ingin menghapus semua daftar login?")) {
+            await db.ref('loginshopee').remove();
+            await db.ref('worker_status/login_cleared').set(true).catch(() => {});
+            closeEditLoginModal();
+            showModal("Sukses", "Semua login telah dihapus", "alert");
+        }
+    }
+
     // --- FUNGSI COPY KODE (Cut/Rotator) ---
     function copyKode(btnElement) {
         if(availableKodeData.length === 0 || isCuttingKode) return;
@@ -2875,6 +3428,89 @@
             };
             doCopy(linkData.url, processSuccess, () => { isCuttingLink = false; updateLinkButtonState(); });
         }
+    }
+
+    // --- HELPER COPY CUT/ROTATOR UNTUK ORDER & LOGIN ---
+    function handleDefaultableManagedCopy(btnElement, cfg) {
+        const list = cfg.getList();
+        if (list.length === 0 || cfg.isBusy()) return;
+
+        cfg.setBusy(true);
+        btnElement.disabled = true;
+
+        if (cfg.getMode() === 'rotator') {
+            const idx = cfg.nextIndex(list.length);
+            const item = list[idx];
+            const processSuccess = () => {
+                btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
+                setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
+            };
+            doCopy(item[cfg.field], processSuccess, () => { cfg.setBusy(false); cfg.updateUI(); });
+        } else {
+            const item = list[0];
+            const processSuccess = () => {
+                if (item.key === '__default__') {
+                    db.ref(`worker_status/${cfg.clearedKey}`).set(true).then(() => {
+                        cfg.onClearedLocal();
+                        btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
+                        setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
+                    }).catch(() => {
+                        showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
+                        cfg.setBusy(false); cfg.updateUI();
+                    });
+                    return;
+                }
+                const markCleared = list.length <= 1
+                    ? db.ref(`worker_status/${cfg.clearedKey}`).set(true).catch(() => {})
+                    : Promise.resolve();
+                markCleared.then(() => db.ref(`${cfg.firebaseNode}/${item.key}`).remove()).then(() => {
+                    btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
+                    setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
+                }).catch(() => {
+                    showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
+                    cfg.setBusy(false); cfg.updateUI();
+                });
+            };
+            doCopy(item[cfg.field], processSuccess, () => { cfg.setBusy(false); cfg.updateUI(); });
+        }
+    }
+
+    // --- FUNGSI COPY ORDER (Cut/Rotator) - Copy ke clipboard ---
+    function copyOrder(btnElement) {
+        handleDefaultableManagedCopy(btnElement, {
+            getList: () => availableOrderData,
+            isBusy: () => isCuttingOrder,
+            setBusy: v => { isCuttingOrder = v; },
+            getMode: () => currentOrderMode,
+            nextIndex: len => {
+                if (orderRotatorIndex >= len) orderRotatorIndex = 0;
+                return orderRotatorIndex++;
+            },
+            field: 'order',
+            clearedKey: 'order_cleared',
+            firebaseNode: 'ordershopee',
+            onClearedLocal: () => { isOrderCleared = true; availableOrderData = []; },
+            updateUI: updateOrderButtonState
+        });
+    }
+
+    // --- FUNGSI COPY LOGIN (Cut/Rotator) - Copy ke clipboard ---
+    function copyLogin(btnElement) {
+        handleDefaultableManagedCopy(btnElement, {
+            getList: () => availableLoginData,
+            isBusy: () => isCuttingLogin,
+            setBusy: v => { isCuttingLogin = v; },
+            getMode: () => currentLoginMode,
+            nextIndex: len => {
+                if (loginRotatorIndex >= len) loginRotatorIndex = 0;
+                return loginRotatorIndex++;
+            },
+            field: 'login',
+            clearedKey: 'login_cleared',
+            firebaseNode: 'loginshopee',
+            onClearedLocal: () => { isLoginCleared = true; availableLoginData = []; },
+            updateUI: updateLoginButtonState
+        });
     }
 
     // --- HELPER: Copy ke clipboard dengan fallback ---
@@ -3007,66 +3643,6 @@
         });
     }
 
-    function generateDataAsli(btnElement) {
-        if(!listFN.length || !csvData.length) return showTempNotif(btnElement, 'Data belum siap', '<i class="fas fa-spinner fa-spin"></i> Menyiapkan Data...');
-        
-        const nama = `${listFN[Math.floor(Math.random() * listFN.length)]} ${listLN[Math.floor(Math.random() * listLN.length)]}`;
-        
-        let nohp = ["081", "082", "083", "085", "087", "088", "089"][Math.floor(Math.random() * 7)];
-        for(let i=0; i<9; i++) nohp += Math.floor(Math.random() * 10);
-        
-        const desaList = ["Ds Kemlagi Kendal", "Ds Kendalkemlagi", "Desa Pucangtelu", "Ds, Dandang", "Desa Kemlagi", "Desa Kendal", "Desa Kemlagi-dandang"];
-        const desa = desaList[Math.floor(Math.random() * desaList.length)];
-        
-        const perumList = ["perum", "perumahan", "cluster"];
-        const perum = perumList[Math.floor(Math.random() * perumList.length)];
-        
-        const ksmList = ["KSM", "K-SM", "KS-M", "Ka-Es-M", "K-Es-M", "KS-Em", "K-S-M"];
-        const ksm = ksmList[Math.floor(Math.random() * ksmList.length)];
-        
-        const centerList = ["Center", "Senter", "Semter", "Sentre", "Centre", "Dandang", "Kemlagi"];
-        const center = centerList[Math.floor(Math.random() * centerList.length)];
-        
-        const gangList = ["Gang", "Gg", "jalan", "Jl", "Jln."];
-        const gangWord = gangList[Math.floor(Math.random() * gangList.length)];
-        
-        const wordList = [
-            "Abadi", "Agung", "Alam", "Aman", "Amerta", "Anggrek", "Angkasa", "Anila", "Antariksa", "Apsari",
-            "Arga", "Arjuna", "Aruna", "Asih", "Asoka", "Asri", "Awan", "Bagus", "Bahagia", "Bahar",
-            "Bakau", "Bakti", "Bambu", "Bangsa", "Barat", "Baru", "Baswara", "Bata", "Batik", "Batu",
-            "Bayu", "Bejo", "Belimbing", "Benua", "Beringin", "Besar", "Bintang", "Biru", "Bismo", "Budi",
-            "Bulan", "Bumi", "Cahaya", "Candi", "Cantik", "Cempaka", "Cendana", "Cendrawasih", "Cengkeh", "Cerah",
-            "Cinta", "Citra", "Dahlia", "Damai", "Danau", "Darma", "Daun", "Dewa", "Dewi", "Dian",
-            "Dirgantara", "Elang", "Emas", "Elok", "Endah", "Fajar", "Fitri", "Flamboyan", "Gagah", "Gajah",
-            "Garuda", "Gede", "Gelora", "Gemilang", "Gempa", "Guntur", "Gunung", "Halimun", "Harapan", "Harum",
-            "Hijau", "Indah", "Intan", "Jambu", "Jasmine", "Jati", "Jaya", "Jelita", "Jember", "Joko",
-            "Juara", "Kabut", "Kancil", "Kancana", "Kartika", "Kasih", "Kencana", "Kenanga", "Kenari", "Kertajaya",
-            "Kijang", "Kila", "Kilat", "Kresna", "Kuning", "Kusuma", "Laksmana", "Lancar", "Langit", "Laut",
-            "Lembah", "Lestari", "Limau", "Lintang", "Logam", "Luhur", "Madya", "Madu", "Mahadewa", "Mahajaya",
-            "Mahardika", "Mahkota", "Majestic", "Makmur", "Malang", "Mandiri", "Mangga", "Manggala", "Manis", "Mapan",
-            "Melati", "Merapi", "Merbabu", "Merdeka", "Merak", "Merah", "Mulia", "Murni", "Mutiara", "Naga",
-            "Nakula", "Nusa", "Nusantara", "Ombak", "Outfit", "Padi", "Pahlawan", "Paku", "Palapa", "Pandan",
-            "Panglima", "Pantai", "Patria", "Pelangi", "Permata", "Pertiwi", "Perwira", "Pilar", "Pinang", "Pinus",
-            "Pratama", "Pribadi", "Priya", "Puji", "Putera", "Puteri", "Putih", "Rama", "Rakyat", "Raya",
-            "Riana", "Rimba", "Rindang", "Roda", "Rosela", "Sadewa", "Sagara", "Sakti", "Salak", "Saman",
-            "Samudra", "Santosa", "Sari", "Satria", "Satu", "Sawo", "Sederhana", "Sejahtera", "Selatan", "Semeru",
-            "Sempurna", "Senja", "Sentosa", "Setya", "Sinar", "Sindu", "Siregar", "Slamet", "Srikandi", "Suci",
-            "Sudirman", "Sugeng", "Sujatmiko", "Suko", "Sulung", "Sumatra", "Sumber", "Surya", "Suryo", "Taman",
-            "Tanah", "Tanjung", "Tapan", "Teguh", "Teja", "Telaga", "Tenggara", "Terang", "Teratai", "Timur",
-            "Toba", "Trisula", "Tulus", "Tunas", "Utama", "Utara", "Wahyu", "Wibawa", "Widodo", "Wijaya",
-            "Wira", "Wirya", "Wisma", "Wulan", "Yuda", "Yustisia"
-        ];
-        const pandanWord = wordList[Math.floor(Math.random() * wordList.length)];
-        
-        const noValue = String(Math.floor(Math.random() * 300) + 1).padStart(3, '0');
-        
-        const fullData = `${nama}, ${nohp}, Jawa Timur, Lamongan, Karanggeneng, 62254, ${desa}, ${perum} ${ksm} ${center}, ${gangWord} ${pandanWord} No. ${noValue}\n(W_O8S-648.7.5675-8)`;
-        
-        navigator.clipboard.writeText(fullData).then(() => { 
-            showTempNotif(btnElement, '<i class="fa-solid fa-check"></i> Tersalin!', '<i class="fas fa-id-card"></i> Data Asli'); 
-        });
-    }
-
     function decrementEmail() {
         const input = document.getElementById('genEmailInput');
         let email = input.value.trim(); 
@@ -3094,12 +3670,6 @@
             if (match) input.value = `${match[1]}${parseInt(match[2], 10) + 1}${match[3]}`;
             else { const atIdx = email.lastIndexOf('@'); if (atIdx !== -1) input.value = `${email.substring(0, atIdx)}1${email.substring(atIdx)}`; }
             localStorage.setItem('xurel_saved_email', input.value);
-        });
-    }
-
-    function copyPassword(btnElement) {
-        navigator.clipboard.writeText("santridroid").then(() => {
-            showTempNotif(btnElement, '<i class="fa-solid fa-check"></i> Tersalin!', '<i class="fas fa-key"></i> Copy Password');
         });
     }
 
@@ -3332,14 +3902,33 @@
             const res = await fetchWorker(`/create-order`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ product_id: pid }) });
             const j = await res.json();
             if(j.success) {
-                const o = j.data.orders[0]; 
-                // Di sini penyimpanan key localStorage akan menggunakan NAMA USER yang sedang dipilih, contoh: YANTO_phone_123
-                localStorage.setItem(`${currentUser}_phone_${o.id}`, o.phone_number); 
-                localStorage.setItem(`${currentUser}_price_${o.id}`, price);
-                localStorage.setItem(`${currentUser}_provider_${o.id}`, provider); 
-                pollSms(); updateSmsBal();
-            } else showModal("Gagal", j.error?.message || "Gagal order", "alert");
-        } catch(e){}
+                const ordersArr = j.data?.orders || j.orders || (Array.isArray(j.data) ? j.data : [j.data?.order || j.data || j]);
+                const o = ordersArr[0] || {};
+                const orderId = String(o.id || o.order_id || '');
+                const phoneNum = o.phone_number || o.phone || o.number || '';
+                
+                if (orderId) {
+                    localStorage.setItem(`${currentUser}_phone_${orderId}`, phoneNum || 'Mencari...'); 
+                    localStorage.setItem(`${currentUser}_price_${orderId}`, price);
+                    localStorage.setItem(`${currentUser}_provider_${orderId}`, provider);
+                    localStorage.setItem(`${currentUser}_created_${orderId}`, String(Date.now()));
+                    renderSmsOrders([{
+                        id: orderId,
+                        phone: phoneNum || 'Mencari...',
+                        price: price,
+                        otp_code: null,
+                        _provider: provider
+                    }]);
+                    pollSms(); updateSmsBal();
+                } else {
+                    showModal("Gagal", "ID pesanan tidak ditemukan dari server", "alert");
+                }
+            } else {
+                showModal("Gagal", j.error?.message || j.message || "Gagal order", "alert");
+            }
+        } catch(e){
+            showModal("Gagal", "Terjadi kesalahan: " + (e.message || "Gagal menghubungi server"), "alert");
+        }
     }
 
     async function pollSms() { 
@@ -3378,25 +3967,38 @@
             }
             
             let allOrders = [];
+            const selectedProvider = document.getElementById('provider-selector')?.value || 'smscode';
+            const isDedicatedSite = (typeof SITE_NAME !== 'undefined' && SITE_NAME && SITE_NAME !== 'index');
 
-            const fetchOrders = async (provider, ids) => {
-                if (ids.length === 0) return;
-                const res = await fetch(`${WORKER_URL}/get-active`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "X-User-Name": currentUser, "X-Provider": provider },
-                    body: JSON.stringify({ active_ids: ids })
-                });
-                const j = await res.json();
-                if (j.success && j.data) {
-                    j.data.forEach(o => o._provider = provider);
-                    allOrders = allOrders.concat(j.data);
+            const fetchOrders = async (provider, ids, forceFetch = false) => {
+                if (ids.length === 0 && !forceFetch) return;
+                try {
+                    const sep = WORKER_URL.includes('?') ? '&' : '?';
+                    const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
+                    const res = await fetch(`${WORKER_URL}/get-active${sep}site=${siteParam}`, {
+                        method: "POST",
+                        headers: { 
+                            "Content-Type": "application/json", 
+                            "X-User-Name": currentUser, 
+                            "X-Client-Site": siteParam,
+                            "X-Provider": provider 
+                        },
+                        body: JSON.stringify({ active_ids: ids })
+                    });
+                    const j = await res.json();
+                    if (j.success && j.data) {
+                        j.data.forEach(o => o._provider = provider);
+                        allOrders = allOrders.concat(j.data);
+                    }
+                } catch(err) {
+                    console.warn(`Poll error (${provider}):`, err);
                 }
             };
 
             await Promise.all([
                 fetchOrders('herosms', idsHero),
                 fetchOrders('herosms2', idsHero2),
-                fetchOrders('smscode', idsSmsCode),
+                fetchOrders('smscode', idsSmsCode, isDedicatedSite && selectedProvider === 'smscode'),
                 fetchOrders('otpcepat1', idsOtpCepat1),
                 fetchOrders('otpcepat2', idsOtpCepat2),
                 fetchOrders('smspool', idsSmsPool),
@@ -3404,6 +4006,28 @@
                 fetchOrders('smsvirtual', idsSmsVirtual),
                 fetchOrders('otpinstan', idsOtpInstan)
             ]);
+
+            // Pertahankan pesanan baru (< 15 detik) jika server belum selesai sinkronisasi
+            const returnedIds = new Set(allOrders.map(o => String(o.id)));
+            const nowMs = Date.now();
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith(prefix)) {
+                    const id = k.replace(prefix, '');
+                    if (!returnedIds.has(String(id))) {
+                        const createdAt = parseInt(localStorage.getItem(`${currentUser}_created_${id}`) || '0', 10);
+                        if (createdAt && (nowMs - createdAt) < 15000) {
+                            allOrders.push({
+                                id: id,
+                                phone: localStorage.getItem(`${currentUser}_phone_${id}`) || 'Mencari...',
+                                price: localStorage.getItem(`${currentUser}_price_${id}`) || null,
+                                otp_code: null,
+                                _provider: localStorage.getItem(`${currentUser}_provider_${id}`) || 'smscode'
+                            });
+                        }
+                    }
+                }
+            }
             
             renderSmsOrders(allOrders); 
         } catch(e) {} 
@@ -3429,6 +4053,7 @@
         localStorage.removeItem(`${currentUser}_autocancel_${id}`);
         localStorage.removeItem(`${currentUser}_resend_pending_${id}`);
         localStorage.removeItem(`${currentUser}_last_otp_${id}`);
+        localStorage.removeItem(`${currentUser}_created_${id}`);
         Object.keys(localStorage).forEach(k => { if(k.startsWith(`${currentUser}_notif_otp_${id}`)) localStorage.removeItem(k); });
     }
 
@@ -3477,7 +4102,11 @@
             if(serverPrice) localStorage.setItem(`${currentUser}_price_${o.id}`, serverPrice);
             
             let expireTime = localStorage.getItem(`${currentUser}_timer_${o.id}`);
-            if (!expireTime) { expireTime = Date.now() + (20 * 60000); localStorage.setItem(`${currentUser}_timer_${o.id}`, expireTime); }
+            if (!expireTime) {
+                const serverExp = o.expires_at ? new Date(o.expires_at).getTime() : NaN;
+                expireTime = (!isNaN(serverExp) && serverExp > Date.now()) ? serverExp : (Date.now() + (20 * 60000));
+                localStorage.setItem(`${currentUser}_timer_${o.id}`, expireTime);
+            }
             
             const now = Date.now();
             // Jika durasi 20 menit sudah berakhir (0:00) + 5 detik, sembunyikan/hapus dari layar
@@ -3529,8 +4158,24 @@
                 return;
             }
 
-            if (o.otp_code && !localStorage.getItem(`${currentUser}_notif_otp_${o.id}_${o.otp_code}`)) {
-                showOtpToast(o.otp_code); localStorage.setItem(`${currentUser}_notif_otp_${o.id}_${o.otp_code}`, 'true');
+            const rawOtpCandidates = [
+                o.otp_code,
+                o.otp_message_decoded,
+                o.otp_message,
+                (o.sms && o.sms.length > 0 ? (o.sms[0].code || o.sms[0].text || o.sms[0].sms) : null)
+            ].filter(v => v !== null && v !== undefined && String(v).trim() !== '').map(v => String(v).trim());
+
+            let displayOtpVal = rawOtpCandidates.length > 0 ? rawOtpCandidates[0] : null;
+            for (const cand of rawOtpCandidates) {
+                const urlMatch = cand.match(/https?:\/\/[^\s"'<>()]+/i);
+                if (urlMatch) {
+                    displayOtpVal = urlMatch[0].replace(/[.,;!?]+$/, '');
+                    break;
+                }
+            }
+
+            if (displayOtpVal && !localStorage.getItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`)) {
+                showOtpToast(displayOtpVal); localStorage.setItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`, 'true');
             }
 
             const isHidden = localStorage.getItem(`${currentUser}_hide_${o.id}`) === 'true';
@@ -3557,20 +4202,26 @@
             const resendPending = localStorage.getItem(`${currentUser}_resend_pending_${o.id}`);
             let isResendWaiting = false;
             if (resendPending) {
-                if (o.otp_code && o.otp_code !== resendPending && resendPending !== 'pending') {
+                if (displayOtpVal && displayOtpVal !== resendPending && resendPending !== 'pending') {
                     localStorage.removeItem(`${currentUser}_resend_pending_${o.id}`);
-                    localStorage.setItem(`${currentUser}_last_otp_${o.id}`, o.otp_code);
+                    localStorage.setItem(`${currentUser}_last_otp_${o.id}`, displayOtpVal);
                 } else {
                     isResendWaiting = true;
                 }
-            } else if (o.otp_code) {
-                localStorage.setItem(`${currentUser}_last_otp_${o.id}`, o.otp_code);
+            } else if (displayOtpVal) {
+                localStorage.setItem(`${currentUser}_last_otp_${o.id}`, displayOtpVal);
             }
 
-            let isUrl = o.otp_code && /^https?:\/\//i.test(o.otp_code);
+            const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            let isUrl = displayOtpVal && /^https?:\/\//i.test(displayOtpVal);
+            let safeOtpAttr = escAttr(displayOtpVal || '');
             let otpDisplay = isResendWaiting 
                 ? `<div class="loader-bars"><span></span><span></span><span></span></div><div style="font-size:11px; color:#888; text-align:center; margin-top:2px;">Menunggu SMS baru...</div>`
-                : (o.otp_code ? o.otp_code : `<div class="loader-bars"><span></span><span></span><span></span></div>`);
+                : (displayOtpVal 
+                    ? (isUrl 
+                        ? `<a href="${safeOtpAttr}" target="_blank" rel="noopener noreferrer" style="color: #2980b9; text-decoration: underline; word-break: break-all;">${safeOtpAttr}</a>` 
+                        : escAttr(displayOtpVal))
+                    : `<div class="loader-bars"><span></span><span></span><span></span></div>`);
             let otpClass = isUrl ? 'order-otp otp-url' : 'order-otp';
             const fullCardHtml = `
                 <div class="order-header"><span>#${o.id} - ${currStr}${serverPrice||'...'}</span><span class="sms-timer" data-id="${o.id}">--:--</span></div>
@@ -3579,9 +4230,9 @@
                 <div class="btn-grid">
                     <button class="btn-sm btn-hide" style="grid-column: 1; grid-row: 1; background-color: #38bdf8; color: white;" onclick="toggleHideSms('${o.id}')">HIDE</button>
                     <button class="btn-sm btn-cancel" style="grid-column: 2; grid-row: 1; background-color: #ef4444; color: white;" onclick="actSms('cancel', '${o.id}')" ${passed2Mins?'':'disabled'}>CANCEL</button>
-                    <button class="btn-sm btn-resend" style="grid-column: 3; grid-row: 1; background-color: #f59e0b; color: white;" onclick="actSms('resend', '${o.id}')" ${(o.otp_code && !isResendWaiting)?'':'disabled'}>RESEND</button>
-                    <button class="btn-sm btn-done" style="grid-column: 1; grid-row: 2; background-color: #22c55e; color: white;" onclick="actSms('finish', '${o.id}')" ${o.otp_code?'':'disabled'}>DONE</button>
-                    <button class="btn-sm btn-salin" style="grid-column: 2; grid-row: 2; background-color: #8b5cf6; color: white;" onclick="copyOTP('${o.otp_code||''}', this)" ${o.otp_code?'':'disabled'}>SALIN</button>
+                    <button class="btn-sm btn-resend" style="grid-column: 3; grid-row: 1; background-color: #f59e0b; color: white;" onclick="actSms('resend', '${o.id}')" ${(displayOtpVal && !isResendWaiting)?'':'disabled'}>RESEND</button>
+                    <button class="btn-sm btn-done" style="grid-column: 1; grid-row: 2; background-color: #22c55e; color: white;" onclick="actSms('finish', '${o.id}')" ${displayOtpVal?'':'disabled'}>DONE</button>
+                    <button class="btn-sm btn-salin" data-otp="${safeOtpAttr}" style="grid-column: 2; grid-row: 2; background-color: #8b5cf6; color: white;" onclick="copyOTP(this.getAttribute('data-otp'), this)" ${displayOtpVal?'':'disabled'}>SALIN</button>
                     <button class="btn-sm btn-block" style="grid-column: 3; grid-row: 2; background-color: #6b7280; color: white;" onclick="blockSms('${o.id}')">BLOCK</button>
                 </div>
             `;
@@ -3600,13 +4251,14 @@
                     existing.querySelector('.order-otp').innerHTML = otpDisplay;
                     existing.querySelector('.order-otp').className = otpClass;
                     let resendBtn = existing.querySelector('.btn-resend');
-                    if(resendBtn) resendBtn.disabled = !(o.otp_code && !isResendWaiting);
+                    if(resendBtn) resendBtn.disabled = !(displayOtpVal && !isResendWaiting);
                     let doneBtn = existing.querySelector('.btn-done');
-                    if(doneBtn) doneBtn.disabled = !o.otp_code;
+                    if(doneBtn) doneBtn.disabled = !displayOtpVal;
                     let salinBtn = existing.querySelector('.btn-salin');
                     if(salinBtn) {
-                        salinBtn.disabled = !o.otp_code;
-                        salinBtn.setAttribute('onclick', `copyOTP('${o.otp_code||''}', this)`);
+                        salinBtn.disabled = !displayOtpVal;
+                        salinBtn.setAttribute('data-otp', displayOtpVal || '');
+                        salinBtn.setAttribute('onclick', `copyOTP(this.getAttribute('data-otp'), this)`);
                     }
                     if(passed2Mins) { 
                         let cancelBtn = existing.querySelector('.btn-cancel');
@@ -3709,10 +4361,17 @@
         if(!await showModal("Konfirmasi", action === 'cancel' ? "Batalkan pesanan ini?" : "Lanjutkan aksi ini?")) return;
         try {
             const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
+            const sep = WORKER_URL.includes('?') ? '&' : '?';
+            const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
 
-            const res = await fetch(`${WORKER_URL}/order-action`, { 
+            const res = await fetch(`${WORKER_URL}/order-action${sep}site=${siteParam}`, { 
                 method:"POST", 
-                headers:{ "Content-Type":"application/json", "X-User-Name": currentUser, "X-Provider": orderProvider }, 
+                headers:{ 
+                    "Content-Type":"application/json", 
+                    "X-User-Name": currentUser, 
+                    "X-Client-Site": siteParam,
+                    "X-Provider": orderProvider 
+                }, 
                 body: JSON.stringify({id, action}) 
             });
 
@@ -3737,9 +4396,16 @@
     async function autoCancelSms(id) {
         try {
             const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
-            const res = await fetch(`${WORKER_URL}/order-action`, { 
+            const sep = WORKER_URL.includes('?') ? '&' : '?';
+            const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
+            const res = await fetch(`${WORKER_URL}/order-action${sep}site=${siteParam}`, { 
                 method:"POST", 
-                headers:{ "Content-Type":"application/json", "X-User-Name": currentUser, "X-Provider": orderProvider }, 
+                headers:{ 
+                    "Content-Type":"application/json", 
+                    "X-User-Name": currentUser, 
+                    "X-Client-Site": siteParam,
+                    "X-Provider": orderProvider 
+                }, 
                 body: JSON.stringify({id, action: 'cancel'}) 
             });
             const j = await res.json();
@@ -3841,7 +4507,11 @@
         function applyGlobalSettingsText() {
             document.getElementById('autoBackupCheckbox').checked = globalSettings.autoBackup;
             document.getElementById('fontLabel').innerText = globalSettings.fontSize === 'small' ? 'Kecil' : (globalSettings.fontSize === 'large' ? 'Besar' : 'Sedang');
-            document.getElementById('textEditorBody').className = `w-full min-h-full p-4 outline-none bg-transparent lined-paper resize-none hidden ${globalSettings.fontSize === 'small' ? 'text-sm' : (globalSettings.fontSize === 'large' ? 'text-2xl' : 'text-lg')}`;
+            const sizeCls = globalSettings.fontSize === 'small' ? 'text-sm' : (globalSettings.fontSize === 'large' ? 'text-2xl' : 'text-lg');
+            const bodyEl = document.getElementById('textEditorBody');
+            if (bodyEl) bodyEl.className = `relative w-full h-full p-4 outline-none bg-transparent lined-paper resize-none ${sizeCls}`;
+            const backdropEl = document.getElementById('textEditorSearchBackdrop');
+            if (backdropEl) backdropEl.className = `pointer-events-none absolute inset-0 p-4 lined-paper whitespace-pre-wrap break-words text-transparent overflow-y-auto ${sizeCls}`;
         }
         setTimeout(() => applyGlobalSettingsText(), 500);
 
@@ -4810,6 +5480,7 @@
                 const container = document.getElementById('checklistItemsContainer'); container.innerHTML = '';
                 state.checklist.forEach(item => addChecklistItemDOM(item.text, item.checked, false));
             }
+            if (typeof window.runEditorSearch === 'function') window.runEditorSearch(false);
         }
 
         window.createNewNote = function(type) {
@@ -4836,6 +5507,7 @@
             document.getElementById('editorTimestamp').innerText = dt.toLocaleDateString('id-ID', { year: '2-digit', month: '2-digit', day: '2-digit' }) + ' ' + dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
             if(type === 'checklist') addChecklistItemDOM('', false, false);
             undoStack = []; redoStack = []; recordHistory(); applyEditorTheme(); showEditorUI(type);
+            if (typeof window.closeEditorSearchBar === 'function') window.closeEditorSearchBar();
         }
 
         window.openEditor = function(noteId) {
@@ -4879,13 +5551,225 @@
             }
 
             undoStack = []; redoStack = []; recordHistory(); applyEditorTheme(); showEditorUI(currentEditingType);
+            if (typeof window.closeEditorSearchBar === 'function') window.closeEditorSearchBar();
         }
 
         function showEditorUI(type) {
             document.getElementById('editorPage').classList.remove('hidden');
-            if(type === 'text') { document.getElementById('textEditorBody').classList.remove('hidden'); document.getElementById('checklistEditorBody').classList.add('hidden'); }
-            else { document.getElementById('textEditorBody').classList.add('hidden'); document.getElementById('checklistEditorBody').classList.remove('hidden'); }
+            const wrapper = document.getElementById('textEditorWrapper');
+            const checklist = document.getElementById('checklistEditorBody');
+            if(type === 'text') {
+                if (wrapper) wrapper.classList.remove('hidden');
+                if (checklist) checklist.classList.add('hidden');
+            } else {
+                if (wrapper) wrapper.classList.add('hidden');
+                if (checklist) checklist.classList.remove('hidden');
+            }
         }
+
+        // ================= PENCARIAN TEKS DALAM CATATAN =================
+        let editorSearchMatches = [];
+        let editorSearchActiveIdx = -1;
+
+        function escapeSearchHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        window.openEditorSearchBar = function() {
+            const menuModal = document.getElementById('editorMenuModal');
+            if (menuModal && !menuModal.classList.contains('hidden')) {
+                toggleModal('editorMenuModal');
+            }
+            const bar = document.getElementById('editorSearchBar');
+            const inp = document.getElementById('editorSearchInput');
+            if (bar) bar.classList.remove('hidden');
+            if (inp) {
+                inp.focus();
+                inp.select();
+                window.runEditorSearch(true);
+            }
+        };
+
+        window.closeEditorSearchBar = function() {
+            const bar = document.getElementById('editorSearchBar');
+            const inp = document.getElementById('editorSearchInput');
+            const countEl = document.getElementById('editorSearchCount');
+            const backdrop = document.getElementById('textEditorSearchBackdrop');
+            if (bar) bar.classList.add('hidden');
+            if (inp) inp.value = '';
+            if (countEl) countEl.innerText = '0/0';
+            if (backdrop) backdrop.innerHTML = '';
+            editorSearchMatches = [];
+            editorSearchActiveIdx = -1;
+            clearChecklistSearchHighlights();
+        };
+
+        window.syncEditorSearchScroll = function() {
+            const ta = document.getElementById('textEditorBody');
+            const backdrop = document.getElementById('textEditorSearchBackdrop');
+            if (ta && backdrop) {
+                backdrop.scrollTop = ta.scrollTop;
+                backdrop.scrollLeft = ta.scrollLeft;
+            }
+        };
+
+        function clearChecklistSearchHighlights() {
+            const container = document.getElementById('checklistItemsContainer');
+            if (!container) return;
+            container.querySelectorAll('.flex.items-center.mb-1').forEach(row => {
+                row.style.backgroundColor = '';
+                row.style.outline = '';
+            });
+        }
+
+        window.runEditorSearch = function(resetIndex = false) {
+            const bar = document.getElementById('editorSearchBar');
+            const inp = document.getElementById('editorSearchInput');
+            const countEl = document.getElementById('editorSearchCount');
+            if (!bar || bar.classList.contains('hidden')) return;
+
+            const query = inp ? inp.value : '';
+            if (!query) {
+                const backdrop = document.getElementById('textEditorSearchBackdrop');
+                if (backdrop) backdrop.innerHTML = '';
+                clearChecklistSearchHighlights();
+                editorSearchMatches = [];
+                editorSearchActiveIdx = -1;
+                if (countEl) countEl.innerText = '0/0';
+                return;
+            }
+
+            const qLower = query.toLowerCase();
+
+            if (currentEditingType === 'text') {
+                const ta = document.getElementById('textEditorBody');
+                const backdrop = document.getElementById('textEditorSearchBackdrop');
+                if (!ta || !backdrop) return;
+                const text = ta.value || '';
+                const tLower = text.toLowerCase();
+
+                editorSearchMatches = [];
+                let startPos = 0;
+                while (true) {
+                    const foundAt = tLower.indexOf(qLower, startPos);
+                    if (foundAt === -1) break;
+                    editorSearchMatches.push({ start: foundAt, end: foundAt + query.length });
+                    startPos = foundAt + Math.max(1, query.length);
+                }
+
+                if (editorSearchMatches.length === 0) {
+                    editorSearchActiveIdx = -1;
+                    backdrop.innerHTML = escapeSearchHtml(text) + '&#8203;';
+                    if (countEl) countEl.innerText = '0/0';
+                    return;
+                }
+
+                if (resetIndex || editorSearchActiveIdx < 0 || editorSearchActiveIdx >= editorSearchMatches.length) {
+                    editorSearchActiveIdx = 0;
+                }
+
+                renderTextSearchBackdrop(text);
+                scrollToActiveTextMatch();
+                if (countEl) countEl.innerText = `${editorSearchActiveIdx + 1}/${editorSearchMatches.length}`;
+            } else {
+                const container = document.getElementById('checklistItemsContainer');
+                if (!container) return;
+                clearChecklistSearchHighlights();
+                editorSearchMatches = [];
+
+                const rows = Array.from(container.querySelectorAll('.flex.items-center.mb-1'));
+                rows.forEach((row, rIdx) => {
+                    const rowInp = row.querySelector('input[type="text"]');
+                    const txt = rowInp ? rowInp.value : '';
+                    if (txt.toLowerCase().includes(qLower)) {
+                        editorSearchMatches.push({ row, rIdx });
+                    }
+                });
+
+                if (editorSearchMatches.length === 0) {
+                    editorSearchActiveIdx = -1;
+                    if (countEl) countEl.innerText = '0/0';
+                    return;
+                }
+
+                if (resetIndex || editorSearchActiveIdx < 0 || editorSearchActiveIdx >= editorSearchMatches.length) {
+                    editorSearchActiveIdx = 0;
+                }
+
+                applyChecklistSearchHighlights();
+                if (countEl) countEl.innerText = `${editorSearchActiveIdx + 1}/${editorSearchMatches.length}`;
+            }
+        };
+
+        function applyChecklistSearchHighlights() {
+            editorSearchMatches.forEach((m, idx) => {
+                if (idx === editorSearchActiveIdx) {
+                    m.row.style.backgroundColor = '#fb923c';
+                    m.row.style.outline = '2px solid #ea580c';
+                } else {
+                    m.row.style.backgroundColor = '#fde047';
+                    m.row.style.outline = '';
+                }
+            });
+            const activeRow = editorSearchMatches[editorSearchActiveIdx]?.row;
+            if (activeRow) activeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function renderTextSearchBackdrop(text) {
+            const backdrop = document.getElementById('textEditorSearchBackdrop');
+            if (!backdrop) return;
+            let htmlOut = '';
+            let cursor = 0;
+            editorSearchMatches.forEach((m, idx) => {
+                if (m.start > cursor) {
+                    htmlOut += escapeSearchHtml(text.slice(cursor, m.start));
+                }
+                const matchText = escapeSearchHtml(text.slice(m.start, m.end));
+                if (idx === editorSearchActiveIdx) {
+                    htmlOut += `<mark data-active-match="true" style="background-color:#fb923c; color:transparent; border-radius:3px; box-shadow:0 0 0 2px #ea580c;">${matchText}</mark>`;
+                } else {
+                    htmlOut += `<mark style="background-color:#fde047; color:transparent; border-radius:3px;">${matchText}</mark>`;
+                }
+                cursor = m.end;
+            });
+            if (cursor < text.length) {
+                htmlOut += escapeSearchHtml(text.slice(cursor));
+            }
+            backdrop.innerHTML = htmlOut + '&#8203;';
+            window.syncEditorSearchScroll();
+        }
+
+        function scrollToActiveTextMatch() {
+            const ta = document.getElementById('textEditorBody');
+            const backdrop = document.getElementById('textEditorSearchBackdrop');
+            const scrollParent = document.getElementById('editorBodyScrollContainer');
+            if (!ta || !backdrop) return;
+            const activeMark = backdrop.querySelector('mark[data-active-match="true"]');
+            if (!activeMark) return;
+            const targetTop = Math.max(0, activeMark.offsetTop - Math.floor(ta.clientHeight / 3));
+            ta.scrollTop = targetTop;
+            window.syncEditorSearchScroll();
+            if (scrollParent && scrollParent.scrollHeight > scrollParent.clientHeight) {
+                scrollParent.scrollTop = Math.max(0, activeMark.offsetTop - Math.floor(scrollParent.clientHeight / 3));
+            }
+        }
+
+        window.navigateEditorSearch = function(step) {
+            if (!editorSearchMatches || editorSearchMatches.length === 0) return;
+            editorSearchActiveIdx = (editorSearchActiveIdx + step + editorSearchMatches.length) % editorSearchMatches.length;
+            const countEl = document.getElementById('editorSearchCount');
+            if (currentEditingType === 'text') {
+                const ta = document.getElementById('textEditorBody');
+                renderTextSearchBackdrop(ta ? ta.value : '');
+                scrollToActiveTextMatch();
+            } else {
+                applyChecklistSearchHighlights();
+            }
+            if (countEl) countEl.innerText = `${editorSearchActiveIdx + 1}/${editorSearchMatches.length}`;
+        };
 
         window.deleteCurrentNote = async function() {
             if(currentEditingId && allNotesData[currentEditingId] && allNotesData[currentEditingId].locked) {
@@ -5159,6 +6043,7 @@
         };
 
         window.saveAndCloseEditor = async function() {
+            if (typeof window.closeEditorSearchBar === 'function') window.closeEditorSearchBar();
             const res = await window.saveEditorData();
             if (res !== false) {
                 document.getElementById('editorPage').classList.add('hidden');
