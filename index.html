@@ -52,9 +52,16 @@
         .btn-pink { background-color: #be185d; }
         .btn-row { display: flex; gap: 10px; }
         .section-title { text-align: center; font-size: 12px; font-weight: bold; color: #7f8c8d; margin-bottom: 8px; letter-spacing: 1px; }
-        .list-header { font-size: 12px; font-weight: bold; color: #555; margin: 8px 0 4px 4px; }
-        .country-pill { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; }
+        .list-header { font-size: 12px; font-weight: bold; color: #555; margin: 8px 0 4px 2px; gap: 4px; }
+        .country-pill { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; padding: 2px 7px; border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
         .country-pill.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+        .history-pill { background: #0f766e; border: 1px solid #0d9488; color: #ffffff; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap; }
+        .history-pill:hover { background: #115e59; }
+        .history-table th, .history-table td { padding: 7px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        .history-table tbody tr:hover { background-color: #f8fafc; }
+        .btn-reactivate { background-color: #15803d; color: #ffffff; border: none; border-radius: 4px; padding: 5px 8px; font-size: 10px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: opacity 0.2s; }
+        .btn-reactivate:hover { opacity: 0.9; }
+        .btn-reactivate:disabled { background-color: #94a3b8; cursor: not-allowed; opacity: 0.7; }
         .list-group { background-color: white; border-radius: 8px; border: 1px solid #e0e0e0; overflow: hidden; max-height: 400px; overflow-y: auto;}
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid #eee; font-size: 14px; cursor: pointer;}
         .list-item:hover { background-color: #f9f9f9; }
@@ -325,13 +332,14 @@
     <div id="sms-service-section">
         <div id="sms-active-orders"></div>
         <div class="list-header" style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <select id="sms-service-selector" onchange="changeTargetService(this.value)" style="border: 1px solid #ced4da; border-radius: 4px; padding: 4px 10px; font-weight: bold; font-size: 13px; color: #2c3e50; outline: none; background: #fff; cursor: pointer; height: 30px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <select id="sms-service-selector" onchange="changeTargetService(this.value)" style="border: 1px solid #ced4da; border-radius: 4px; padding: 3px 6px; font-weight: bold; font-size: 12px; color: #2c3e50; outline: none; background: #fff; cursor: pointer; height: 28px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                     <option value="shopee" selected>Shopee</option>
                     <option value="wa">WhatsApp</option>
                 </select>
             </div>
-            <div id="country-filter-pills" style="display:flex; gap:5px;">
+            <div id="country-filter-pills" style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
+                <button type="button" id="btn-sms-riwayat" class="history-pill" onclick="openSmsHistoryModal()" title="Riwayat Nomor Order"><i class="fas fa-history"></i> Riwayat</button>
                 <button type="button" class="country-pill active" data-country="ALL" onclick="setCountryFilter('ALL')">SEMUA</button>
                 <button type="button" class="country-pill" data-country="ID" onclick="setCountryFilter('ID')">ID</button>
                 <button type="button" class="country-pill" data-country="PH" onclick="setCountryFilter('PH')">PH</button>
@@ -516,6 +524,40 @@
             <button id="btn-va-unduh" class="btn btn-blue" style="padding: 9px 4px; font-size: 12px;" onclick="unduhVaPopup(this)">Unduh</button>
             <button id="btn-va-delete" class="btn btn-red" style="padding: 9px 4px; font-size: 12px;" onclick="deleteVaPopup()">Delete</button>
             <button id="btn-va-simpan" class="btn btn-green" style="padding: 9px 4px; font-size: 12px;" onclick="saveVaPopup()">Simpan</button>
+        </div>
+    </div>
+</div>
+<!-- MODAL RIWAYAT ORDER PER USER -->
+<div id="sms-history-modal" class="modal-overlay" style="z-index: 2006;" onclick="closeSmsHistoryModal()">
+    <div class="modal-box" style="width: 96%; max-width: 580px; max-height: 85vh; display: flex; flex-direction: column; padding: 14px; text-align: left;" onclick="event.stopPropagation()">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+            <h3 style="margin: 0; color: #0f766e; font-size: 15px; font-weight: bold;">
+                <i class="fas fa-history"></i> Riwayat Order - <span id="history-modal-username">UMAM</span>
+            </h3>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" onclick="loadSmsHistoryData(true)" style="background: #e2e8f0; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; font-weight: bold; color: #334155; cursor: pointer;" title="Muat Ulang Riwayat">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button type="button" onclick="closeSmsHistoryModal()" style="background: none; border: none; font-size: 18px; color: #7f8c8d; cursor: pointer; padding: 2px 6px;" title="Tutup">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div style="overflow-x: auto; overflow-y: auto; flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;">
+            <table class="history-table" style="width: 100%; border-collapse: collapse; font-size: 11px; min-width: 440px;">
+                <thead style="position: sticky; top: 0; background: #f1f5f9; z-index: 1; border-bottom: 2px solid #cbd5e1;">
+                    <tr>
+                        <th style="text-align: left; color: #334155;">Nomor</th>
+                        <th style="text-align: left; color: #334155;">Layanan</th>
+                        <th style="text-align: left; color: #334155;">Operator</th>
+                        <th style="text-align: right; color: #334155;">Harga</th>
+                        <th style="text-align: center; color: #334155;">Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody id="sms-history-tbody">
+                    <tr><td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">Memuat riwayat...</td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -1981,12 +2023,15 @@
     const USER_RENAME_MAP = {
         "MIA": "BUSTANUL",
         "BUSTANUL": "MIA",
-        "NAZILA": "DAVIN",
+        "NAZILA": "ULTRAMAN",
+        "DAVIN": "ULTRAMAN",
         "MIFTAH": "KARIM",
-        "AMBIYA": "JAHID",
+        "AMBIYA": "BAMBANG",
+        "JAHID": "BAMBANG",
+        "MAMBAUS": "RUSLI",
         "HANI": "FATIH"
     };
-    const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "DAVIN", "MAHFUDZ", "KARIM", "UBAYD", "FATIH", "JAHID", "MAMBAUS", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
+    const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "ULTRAMAN", "MAHFUDZ", "KARIM", "UBAYD", "FATIH", "BAMBANG", "RUSLI", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
     let dynamicUsers = [...DEFAULT_USERS]; 
     
     let WORKER_URL = localStorage.getItem('xurel_worker_url') || "https://sms.laivia-agassy.workers.dev"; 
@@ -2046,9 +2091,12 @@
     function initUserDropdown() {
         isUserLocked = localStorage.getItem('xurel_user_locked') === 'true';
         const LEGACY_SAVED_USER_MAP = {
-            "NAZILA": "DAVIN",
+            "NAZILA": "ULTRAMAN",
+            "DAVIN": "ULTRAMAN",
             "MIFTAH": "KARIM",
-            "AMBIYA": "JAHID",
+            "AMBIYA": "BAMBANG",
+            "JAHID": "BAMBANG",
+            "MAMBAUS": "RUSLI",
             "HANI": "FATIH"
         };
         const savedUser = localStorage.getItem('xurel_selected_user');
@@ -2135,7 +2183,14 @@
     let isEditingVa = false;
 
     function getSafeVaUserKey(userName) {
+        if (typeof SITE_NAME !== 'undefined' && SITE_NAME && SITE_NAME !== 'index') {
+            return `site_${String(SITE_NAME).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_')}`;
+        }
         return String(userName || currentUser || 'UMAM').trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    function getVaDisplayLabel() {
+        return String(currentUser || 'UMAM').trim().toUpperCase();
     }
 
     function subscribeUserVaListener(userName) {
@@ -2161,7 +2216,7 @@
         const userSpan = document.getElementById('va-modal-username');
         const ta = document.getElementById('va-popup-textarea');
         const statusEl = document.getElementById('va-edit-status');
-        if (userSpan) userSpan.innerText = getSafeVaUserKey(currentUser);
+        if (userSpan) userSpan.innerText = getVaDisplayLabel();
         if (!ta) return;
 
         if (!isEditingVa) {
@@ -2196,7 +2251,7 @@
             await ref.set({ text: combined, updatedAt: Date.now() });
             inputEl.value = '';
             if (btnElement) showTempNotif(btnElement, '<i class="fas fa-check"></i> Tersimpan', origHTML);
-            showToast(`VA tersimpan untuk ${userKey}`);
+            showToast(`VA tersimpan untuk ${getVaDisplayLabel()}`);
         } catch (err) {
             console.error("Gagal simpan VA:", err);
             showModal("Gagal Simpan VA", "Gagal menyimpan ke database. Pastikan Rules Write Firebase aktif: " + err.message, "alert");
@@ -2239,7 +2294,7 @@
         const origHTML = btnElement ? btnElement.innerHTML : 'Unduh';
         doCopy(textToCopy, () => {
             if (btnElement) showTempNotif(btnElement, 'Tersalin!', origHTML);
-            showToast(`VA ${getSafeVaUserKey(currentUser)} disalin ke clipboard`);
+            showToast(`VA ${getVaDisplayLabel()} disalin ke clipboard`);
         }, () => {
             showModal("Gagal", "Gagal menyalin VA ke clipboard", "alert");
         });
@@ -2247,13 +2302,14 @@
 
     async function deleteVaPopup() {
         const userKey = getSafeVaUserKey(currentUser);
-        if (!await showModal("Hapus VA", `Yakin ingin menghapus seluruh text VA milik ${userKey}?`)) return;
+        const label = getVaDisplayLabel();
+        if (!await showModal("Hapus VA", `Yakin ingin menghapus seluruh text VA milik ${label}?`)) return;
         try {
             await db.ref(`va_seabank/${userKey}`).remove();
             isEditingVa = false;
             currentUserVaText = "";
             syncVaPopupDisplay();
-            showToast(`VA milik ${userKey} berhasil dihapus`);
+            showToast(`VA milik ${label} berhasil dihapus`);
         } catch (err) {
             showModal("Gagal Hapus", "Gagal menghapus dari database: " + err.message, "alert");
         }
@@ -2263,6 +2319,7 @@
         const ta = document.getElementById('va-popup-textarea');
         if (!ta) return;
         const userKey = getSafeVaUserKey(currentUser);
+        const label = getVaDisplayLabel();
         const newText = ta.value.trim();
         try {
             if (newText) {
@@ -2273,7 +2330,7 @@
             isEditingVa = false;
             currentUserVaText = newText;
             syncVaPopupDisplay();
-            showToast(`VA milik ${userKey} berhasil disimpan`);
+            showToast(`VA milik ${label} berhasil disimpan`);
         } catch (err) {
             showModal("Gagal Simpan", "Gagal menyimpan ke database: " + err.message, "alert");
         }
@@ -4013,7 +4070,7 @@
             const res = await fetchWorker(`/create-order`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ product_id: pid }) });
             const j = await res.json();
             if(j.success) {
-                const ordersArr = j.data?.orders || (Array.isArray(j.data) ? j.data : [j.data]);
+                const ordersArr = j.data?.orders || j.orders || (Array.isArray(j.data) ? j.data : [j.data?.order || j.data || j]);
                 const o = ordersArr[0] || {};
                 const orderId = String(o.id || o.order_id || '');
                 const phoneNum = o.phone_number || o.phone || o.number || '';
@@ -4021,7 +4078,28 @@
                 if (orderId) {
                     localStorage.setItem(`${currentUser}_phone_${orderId}`, phoneNum || 'Mencari...'); 
                     localStorage.setItem(`${currentUser}_price_${orderId}`, price);
-                    localStorage.setItem(`${currentUser}_provider_${orderId}`, provider); 
+                    localStorage.setItem(`${currentUser}_provider_${orderId}`, provider);
+                    localStorage.setItem(`${currentUser}_created_${orderId}`, String(Date.now()));
+                    saveSmsOrderHistoryEntry({
+                        id: orderId,
+                        phone: phoneNum || 'Mencari...',
+                        service: `${(currentTargetService === 'wa') ? 'WhatsApp' : 'Shopee'}${name ? ' (' + name + ')' : ''}`,
+                        service_code: currentTargetService || 'shopee',
+                        operator: getProviderDisplayName(provider),
+                        provider: provider,
+                        price: price,
+                        price_display: formatOrderPrice(price, provider),
+                        status: 'ACTIVE',
+                        created_at: Date.now(),
+                        product_id: pid
+                    });
+                    renderSmsOrders([{
+                        id: orderId,
+                        phone: phoneNum || 'Mencari...',
+                        price: price,
+                        otp_code: null,
+                        _provider: provider
+                    }]);
                     pollSms(); updateSmsBal();
                 } else {
                     showModal("Gagal", "ID pesanan tidak ditemukan dari server", "alert");
@@ -4070,32 +4148,38 @@
             }
             
             let allOrders = [];
+            const selectedProvider = document.getElementById('provider-selector')?.value || 'smscode';
+            const isDedicatedSite = (typeof SITE_NAME !== 'undefined' && SITE_NAME && SITE_NAME !== 'index');
 
-            const fetchOrders = async (provider, ids) => {
-                if (ids.length === 0) return;
-                const sep = WORKER_URL.includes('?') ? '&' : '?';
-                const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
-                const res = await fetch(`${WORKER_URL}/get-active${sep}site=${siteParam}`, {
-                    method: "POST",
-                    headers: { 
-                        "Content-Type": "application/json", 
-                        "X-User-Name": currentUser, 
-                        "X-Client-Site": siteParam,
-                        "X-Provider": provider 
-                    },
-                    body: JSON.stringify({ active_ids: ids })
-                });
-                const j = await res.json();
-                if (j.success && j.data) {
-                    j.data.forEach(o => o._provider = provider);
-                    allOrders = allOrders.concat(j.data);
+            const fetchOrders = async (provider, ids, forceFetch = false) => {
+                if (ids.length === 0 && !forceFetch) return;
+                try {
+                    const sep = WORKER_URL.includes('?') ? '&' : '?';
+                    const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
+                    const res = await fetch(`${WORKER_URL}/get-active${sep}site=${siteParam}`, {
+                        method: "POST",
+                        headers: { 
+                            "Content-Type": "application/json", 
+                            "X-User-Name": currentUser, 
+                            "X-Client-Site": siteParam,
+                            "X-Provider": provider 
+                        },
+                        body: JSON.stringify({ active_ids: ids })
+                    });
+                    const j = await res.json();
+                    if (j.success && j.data) {
+                        j.data.forEach(o => o._provider = provider);
+                        allOrders = allOrders.concat(j.data);
+                    }
+                } catch(err) {
+                    console.warn(`Poll error (${provider}):`, err);
                 }
             };
 
             await Promise.all([
                 fetchOrders('herosms', idsHero),
                 fetchOrders('herosms2', idsHero2),
-                fetchOrders('smscode', idsSmsCode),
+                fetchOrders('smscode', idsSmsCode, isDedicatedSite && selectedProvider === 'smscode'),
                 fetchOrders('otpcepat1', idsOtpCepat1),
                 fetchOrders('otpcepat2', idsOtpCepat2),
                 fetchOrders('smspool', idsSmsPool),
@@ -4103,6 +4187,28 @@
                 fetchOrders('smsvirtual', idsSmsVirtual),
                 fetchOrders('otpinstan', idsOtpInstan)
             ]);
+
+            // Pertahankan pesanan baru (< 15 detik) jika server belum selesai sinkronisasi
+            const returnedIds = new Set(allOrders.map(o => String(o.id)));
+            const nowMs = Date.now();
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith(prefix)) {
+                    const id = k.replace(prefix, '');
+                    if (!returnedIds.has(String(id))) {
+                        const createdAt = parseInt(localStorage.getItem(`${currentUser}_created_${id}`) || '0', 10);
+                        if (createdAt && (nowMs - createdAt) < 15000) {
+                            allOrders.push({
+                                id: id,
+                                phone: localStorage.getItem(`${currentUser}_phone_${id}`) || 'Mencari...',
+                                price: localStorage.getItem(`${currentUser}_price_${id}`) || null,
+                                otp_code: null,
+                                _provider: localStorage.getItem(`${currentUser}_provider_${id}`) || 'smscode'
+                            });
+                        }
+                    }
+                }
+            }
             
             renderSmsOrders(allOrders); 
         } catch(e) {} 
@@ -4128,7 +4234,330 @@
         localStorage.removeItem(`${currentUser}_autocancel_${id}`);
         localStorage.removeItem(`${currentUser}_resend_pending_${id}`);
         localStorage.removeItem(`${currentUser}_last_otp_${id}`);
+        localStorage.removeItem(`${currentUser}_created_${id}`);
+        localStorage.removeItem(`${currentUser}_hist_phone_${id}`);
         Object.keys(localStorage).forEach(k => { if(k.startsWith(`${currentUser}_notif_otp_${id}`)) localStorage.removeItem(k); });
+    }
+
+    // ================= RIWAYAT ORDER & REACTIVATE PER USER =================
+    window._smsHistoryRenderList = [];
+
+    function getProviderDisplayName(prov) {
+        const map = {
+            "smscode": "SMS Code",
+            "herosms": "Hero SMS",
+            "herosms2": "Hero SMS 2",
+            "otpcepat1": "OTP Cepat 1",
+            "otpcepat2": "OTP Cepat 2",
+            "otpcepat": "OTP Cepat 1",
+            "smspool": "SMS Pool",
+            "5sim": "5SIM",
+            "smsvirtual": "SMS Virtual",
+            "otpinstan": "Otp Instan"
+        };
+        return map[prov] || String(prov || 'SMS Code');
+    }
+
+    function formatOrderPrice(price, prov) {
+        if (price === null || price === undefined || price === '') return '-';
+        const str = String(price).trim();
+        if (str.startsWith('Rp') || str.startsWith('$')) return str;
+        if (prov === 'herosms' || prov === 'herosms2' || prov === 'smspool' || prov === '5sim' || prov === 'smsvirtual') {
+            return `$${str}`;
+        }
+        return `Rp ${str}`;
+    }
+
+    function getSafeHistoryUserKey(userName) {
+        if (typeof SITE_NAME !== 'undefined' && SITE_NAME && SITE_NAME !== 'index') {
+            return `site_${String(SITE_NAME).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_')}`;
+        }
+        return String(userName || currentUser || 'UMAM').trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    function getLocalOrderHistoryMap(userName) {
+        try {
+            const raw = localStorage.getItem(`${userName || currentUser}_order_history`);
+            return raw ? JSON.parse(raw) : {};
+        } catch (e) { return {}; }
+    }
+
+    function saveLocalOrderHistoryMap(userName, map) {
+        try {
+            const entries = Object.entries(map || {});
+            entries.sort((a, b) => (b[1]?.created_at || 0) - (a[1]?.created_at || 0));
+            const trimmed = Object.fromEntries(entries.slice(0, 100));
+            localStorage.setItem(`${userName || currentUser}_order_history`, JSON.stringify(trimmed));
+        } catch (e) {}
+    }
+
+    function saveSmsOrderHistoryEntry(entry) {
+        if (!entry || !entry.id) return;
+        const userName = currentUser || 'UMAM';
+        const prov = entry.provider || 'smscode';
+        const key = `${prov}_${entry.id}`.replace(/[.#$\[\]\/]/g, '_');
+        const map = getLocalOrderHistoryMap(userName);
+        map[key] = { ...(map[key] || {}), ...entry };
+        saveLocalOrderHistoryMap(userName, map);
+
+        if (globalUser && typeof db !== 'undefined') {
+            const userKey = getSafeHistoryUserKey(userName);
+            db.ref(`sms_order_history/${userKey}/${key}`).set(map[key]).catch(err => {
+                console.warn("Gagal simpan riwayat ke Firebase:", err);
+            });
+        }
+    }
+
+    function updateSmsOrderHistoryFields(orderId, prov, patch) {
+        if (!orderId || !patch) return;
+        const userName = currentUser || 'UMAM';
+        const key = `${prov || 'smscode'}_${orderId}`.replace(/[.#$\[\]\/]/g, '_');
+        const map = getLocalOrderHistoryMap(userName);
+        if (map[key]) {
+            map[key] = { ...map[key], ...patch };
+            saveLocalOrderHistoryMap(userName, map);
+        }
+        if (globalUser && typeof db !== 'undefined') {
+            const userKey = getSafeHistoryUserKey(userName);
+            db.ref(`sms_order_history/${userKey}/${key}`).update(patch).catch(() => {});
+        }
+    }
+
+    function openSmsHistoryModal() {
+        const modal = document.getElementById('sms-history-modal');
+        if (!modal) return;
+        const uEl = document.getElementById('history-modal-username');
+        if (uEl) uEl.innerText = currentUser || 'UMAM';
+        modal.classList.add('active');
+        loadSmsHistoryData(true);
+    }
+
+    function closeSmsHistoryModal() {
+        const modal = document.getElementById('sms-history-modal');
+        if (modal) modal.classList.remove('active');
+    }
+
+    async function loadSmsHistoryData(fetchRemote = true) {
+        const tbody = document.getElementById('sms-history-tbody');
+        const uEl = document.getElementById('history-modal-username');
+        if (uEl) uEl.innerText = currentUser || 'UMAM';
+        if (!tbody) return;
+
+        tbody.innerHTML = '<tr><td colspan="5" style="padding: 20px; text-align: center; color: #64748b;"><i class="fas fa-spinner fa-spin"></i> Memuat riwayat...</td></tr>';
+
+        const merged = {};
+        const userName = currentUser || 'UMAM';
+
+        // 1. Local cache per user
+        const localMap = getLocalOrderHistoryMap(userName);
+        Object.entries(localMap).forEach(([k, v]) => {
+            if (v && v.id) merged[k] = { ...v };
+        });
+
+        // 2. Firebase riwayat per user (isolated per currentUser)
+        if (globalUser && typeof db !== 'undefined') {
+            try {
+                const userKey = getSafeHistoryUserKey(userName);
+                const snap = await db.ref(`sms_order_history/${userKey}`).orderByChild('created_at').limitToLast(60).once('value');
+                const val = snap.val() || {};
+                Object.entries(val).forEach(([k, v]) => {
+                    if (v && v.id) {
+                        merged[k] = { ...(merged[k] || {}), ...v };
+                    }
+                });
+            } catch (e) {
+                console.warn("Gagal baca riwayat Firebase:", e);
+            }
+        }
+
+        // 3. Server history dari SMS Code (per user token) untuk status can_reactivate terbaru & order lama
+        if (fetchRemote && globalUser && isWorkerLocked) {
+            try {
+                const sep = WORKER_URL.includes('?') ? '&' : '?';
+                const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
+                const res = await fetch(`${WORKER_URL}/get-history${sep}site=${siteParam}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-User-Name": userName,
+                        "X-Client-Site": siteParam,
+                        "X-Provider": "smscode"
+                    },
+                    body: JSON.stringify({})
+                });
+                const j = await res.json();
+                if (j.success && Array.isArray(j.data)) {
+                    j.data.forEach(item => {
+                        const key = `smscode_${item.id}`.replace(/[.#$\[\]\/]/g, '_');
+                        const prev = merged[key] || {};
+                        merged[key] = {
+                            ...prev,
+                            ...item,
+                            service: prev.service || item.service,
+                            operator: prev.operator || item.operator || 'SMS Code',
+                            price_display: prev.price_display || item.price_display || formatOrderPrice(item.price, 'smscode'),
+                            created_at: item.created_at || prev.created_at || 0
+                        };
+                    });
+                }
+            } catch (e) {
+                console.warn("Gagal ambil riwayat dari server:", e);
+            }
+        }
+
+        const list = Object.values(merged).sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+        renderSmsHistoryTable(list);
+    }
+
+    function escapeHtmlHistory(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderSmsHistoryTable(list) {
+        const tbody = document.getElementById('sms-history-tbody');
+        if (!tbody) return;
+        window._smsHistoryRenderList = list || [];
+
+        if (!list || list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="padding: 24px; text-align: center; color: #64748b;">Belum ada riwayat order untuk user ini.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = list.map((item, idx) => {
+            const phone = item.phone || '-';
+            const service = item.service || 'Shopee';
+            const operator = item.operator || getProviderDisplayName(item.provider);
+            const priceText = item.price_display || formatOrderPrice(item.price, item.provider);
+            const st = String(item.status || '').toUpperCase();
+            const isSmsCode = (item.provider === 'smscode');
+            const isUnavailable = isSmsCode && item.can_reactivate === false;
+            const timeStr = item.created_at ? new Date(item.created_at).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+
+            return `
+            <tr>
+                <td style="text-align: left;">
+                    <div onclick="copyHistoryPhoneByIndex(${idx})" style="font-family: monospace; font-weight: bold; font-size: 11px; color: #0f172a; cursor: pointer;" title="Klik untuk salin nomor">
+                        ${escapeHtmlHistory(phone)}
+                    </div>
+                    ${(st || timeStr) ? `<div style="font-size: 9px; color: #64748b;">${escapeHtmlHistory([st, timeStr].filter(Boolean).join(' • '))}</div>` : ''}
+                </td>
+                <td style="text-align: left; color: #1e293b; font-weight: 600;">${escapeHtmlHistory(service)}</td>
+                <td style="text-align: left; color: #334155;">${escapeHtmlHistory(operator)}</td>
+                <td style="text-align: right; color: #dc2626; font-weight: bold; white-space: nowrap;">${escapeHtmlHistory(priceText)}</td>
+                <td style="text-align: center;">
+                    <button type="button" class="btn-reactivate" onclick="reactivateSmsOrderByIndex(${idx})" ${isUnavailable ? 'disabled title="Nomor ini tidak mendukung Reactivate"' : ''}>
+                        REACTIVATE
+                    </button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function copyHistoryPhoneByIndex(idx) {
+        const item = window._smsHistoryRenderList[idx];
+        if (!item || !item.phone || item.phone === '-' || String(item.phone).includes('Mencari')) return;
+        navigator.clipboard.writeText(item.phone);
+        showToast(`Nomor ${item.phone} disalin!`);
+    }
+
+    async function reactivateSmsOrderByIndex(idx) {
+        const item = window._smsHistoryRenderList[idx];
+        if (!item) return;
+        if (!globalUser) return showModal("Peringatan", "Anda harus login terlebih dahulu.", "alert");
+        if (!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
+
+        const prov = item.provider || 'smscode';
+        const opLabel = item.operator || getProviderDisplayName(prov);
+        const sep = WORKER_URL.includes('?') ? '&' : '?';
+        const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
+        let costInfo = "";
+        let reactivateCost = null;
+
+        if (prov === 'smscode') {
+            try {
+                const optRes = await fetch(`${WORKER_URL}/reactivate-options${sep}site=${siteParam}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-User-Name": currentUser,
+                        "X-Client-Site": siteParam,
+                        "X-Provider": prov
+                    },
+                    body: JSON.stringify({ id: item.id })
+                });
+                const optJson = await optRes.json();
+                if (optJson.success && optJson.cost !== null && optJson.cost !== undefined) {
+                    reactivateCost = optJson.cost;
+                    costInfo = ` seharga Rp ${optJson.cost}`;
+                }
+            } catch (e) {}
+        }
+
+        if (!await showModal("Reactivate Nomor", `Reactivate nomor ${item.phone} (${opLabel})${costInfo}?`)) return;
+
+        try {
+            const res = await fetch(`${WORKER_URL}/order-action${sep}site=${siteParam}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-User-Name": currentUser,
+                    "X-Client-Site": siteParam,
+                    "X-Provider": prov
+                },
+                body: JSON.stringify({
+                    id: item.id,
+                    action: 'reactivate',
+                    phone: item.phone,
+                    service: item.service_code || item.service || 'shopee'
+                })
+            });
+            const j = await res.json();
+            if (j.success) {
+                const ordersArr = j.data?.orders || j.orders || (Array.isArray(j.data) ? j.data : [j.data?.order || j.data || j]);
+                const newO = ordersArr[0] || {};
+                const newOrderId = String(newO.id || newO.order_id || item.id);
+                const newPhone = newO.phone_number || newO.phone || item.phone || 'Mencari...';
+                const newPrice = newO.amount || newO.price || reactivateCost || item.price || '';
+
+                cleanUpOrderStorage(newOrderId);
+                localStorage.setItem(`${currentUser}_phone_${newOrderId}`, newPhone);
+                if (newPrice) localStorage.setItem(`${currentUser}_price_${newOrderId}`, newPrice);
+                localStorage.setItem(`${currentUser}_provider_${newOrderId}`, prov);
+                localStorage.setItem(`${currentUser}_created_${newOrderId}`, String(Date.now()));
+                if (newPhone && newPhone !== 'Mencari...') {
+                    localStorage.setItem(`${currentUser}_hist_phone_${newOrderId}`, '1');
+                }
+
+                saveSmsOrderHistoryEntry({
+                    id: newOrderId,
+                    phone: newPhone,
+                    service: item.service || 'Shopee',
+                    service_code: item.service_code || 'shopee',
+                    operator: opLabel,
+                    provider: prov,
+                    price: newPrice,
+                    price_display: formatOrderPrice(newPrice, prov),
+                    status: 'ACTIVE',
+                    created_at: Date.now()
+                });
+
+                closeSmsHistoryModal();
+                renderSmsOrders([{
+                    id: newOrderId,
+                    phone: newPhone,
+                    price: newPrice,
+                    otp_code: null,
+                    _provider: prov
+                }]);
+                pollSms();
+                updateSmsBal();
+                showToast(`Nomor ${newPhone} berhasil di-reactivate!`);
+            } else {
+                showModal("Gagal", j.error?.message || j.message || "Gagal melakukan Reactivate", "alert");
+            }
+        } catch (e) {
+            showModal("Gagal", "Terjadi kesalahan koneksi saat Reactivate", "alert");
+        }
     }
 
     function toggleHideSms(id) {
@@ -4174,9 +4603,23 @@
             
             const serverPrice = o.price || o.cost || localStorage.getItem(`${currentUser}_price_${o.id}`);
             if(serverPrice) localStorage.setItem(`${currentUser}_price_${o.id}`, serverPrice);
+
+            if (o.phone && o.phone !== 'Mencari...' && !localStorage.getItem(`${currentUser}_hist_phone_${o.id}`)) {
+                localStorage.setItem(`${currentUser}_hist_phone_${o.id}`, '1');
+                const histPatch = { phone: o.phone };
+                if (serverPrice) {
+                    histPatch.price = serverPrice;
+                    histPatch.price_display = formatOrderPrice(serverPrice, orderProv);
+                }
+                updateSmsOrderHistoryFields(o.id, orderProv, histPatch);
+            }
             
             let expireTime = localStorage.getItem(`${currentUser}_timer_${o.id}`);
-            if (!expireTime) { expireTime = Date.now() + (20 * 60000); localStorage.setItem(`${currentUser}_timer_${o.id}`, expireTime); }
+            if (!expireTime) {
+                const serverExp = o.expires_at ? new Date(o.expires_at).getTime() : NaN;
+                expireTime = (!isNaN(serverExp) && serverExp > Date.now()) ? serverExp : (Date.now() + (20 * 60000));
+                localStorage.setItem(`${currentUser}_timer_${o.id}`, expireTime);
+            }
             
             const now = Date.now();
             // Jika durasi 20 menit sudah berakhir (0:00) + 5 detik, sembunyikan/hapus dari layar
@@ -4448,6 +4891,7 @@
             const j = await res.json();
             if(j.success) {
                 if(action !== 'resend') { 
+                    updateSmsOrderHistoryFields(id, orderProvider, { status: action === 'finish' ? 'COMPLETED' : 'CANCELED' });
                     cleanUpOrderStorage(id);
                 } else {
                     const currentOtp = localStorage.getItem(`${currentUser}_last_otp_${id}`) || 'pending';
