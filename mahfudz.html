@@ -120,7 +120,16 @@
         .note-card { transition: transform 0.1s; }
         .note-card:active { transform: scale(0.98); }
         .selected-note { border: 3px solid #009688 !important; opacity: 0.8; }
-        .lined-paper { background-image: repeating-linear-gradient(transparent, transparent 31px, var(--theme-line) 31px, var(--theme-line) 32px); line-height: 32px; background-attachment: local; padding-top: 6px; }
+        .lined-paper { background-image: repeating-linear-gradient(transparent, transparent 31px, var(--theme-line) 31px, var(--theme-line) 32px); line-height: 32px !important; background-attachment: local; padding-top: 6px; }
+        #textEditorBody:empty:before { content: attr(data-placeholder); color: rgba(0, 0, 0, 0.42); pointer-events: none; }
+        #textEditorBody b, #textEditorBody strong, #textEditorSearchBackdrop b, #textEditorSearchBackdrop strong { font-weight: 700; }
+        #textEditorBody i, #textEditorBody em, #textEditorSearchBackdrop i, #textEditorSearchBackdrop em { font-style: italic; }
+        #textEditorBody u, #textEditorSearchBackdrop u { text-decoration: underline; }
+        #textEditorBody span[data-size="normal"], #textEditorSearchBackdrop span[data-size="normal"] { font-size: 16px; }
+        #textEditorBody span[data-size="sedang"], #textEditorSearchBackdrop span[data-size="sedang"] { font-size: 20px; }
+        #textEditorBody span[data-size="besar"], #textEditorSearchBackdrop span[data-size="besar"] { font-size: 24px; }
+        .editor-format-btn { min-width: 30px; height: 28px; padding: 0 8px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.18); background: rgba(255,255,255,0.75); color: #1f2937; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
+        .editor-format-btn.active { background: #0f766e; color: #ffffff; border-color: #0d9488; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
         input[type="checkbox"].checklist-cb { width: 1.25rem; height: 1.25rem; accent-color: #666; cursor: pointer; }
         .checklist-done { text-decoration: line-through; color: #888; }
         .tab-active { border-bottom: 2px solid #009688; font-weight: bold; color: #333; }
@@ -531,7 +540,7 @@
         <div class="h-10 w-full theme-bg-header flex-shrink-0 opacity-90"></div>
         <div class="flex items-center p-2 theme-bg-header flex-shrink-0 shadow-sm">
             <button onclick="saveAndCloseEditor()" class="text-inherit p-2"><i class="fas fa-check text-xl"></i></button>
-            <input type="text" id="editorTitle" oninput="recordHistory()" placeholder="Judul..." class="flex-1 bg-white bg-opacity-90 ml-2 font-semibold text-lg outline-none text-black px-2 py-1 rounded placeholder-gray-500 placeholder-opacity-70">
+            <input type="text" id="editorTitle" oninput="recordHistory(); if(typeof scheduleRealtimeNoteSave==='function') scheduleRealtimeNoteSave();" placeholder="Judul..." class="flex-1 bg-white bg-opacity-90 ml-2 font-semibold text-lg outline-none text-black px-2 py-1 rounded placeholder-gray-500 placeholder-opacity-70">
             <button id="editorColorIndicator" onclick="toggleModal('editorColorModal')" class="w-7 h-7 rounded border border-black border-opacity-20 ml-3 shadow-sm"></button>
             <button onclick="openEditorMenu()" class="ml-3 p-2 text-inherit"><i class="fas fa-ellipsis-v text-lg"></i></button>
         </div>
@@ -552,14 +561,30 @@
                 <option value="umum">Folder Umum (Publik)</option>
             </select>
         </div>
-        <div class="text-sm px-4 py-2 flex justify-between theme-bg-body text-inherit opacity-80 border-b border-black border-opacity-10">
-            <span>Suntingan</span>
+        <div class="text-sm px-4 py-2 flex justify-between items-center theme-bg-body text-inherit opacity-80 border-b border-black border-opacity-10">
+            <div class="flex items-center gap-2">
+                <span>Suntingan</span>
+                <span id="editorSyncStatus" class="text-[11px] font-semibold opacity-80"></span>
+            </div>
             <span id="editorTimestamp">Sekarang</span>
+        </div>
+        <div id="editorFormatToolbar" class="px-3 py-1.5 flex flex-wrap justify-between items-center gap-2 theme-bg-body border-b border-black border-opacity-15 shrink-0">
+            <div id="editorStyleButtons" class="flex items-center gap-1.5">
+                <button type="button" id="btn-fmt-bold" class="editor-format-btn font-bold" onmousedown="event.preventDefault(); toggleEditorFormat('bold')" title="Tebal (Bold)">B</button>
+                <button type="button" id="btn-fmt-italic" class="editor-format-btn italic font-serif" onmousedown="event.preventDefault(); toggleEditorFormat('italic')" title="Miring (Italic)">I</button>
+                <button type="button" id="btn-fmt-underline" class="editor-format-btn underline" onmousedown="event.preventDefault(); toggleEditorFormat('underline')" title="Garis Bawah (Underline)">U</button>
+            </div>
+            <div id="editorSizeButtons" class="flex items-center gap-1">
+                <span class="text-[11px] font-semibold opacity-75 mr-0.5">Ukuran:</span>
+                <button type="button" id="btn-size-normal" class="editor-format-btn text-xs font-semibold active" onmousedown="event.preventDefault(); setEditorFontSizeMode('normal')">Normal</button>
+                <button type="button" id="btn-size-sedang" class="editor-format-btn text-xs font-semibold" onmousedown="event.preventDefault(); setEditorFontSizeMode('sedang')">Sedang</button>
+                <button type="button" id="btn-size-besar" class="editor-format-btn text-xs font-semibold" onmousedown="event.preventDefault(); setEditorFontSizeMode('besar')">Besar</button>
+            </div>
         </div>
         <div id="editorBodyScrollContainer" class="flex-1 overflow-y-auto relative w-full h-full text-inherit">
             <div id="textEditorWrapper" class="relative w-full h-full hidden">
-                <div id="textEditorSearchBackdrop" aria-hidden="true" class="pointer-events-none absolute inset-0 p-4 lined-paper whitespace-pre-wrap break-words text-transparent overflow-y-auto text-lg" style="z-index: 1; background-image: none; scrollbar-width: none;"></div>
-                <textarea id="textEditorBody" oninput="recordHistory(); if(typeof runEditorSearch==='function') runEditorSearch(false);" onscroll="syncEditorSearchScroll()" class="relative w-full h-full p-4 outline-none bg-transparent lined-paper resize-none text-lg" style="z-index: 2; scrollbar-width: none;" placeholder="Masukkan catatan..."></textarea>
+                <div id="textEditorSearchBackdrop" aria-hidden="true" class="pointer-events-none absolute inset-0 p-4 lined-paper whitespace-pre-wrap break-words text-transparent overflow-y-auto text-base" style="z-index: 1; background-image: none; scrollbar-width: none;"></div>
+                <div id="textEditorBody" contenteditable="true" data-placeholder="Masukkan catatan..." oninput="handleRichEditorInput()" onpaste="handleRichEditorPaste(event)" onkeyup="saveEditorSelection(); updateEditorToolbarState();" onmouseup="saveEditorSelection(); updateEditorToolbarState();" ontouchend="setTimeout(() => { saveEditorSelection(); updateEditorToolbarState(); }, 20)" onscroll="syncEditorSearchScroll()" class="relative w-full h-full p-4 outline-none bg-transparent lined-paper whitespace-pre-wrap break-words overflow-y-auto text-base" style="z-index: 2; scrollbar-width: none;"></div>
             </div>
             <div id="checklistEditorBody" class="w-full min-h-full p-2 hidden">
                 <div id="checklistItemsContainer" class="flex flex-col"></div>
@@ -806,9 +831,9 @@
         <div class="bg-white rounded shadow-xl w-64" onclick="event.stopPropagation()">
             <div class="p-4 border-b font-semibold text-gray-800">Pilih Ukuran Font</div>
             <ul class="py-2 text-gray-700">
-                <li class="px-4 py-3 hover:bg-teal-50 cursor-pointer text-sm" onclick="saveFontSize('small')">Kecil</li>
-                <li class="px-4 py-3 hover:bg-teal-50 cursor-pointer text-base bg-gray-50" onclick="saveFontSize('medium')">Sedang (Default)</li>
-                <li class="px-4 py-3 hover:bg-teal-50 cursor-pointer text-lg" onclick="saveFontSize('large')">Besar</li>
+                <li class="px-4 py-3 hover:bg-teal-50 cursor-pointer text-base" onclick="saveFontSize('normal')">Normal</li>
+                <li class="px-4 py-3 hover:bg-teal-50 cursor-pointer text-xl bg-gray-50" onclick="saveFontSize('sedang')">Sedang</li>
+                <li class="px-4 py-3 hover:bg-teal-50 cursor-pointer text-2xl" onclick="saveFontSize('besar')">Besar</li>
             </ul>
         </div>
     </div>
@@ -4555,7 +4580,7 @@
         const fsDb = firebase.firestore();
         // auth already initialized globally
 
-        let globalSettings = { fontSize: 'medium', defaultColor: 'yellow', autoBackup: true };
+        let globalSettings = { fontSize: 'normal', defaultColor: 'yellow', autoBackup: true };
         try { 
             if(localStorage.getItem('ntSettings')) {
                 let parsed = JSON.parse(localStorage.getItem('ntSettings'));
@@ -4563,6 +4588,28 @@
                 globalSettings = parsed;
             }
         } catch(e){}
+
+        window.normalizeFontSizeMode = function(size) {
+            const s = String(size || '').toLowerCase();
+            if (s === 'small' || s === 'normal') return 'normal';
+            if (s === 'large' || s === 'besar') return 'besar';
+            if (s === 'medium' || s === 'sedang') return 'sedang';
+            return 'normal';
+        };
+
+        window.getFontSizeClass = function(mode) {
+            const m = window.normalizeFontSizeMode(mode);
+            if (m === 'besar') return 'text-2xl';
+            if (m === 'sedang') return 'text-xl';
+            return 'text-base';
+        };
+
+        window.getFontSizeLabel = function(mode) {
+            const m = window.normalizeFontSizeMode(mode);
+            if (m === 'besar') return 'Besar';
+            if (m === 'sedang') return 'Sedang';
+            return 'Normal';
+        };
         
         window.saveGlobalSettings = function() {
             globalSettings.autoBackup = document.getElementById('autoBackupCheckbox').checked;
@@ -4570,21 +4617,24 @@
         }
 
         window.saveFontSize = function(size) {
-            globalSettings.fontSize = size;
-            saveGlobalSettings(); 
-            applyGlobalSettingsText(); 
+            const mode = window.normalizeFontSizeMode(size);
+            globalSettings.fontSize = mode;
+            saveGlobalSettings();
+            if (typeof window.applyEditorFontSize === 'function') window.applyEditorFontSize(mode);
+            else applyGlobalSettingsText();
             toggleModal('fontSizeModal'); 
             renderNotes();
         }
 
         function applyGlobalSettingsText() {
-            document.getElementById('autoBackupCheckbox').checked = globalSettings.autoBackup;
-            document.getElementById('fontLabel').innerText = globalSettings.fontSize === 'small' ? 'Kecil' : (globalSettings.fontSize === 'large' ? 'Besar' : 'Sedang');
-            const sizeCls = globalSettings.fontSize === 'small' ? 'text-sm' : (globalSettings.fontSize === 'large' ? 'text-2xl' : 'text-lg');
-            const bodyEl = document.getElementById('textEditorBody');
-            if (bodyEl) bodyEl.className = `relative w-full h-full p-4 outline-none bg-transparent lined-paper resize-none ${sizeCls}`;
-            const backdropEl = document.getElementById('textEditorSearchBackdrop');
-            if (backdropEl) backdropEl.className = `pointer-events-none absolute inset-0 p-4 lined-paper whitespace-pre-wrap break-words text-transparent overflow-y-auto ${sizeCls}`;
+            const cb = document.getElementById('autoBackupCheckbox');
+            if (cb) cb.checked = globalSettings.autoBackup;
+            const mode = window.normalizeFontSizeMode(globalSettings.fontSize);
+            const fl = document.getElementById('fontLabel');
+            if (fl) fl.innerText = window.getFontSizeLabel(mode);
+            if (typeof window.updateEditorToolbarState === 'function') {
+                window.updateEditorToolbarState();
+            }
         }
         setTimeout(() => applyGlobalSettingsText(), 500);
 
@@ -5010,6 +5060,13 @@
                 if (!isAdmin || window.currentAdminTab === 'pribadi') {
                     renderNotes();
                     if(!document.getElementById('trashModal').classList.contains('hidden')) window.renderTrash && window.renderTrash();
+                    const edPage = document.getElementById('editorPage');
+                    if (edPage && !edPage.classList.contains('hidden') && currentEditingId && allNotesData[currentEditingId] && !snapshot.metadata.hasPendingWrites) {
+                        const remoteNote = allNotesData[currentEditingId];
+                        if (remoteNote.lastEditedBy !== deviceId && typeof window.syncRemoteNoteIntoEditor === 'function') {
+                            window.syncRemoteNoteIntoEditor(remoteNote);
+                        }
+                    }
                 }
             });
         };
@@ -5366,7 +5423,7 @@
             } else {
                 window.selectedNotes.forEach(id => {
                     let n = allNotesData[id];
-                    if(n) notesToSend.push({title: n.title || '', type: n.type || 'text', color: n.color || 'yellow', content: n.content || '', items: n.items || []});
+                    if(n) notesToSend.push({title: n.title || '', type: n.type || 'text', color: n.color || 'yellow', content: n.content || '', contentHtml: n.contentHtml || '', fontSize: n.fontSize || 'normal', items: n.items || []});
                 });
             }
             const adminRef = fsDb.collection("admin_notes");
@@ -5407,7 +5464,7 @@
             } else {
                 window.selectedNotes.forEach(id => {
                     let n = allNotesData[id];
-                    if(n) notesToShare.push({title: n.title || '', type: n.type || 'text', color: n.color || 'yellow', content: n.content || '', items: n.items || []});
+                    if(n) notesToShare.push({title: n.title || '', type: n.type || 'text', color: n.color || 'yellow', content: n.content || '', contentHtml: n.contentHtml || '', fontSize: n.fontSize || 'normal', items: n.items || []});
                 });
             }
 
@@ -5438,7 +5495,8 @@
                         }
                         const payload = {
                             title: importedTitle, type: noteData.type || 'text', color: noteData.color || 'yellow',
-                            content: noteData.content || '', items: noteData.items || [], locked: false,
+                            content: noteData.content || '', contentHtml: noteData.contentHtml || '',
+                            fontSize: noteData.fontSize || 'normal', items: noteData.items || [], locked: false,
                             createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                         };
                         let added = await notesCollectionRef.add(payload);
@@ -5470,7 +5528,9 @@
                 title: document.getElementById('editorTitle').value.trim(),
                 type: currentEditingType,
                 color: currentEditingColor,
-                content: currentEditingType === 'text' ? document.getElementById('textEditorBody').value.trim() : '',
+                fontSize: window.normalizeFontSizeMode(currentEditingFontSize),
+                content: currentEditingType === 'text' ? window.getEditorPlainText().trim() : '',
+                contentHtml: currentEditingType === 'text' ? window.getCleanEditorHtml() : '',
                 items: currentEditingType === 'checklist' ? extractChecklistData() : []
             };
         }
@@ -5514,7 +5574,10 @@
 
         // LOGIKA EDITOR & THEME
         window.executeColorChange = function(color) {
-            currentEditingColor = color; applyEditorTheme(); toggleModal('editorColorModal');
+            currentEditingColor = color;
+            applyEditorTheme();
+            toggleModal('editorColorModal');
+            if (typeof window.scheduleRealtimeNoteSave === 'function') window.scheduleRealtimeNoteSave(150);
         }
 
         const pastelColorMap = {
@@ -5530,10 +5593,400 @@
             document.getElementById('editorColorIndicator').style.backgroundColor = pastelColorMap[currentEditingColor];
         }
 
+        let currentEditingFontSize = 'normal';
+        let activeTypingFontSize = 'normal';
+        let lastEditorRange = null;
+        let lastFocusedChecklistInput = null;
+        let realtimeSaveTimer = null;
+        let isSavingEditor = false;
+        let pendingEditorResave = false;
+        let lastLocalEditAt = 0;
+
+        window.getSizePx = function(mode) {
+            const m = window.normalizeFontSizeMode(mode);
+            if (m === 'besar') return '24px';
+            if (m === 'sedang') return '20px';
+            return '16px';
+        };
+
+        window.setEditorSyncLabel = function(txt) {
+            const el = document.getElementById('editorSyncStatus');
+            if (el) el.innerText = txt ? `• ${txt}` : '';
+        };
+
+        window.scheduleRealtimeNoteSave = function(delayMs = 500) {
+            const edPage = document.getElementById('editorPage');
+            if (!edPage || edPage.classList.contains('hidden')) return;
+            lastLocalEditAt = Date.now();
+            window.setEditorSyncLabel('Menyimpan...');
+            clearTimeout(realtimeSaveTimer);
+            realtimeSaveTimer = setTimeout(() => {
+                realtimeSaveTimer = null;
+                if (typeof window.saveEditorData === 'function') {
+                    window.saveEditorData(true);
+                }
+            }, delayMs);
+        };
+
+        window.flushRealtimeNoteSave = function() {
+            const edPage = document.getElementById('editorPage');
+            if (!edPage || edPage.classList.contains('hidden')) return;
+            if (realtimeSaveTimer) {
+                clearTimeout(realtimeSaveTimer);
+                realtimeSaveTimer = null;
+            }
+            if (typeof window.saveEditorData === 'function') {
+                window.saveEditorData(true);
+            }
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') window.flushRealtimeNoteSave();
+        });
+        window.addEventListener('pagehide', () => window.flushRealtimeNoteSave());
+
+        window.sanitizeNoteHtml = function(rawHtml) {
+            const temp = document.createElement('div');
+            temp.innerHTML = String(rawHtml || '');
+            const allowedTags = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'DIV', 'P', 'SPAN']);
+            function cleanNode(node) {
+                Array.from(node.childNodes).forEach(child => {
+                    if (child.nodeType === 3) return;
+                    if (child.nodeType !== 1) { child.remove(); return; }
+                    const tag = child.tagName.toUpperCase();
+                    if (!allowedTags.has(tag)) {
+                        const frag = document.createDocumentFragment();
+                        cleanNode(child);
+                        while (child.firstChild) frag.appendChild(child.firstChild);
+                        child.replaceWith(frag);
+                        return;
+                    }
+                    const fw = child.style ? child.style.fontWeight : '';
+                    const fs = child.style ? child.style.fontStyle : '';
+                    const td = child.style ? child.style.textDecoration : '';
+                    const fsz = child.style ? child.style.fontSize : '';
+                    const ds = child.getAttribute ? child.getAttribute('data-size') : '';
+                    Array.from(child.attributes).forEach(attr => child.removeAttribute(attr.name));
+                    if (tag === 'SPAN') {
+                        if (fw) child.style.fontWeight = fw;
+                        if (fs) child.style.fontStyle = fs;
+                        if (td) child.style.textDecoration = td;
+                        let resolvedSize = ds && ['normal', 'sedang', 'besar'].includes(ds) ? ds : '';
+                        if (!resolvedSize && fsz) {
+                            if (fsz === '24px') resolvedSize = 'besar';
+                            else if (fsz === '20px') resolvedSize = 'sedang';
+                            else if (fsz === '16px') resolvedSize = 'normal';
+                        }
+                        if (resolvedSize) {
+                            child.setAttribute('data-size', resolvedSize);
+                            child.style.fontSize = window.getSizePx(resolvedSize);
+                        }
+                    }
+                    cleanNode(child);
+                });
+            }
+            cleanNode(temp);
+            return temp.innerHTML;
+        };
+
+        window.plainTextToEditorHtml = function(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\r?\n/g, '<br>');
+        };
+
+        window.getEditorPlainText = function() {
+            const el = document.getElementById('textEditorBody');
+            if (!el) return '';
+            if (!el.textContent && !el.querySelector('br, div, p')) return '';
+            const raw = (typeof el.innerText === 'string' ? el.innerText : el.textContent) || '';
+            return raw.replace(/\u200B/g, '').replace(/\r\n/g, '\n');
+        };
+
+        window.getCleanEditorHtml = function() {
+            const el = document.getElementById('textEditorBody');
+            if (!el) return '';
+            if (window.getEditorPlainText().trim() === '' && !el.querySelector('b, strong, i, em, u')) return '';
+            return window.sanitizeNoteHtml(el.innerHTML).replace(/\u200B/g, '');
+        };
+
+        window.saveEditorSelection = function() {
+            const el = document.getElementById('textEditorBody');
+            const sel = window.getSelection();
+            if (!el || !sel || sel.rangeCount === 0) return;
+            const range = sel.getRangeAt(0);
+            if (el.contains(range.commonAncestorContainer)) {
+                lastEditorRange = range.cloneRange();
+            }
+        };
+
+        window.restoreEditorSelection = function() {
+            const el = document.getElementById('textEditorBody');
+            if (!el) return;
+            el.focus();
+            const sel = window.getSelection();
+            if (lastEditorRange && el.contains(lastEditorRange.commonAncestorContainer)) {
+                sel.removeAllRanges();
+                sel.addRange(lastEditorRange);
+            } else {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                range.collapse(false);
+                sel.removeAllRanges();
+                sel.addRange(range);
+                lastEditorRange = range.cloneRange();
+            }
+        };
+
+        window.getSelectionSizeMode = function() {
+            if (currentEditingType === 'checklist') {
+                if (lastFocusedChecklistInput && lastFocusedChecklistInput.dataset && lastFocusedChecklistInput.dataset.size) {
+                    return window.normalizeFontSizeMode(lastFocusedChecklistInput.dataset.size);
+                }
+                return activeTypingFontSize || 'normal';
+            }
+            const el = document.getElementById('textEditorBody');
+            const sel = window.getSelection();
+            let node = null;
+            if (sel && sel.rangeCount > 0 && el && el.contains(sel.getRangeAt(0).startContainer)) {
+                node = sel.getRangeAt(0).startContainer;
+            } else if (lastEditorRange && el && el.contains(lastEditorRange.startContainer)) {
+                node = lastEditorRange.startContainer;
+            }
+            if (node) {
+                const startEl = node.nodeType === 3 ? node.parentElement : node;
+                const sp = startEl && startEl.closest ? startEl.closest('span[data-size]') : null;
+                if (sp && el && el.contains(sp)) {
+                    return window.normalizeFontSizeMode(sp.getAttribute('data-size'));
+                }
+                return 'normal';
+            }
+            return activeTypingFontSize || 'normal';
+        };
+
+        window.updateEditorToolbarState = function() {
+            const cmds = [
+                ['bold', 'btn-fmt-bold'],
+                ['italic', 'btn-fmt-italic'],
+                ['underline', 'btn-fmt-underline']
+            ];
+            cmds.forEach(([cmd, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                let active = false;
+                try { active = document.queryCommandState(cmd); } catch (e) {}
+                btn.classList.toggle('active', Boolean(active));
+            });
+            const norm = window.getSelectionSizeMode();
+            [['normal', 'btn-size-normal'], ['sedang', 'btn-size-sedang'], ['besar', 'btn-size-besar']].forEach(([m, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (btn) btn.classList.toggle('active', norm === m);
+            });
+        };
+
+        window.applyEditorFontSize = function() {
+            const bodyEl = document.getElementById('textEditorBody');
+            if (bodyEl) {
+                bodyEl.className = 'relative w-full h-full p-4 outline-none bg-transparent lined-paper whitespace-pre-wrap break-words overflow-y-auto text-base';
+            }
+            const backdropEl = document.getElementById('textEditorSearchBackdrop');
+            if (backdropEl) {
+                backdropEl.className = 'pointer-events-none absolute inset-0 p-4 lined-paper whitespace-pre-wrap break-words text-transparent overflow-y-auto text-base';
+            }
+            window.updateEditorToolbarState();
+        };
+
+        window.setEditorFontSizeMode = function(mode) {
+            const norm = window.normalizeFontSizeMode(mode);
+            const px = window.getSizePx(norm);
+            activeTypingFontSize = norm;
+
+            if (currentEditingType === 'checklist') {
+                if (lastFocusedChecklistInput && document.body.contains(lastFocusedChecklistInput)) {
+                    const sizeCls = window.getFontSizeClass(norm);
+                    lastFocusedChecklistInput.className = lastFocusedChecklistInput.className.replace(/\btext-(sm|base|lg|xl|2xl)\b/g, '').trim() + ' ' + sizeCls;
+                    lastFocusedChecklistInput.dataset.size = norm;
+                } else {
+                    showToast('Pilih baris daftar terlebih dahulu untuk mengubah ukuran');
+                }
+                window.updateEditorToolbarState();
+                window.recordHistory();
+                window.scheduleRealtimeNoteSave();
+                return;
+            }
+
+            const bodyEl = document.getElementById('textEditorBody');
+            if (!bodyEl) return;
+            window.restoreEditorSelection();
+            const sel = window.getSelection();
+
+            if (sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed) {
+                try {
+                    document.execCommand('fontSize', false, '7');
+                } catch (e) {}
+
+                const createdSpans = [];
+                bodyEl.querySelectorAll('font').forEach(fontEl => {
+                    fontEl.querySelectorAll('span[data-size]').forEach(oldSp => {
+                        while (oldSp.firstChild) oldSp.parentNode.insertBefore(oldSp.firstChild, oldSp);
+                        oldSp.remove();
+                    });
+                    const sp = document.createElement('span');
+                    sp.setAttribute('data-size', norm);
+                    sp.style.fontSize = px;
+                    while (fontEl.firstChild) sp.appendChild(fontEl.firstChild);
+                    fontEl.replaceWith(sp);
+                    createdSpans.push(sp);
+                });
+
+                createdSpans.forEach(sp => {
+                    const p = sp.parentElement;
+                    if (p && p.tagName === 'SPAN' && p.hasAttribute('data-size')) {
+                        const siblings = Array.from(p.childNodes).filter(n => n !== sp && !(n.nodeType === 3 && n.nodeValue === ''));
+                        if (siblings.length === 0) {
+                            p.replaceWith(sp);
+                        }
+                    }
+                });
+
+                if (createdSpans.length > 0) {
+                    const newRange = document.createRange();
+                    newRange.setStartBefore(createdSpans[0]);
+                    newRange.setEndAfter(createdSpans[createdSpans.length - 1]);
+                    sel.removeAllRanges();
+                    sel.addRange(newRange);
+                    lastEditorRange = newRange.cloneRange();
+                }
+            } else if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                let curNode = range.startContainer;
+                let curEl = curNode.nodeType === 3 ? curNode.parentElement : curNode;
+                const enclosingSpan = curEl ? curEl.closest('span[data-size]') : null;
+                if (enclosingSpan && bodyEl.contains(enclosingSpan) && enclosingSpan.textContent.replace(/\u200B/g, '') === '') {
+                    enclosingSpan.setAttribute('data-size', norm);
+                    enclosingSpan.style.fontSize = px;
+                } else {
+                    const sp = document.createElement('span');
+                    sp.setAttribute('data-size', norm);
+                    sp.style.fontSize = px;
+                    const zwsp = document.createTextNode('\u200B');
+                    sp.appendChild(zwsp);
+                    range.insertNode(sp);
+                    const caretRange = document.createRange();
+                    caretRange.setStart(zwsp, 1);
+                    caretRange.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(caretRange);
+                    lastEditorRange = caretRange.cloneRange();
+                }
+            }
+
+            window.updateEditorToolbarState();
+            window.recordHistory();
+            window.scheduleRealtimeNoteSave();
+            if (typeof window.runEditorSearch === 'function') window.runEditorSearch(false);
+        };
+
+        window.toggleEditorFormat = function(cmd) {
+            if (currentEditingType !== 'text') return;
+            window.restoreEditorSelection();
+            try {
+                document.execCommand(cmd, false, null);
+            } catch (e) {}
+            window.saveEditorSelection();
+            window.updateEditorToolbarState();
+            window.recordHistory();
+            window.scheduleRealtimeNoteSave();
+            if (typeof window.runEditorSearch === 'function') window.runEditorSearch(false);
+        };
+
+        window.handleRichEditorInput = function() {
+            const el = document.getElementById('textEditorBody');
+            if (el && (el.innerHTML === '<br>' || el.innerHTML === '\u200B')) {
+                el.innerHTML = '';
+            }
+            window.saveEditorSelection();
+            window.updateEditorToolbarState();
+            window.recordHistory();
+            window.scheduleRealtimeNoteSave();
+            if (typeof window.runEditorSearch === 'function') window.runEditorSearch(false);
+        };
+
+        window.handleRichEditorPaste = function(e) {
+            e.preventDefault();
+            const text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+            if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+                document.execCommand('insertText', false, text);
+            } else {
+                const sel = window.getSelection();
+                if (sel && sel.rangeCount > 0) {
+                    const range = sel.getRangeAt(0);
+                    range.deleteContents();
+                    range.insertNode(document.createTextNode(text));
+                    range.collapse(false);
+                }
+            }
+            window.handleRichEditorInput();
+        };
+
+        document.addEventListener('selectionchange', () => {
+            const el = document.getElementById('textEditorBody');
+            const sel = window.getSelection();
+            if (el && sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                window.saveEditorSelection();
+                window.updateEditorToolbarState();
+            }
+        });
+
+        window.syncRemoteNoteIntoEditor = function(remoteNote) {
+            if (!remoteNote || isSavingEditor || realtimeSaveTimer) return;
+            if (Date.now() - lastLocalEditAt < 1500) return;
+
+            const titleInp = document.getElementById('editorTitle');
+            const bodyEl = document.getElementById('textEditorBody');
+            if (titleInp && titleInp.value !== (remoteNote.title || '')) {
+                titleInp.value = remoteNote.title || '';
+            }
+            if (currentEditingType === 'text' && bodyEl) {
+                const incomingHtml = remoteNote.contentHtml ? window.sanitizeNoteHtml(remoteNote.contentHtml) : window.plainTextToEditorHtml(remoteNote.content || '');
+                if (window.getCleanEditorHtml() !== incomingHtml.replace(/\u200B/g, '')) {
+                    const prevTop = bodyEl.scrollTop;
+                    bodyEl.innerHTML = incomingHtml;
+                    bodyEl.scrollTop = prevTop;
+                    if (typeof window.runEditorSearch === 'function') window.runEditorSearch(false);
+                }
+            } else if (currentEditingType === 'checklist' && Array.isArray(remoteNote.items)) {
+                const curItems = extractChecklistData();
+                if (JSON.stringify(curItems) !== JSON.stringify(remoteNote.items)) {
+                    const container = document.getElementById('checklistItemsContainer');
+                    if (container) {
+                        container.innerHTML = '';
+                        remoteNote.items.forEach(item => addChecklistItemDOM(item.text, item.checked, false, item.fontSize));
+                    }
+                }
+            }
+            window.originalNoteState = JSON.stringify({
+                title: (remoteNote.title || '').trim(),
+                color: remoteNote.color || 'yellow',
+                fontSize: 'normal',
+                content: currentEditingType === 'text' ? window.getEditorPlainText().trim() : '',
+                contentHtml: currentEditingType === 'text' ? window.getCleanEditorHtml() : '',
+                items: currentEditingType === 'checklist' ? extractChecklistData() : (remoteNote.items || [])
+            });
+            window.setEditorSyncLabel('Tersimpan Realtime');
+        };
+
         window.recordHistory = function() {
             clearTimeout(historyTimeout);
             historyTimeout = setTimeout(() => {
-                const state = { title: document.getElementById('editorTitle').value, content: document.getElementById('textEditorBody').value, checklist: extractChecklistData() };
+                const state = {
+                    title: document.getElementById('editorTitle').value,
+                    content: window.getEditorPlainText(),
+                    contentHtml: window.getCleanEditorHtml(),
+                    checklist: extractChecklistData()
+                };
                 if (undoStack.length === 0 || JSON.stringify(undoStack[undoStack.length-1]) !== JSON.stringify(state)) { undoStack.push(state); redoStack = []; }
             }, 400);
         }
@@ -5548,11 +6001,15 @@
         }
         function restoreState(state) {
             document.getElementById('editorTitle').value = state.title;
-            if (currentEditingType === 'text') document.getElementById('textEditorBody').value = state.content;
-            else {
+            if (currentEditingType === 'text') {
+                const el = document.getElementById('textEditorBody');
+                if (el) el.innerHTML = state.contentHtml ? window.sanitizeNoteHtml(state.contentHtml) : window.plainTextToEditorHtml(state.content || '');
+            } else {
                 const container = document.getElementById('checklistItemsContainer'); container.innerHTML = '';
-                state.checklist.forEach(item => addChecklistItemDOM(item.text, item.checked, false));
+                state.checklist.forEach(item => addChecklistItemDOM(item.text, item.checked, false, item.fontSize));
             }
+            window.updateEditorToolbarState();
+            window.scheduleRealtimeNoteSave();
             if (typeof window.runEditorSearch === 'function') window.runEditorSearch(false);
         }
 
@@ -5560,6 +6017,11 @@
             document.getElementById('fabMenuModal').classList.add('hidden');
             
             currentEditingId = null; currentEditingType = type; currentEditingColor = globalSettings.defaultColor || 'yellow';
+            currentEditingFontSize = 'normal';
+            activeTypingFontSize = window.normalizeFontSizeMode(globalSettings.fontSize);
+            lastEditorRange = null;
+            lastFocusedChecklistInput = null;
+            window.setEditorSyncLabel('Realtime Aktif');
             
             if (isAdmin) {
                 document.getElementById('adminSaveOptions').classList.remove('hidden');
@@ -5569,23 +6031,30 @@
                 document.getElementById('adminSaveOptions').classList.add('hidden');
             }
 
-            document.getElementById('editorTitle').value = ''; document.getElementById('textEditorBody').value = '';
-            
-            // Reset read-only states in case they were locked by admin view
+            document.getElementById('editorTitle').value = '';
+            const bodyEl = document.getElementById('textEditorBody');
+            if (bodyEl) {
+                bodyEl.innerHTML = '';
+                bodyEl.contentEditable = "true";
+            }
             document.getElementById('editorTitle').readOnly = false;
-            document.getElementById('textEditorBody').readOnly = false;
 
             document.getElementById('checklistItemsContainer').innerHTML = ''; 
             let dt = new Date();
             document.getElementById('editorTimestamp').innerText = dt.toLocaleDateString('id-ID', { year: '2-digit', month: '2-digit', day: '2-digit' }) + ' ' + dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
             if(type === 'checklist') addChecklistItemDOM('', false, false);
-            undoStack = []; redoStack = []; recordHistory(); applyEditorTheme(); showEditorUI(type);
+            undoStack = []; redoStack = []; applyEditorTheme(); window.applyEditorFontSize(); showEditorUI(type); recordHistory();
             if (typeof window.closeEditorSearchBar === 'function') window.closeEditorSearchBar();
         }
 
         window.openEditor = function(noteId) {
             const note = allNotesData[noteId]; if(!note) return;
             currentEditingId = noteId; currentEditingType = note.type || 'text'; currentEditingColor = note.color || 'yellow';
+            currentEditingFontSize = 'normal';
+            activeTypingFontSize = 'normal';
+            lastEditorRange = null;
+            lastFocusedChecklistInput = null;
+            window.setEditorSyncLabel('Tersimpan Realtime');
             
             if (isAdmin) {
                 document.getElementById('adminSaveOptions').classList.remove('hidden');
@@ -5600,30 +6069,33 @@
             } else {
                 document.getElementById('adminSaveOptions').classList.add('hidden');
             }
-            
-            // Store original state for smart edit tracking
-            window.originalNoteState = JSON.stringify({
-                title: note.title || '',
-                color: currentEditingColor,
-                content: note.content || '',
-                items: note.items || []
-            });
+
+            const bodyEl = document.getElementById('textEditorBody');
             document.getElementById('editorTitle').value = note.title || '';
             let dt = note.updatedAt && note.updatedAt.toDate ? note.updatedAt.toDate() : new Date();
             document.getElementById('editorTimestamp').innerText = dt.toLocaleDateString('id-ID', { year: '2-digit', month: '2-digit', day: '2-digit' }) + ' ' + dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
-            if(currentEditingType === 'text') document.getElementById('textEditorBody').value = note.content || '';
-            else {
+            if(currentEditingType === 'text') {
+                if (bodyEl) {
+                    bodyEl.innerHTML = note.contentHtml ? window.sanitizeNoteHtml(note.contentHtml) : window.plainTextToEditorHtml(note.content || '');
+                }
+            } else {
                 const container = document.getElementById('checklistItemsContainer'); container.innerHTML = '';
-                if(note.items) note.items.forEach(item => addChecklistItemDOM(item.text, item.checked, false));
+                if(note.items) note.items.forEach(item => addChecklistItemDOM(item.text, item.checked, false, item.fontSize));
             }
             
-            // Admins can freely edit
-            if(isAdmin) {
-                 document.getElementById('editorTitle').readOnly = false;
-                 document.getElementById('textEditorBody').readOnly = false;
-            }
+            document.getElementById('editorTitle').readOnly = false;
+            if (bodyEl) bodyEl.contentEditable = "true";
 
-            undoStack = []; redoStack = []; recordHistory(); applyEditorTheme(); showEditorUI(currentEditingType);
+            window.originalNoteState = JSON.stringify({
+                title: (note.title || '').trim(),
+                color: currentEditingColor,
+                fontSize: 'normal',
+                content: currentEditingType === 'text' ? window.getEditorPlainText().trim() : '',
+                contentHtml: currentEditingType === 'text' ? window.getCleanEditorHtml() : '',
+                items: currentEditingType === 'checklist' ? extractChecklistData() : (note.items || [])
+            });
+
+            undoStack = []; redoStack = []; applyEditorTheme(); window.applyEditorFontSize(); showEditorUI(currentEditingType); recordHistory();
             if (typeof window.closeEditorSearchBar === 'function') window.closeEditorSearchBar();
         }
 
@@ -5631,13 +6103,17 @@
             document.getElementById('editorPage').classList.remove('hidden');
             const wrapper = document.getElementById('textEditorWrapper');
             const checklist = document.getElementById('checklistEditorBody');
+            const styleBtns = document.getElementById('editorStyleButtons');
             if(type === 'text') {
                 if (wrapper) wrapper.classList.remove('hidden');
                 if (checklist) checklist.classList.add('hidden');
+                if (styleBtns) styleBtns.classList.remove('hidden');
             } else {
                 if (wrapper) wrapper.classList.add('hidden');
                 if (checklist) checklist.classList.remove('hidden');
+                if (styleBtns) styleBtns.classList.add('hidden');
             }
+            window.updateEditorToolbarState();
         }
 
         // ================= PENCARIAN TEKS DALAM CATATAN =================
@@ -5698,6 +6174,34 @@
             });
         }
 
+        function extractBackdropSegments(root) {
+            const segments = [];
+            let flatText = '';
+            function walk(node) {
+                Array.from(node.childNodes).forEach((child, idx) => {
+                    if (child.nodeType === 3) {
+                        const val = child.nodeValue || '';
+                        if (val.length > 0) {
+                            segments.push({ node: child, start: flatText.length, end: flatText.length + val.length });
+                            flatText += val;
+                        }
+                    } else if (child.nodeType === 1) {
+                        const tag = child.tagName.toUpperCase();
+                        if (tag === 'BR') {
+                            flatText += '\n';
+                        } else if ((tag === 'DIV' || tag === 'P') && idx > 0 && flatText.length > 0 && !flatText.endsWith('\n')) {
+                            flatText += '\n';
+                            walk(child);
+                        } else {
+                            walk(child);
+                        }
+                    }
+                });
+            }
+            walk(root);
+            return { segments, flatText };
+        }
+
         window.runEditorSearch = function(resetIndex = false) {
             const bar = document.getElementById('editorSearchBar');
             const inp = document.getElementById('editorSearchInput');
@@ -5721,9 +6225,10 @@
                 const ta = document.getElementById('textEditorBody');
                 const backdrop = document.getElementById('textEditorSearchBackdrop');
                 if (!ta || !backdrop) return;
-                const text = ta.value || '';
-                const tLower = text.toLowerCase();
 
+                backdrop.innerHTML = window.sanitizeNoteHtml(ta.innerHTML);
+                const { segments, flatText } = extractBackdropSegments(backdrop);
+                const tLower = flatText.toLowerCase();
                 editorSearchMatches = [];
                 let startPos = 0;
                 while (true) {
@@ -5735,7 +6240,7 @@
 
                 if (editorSearchMatches.length === 0) {
                     editorSearchActiveIdx = -1;
-                    backdrop.innerHTML = escapeSearchHtml(text) + '&#8203;';
+                    backdrop.innerHTML = '';
                     if (countEl) countEl.innerText = '0/0';
                     return;
                 }
@@ -5744,7 +6249,7 @@
                     editorSearchActiveIdx = 0;
                 }
 
-                renderTextSearchBackdrop(text);
+                renderTextSearchBackdrop(segments);
                 scrollToActiveTextMatch();
                 if (countEl) countEl.innerText = `${editorSearchActiveIdx + 1}/${editorSearchMatches.length}`;
             } else {
@@ -5791,27 +6296,56 @@
             if (activeRow) activeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        function renderTextSearchBackdrop(text) {
+        function renderTextSearchBackdrop(segments) {
             const backdrop = document.getElementById('textEditorSearchBackdrop');
+            const bodyEl = document.getElementById('textEditorBody');
             if (!backdrop) return;
-            let htmlOut = '';
-            let cursor = 0;
-            editorSearchMatches.forEach((m, idx) => {
-                if (m.start > cursor) {
-                    htmlOut += escapeSearchHtml(text.slice(cursor, m.start));
-                }
-                const matchText = escapeSearchHtml(text.slice(m.start, m.end));
-                if (idx === editorSearchActiveIdx) {
-                    htmlOut += `<mark data-active-match="true" style="background-color:#fb923c; color:transparent; border-radius:3px; box-shadow:0 0 0 2px #ea580c;">${matchText}</mark>`;
-                } else {
-                    htmlOut += `<mark style="background-color:#fde047; color:transparent; border-radius:3px;">${matchText}</mark>`;
-                }
-                cursor = m.end;
-            });
-            if (cursor < text.length) {
-                htmlOut += escapeSearchHtml(text.slice(cursor));
+
+            if (!Array.isArray(segments)) {
+                backdrop.innerHTML = bodyEl ? window.sanitizeNoteHtml(bodyEl.innerHTML) : '';
+                segments = extractBackdropSegments(backdrop).segments;
             }
-            backdrop.innerHTML = htmlOut + '&#8203;';
+
+            segments.forEach(seg => {
+                const overlapping = [];
+                editorSearchMatches.forEach((m, idx) => {
+                    const oStart = Math.max(seg.start, m.start);
+                    const oEnd = Math.min(seg.end, m.end);
+                    if (oStart < oEnd) {
+                        overlapping.push({
+                            localStart: oStart - seg.start,
+                            localEnd: oEnd - seg.start,
+                            isActive: idx === editorSearchActiveIdx
+                        });
+                    }
+                });
+                if (overlapping.length === 0) return;
+
+                const txt = seg.node.nodeValue || '';
+                const frag = document.createDocumentFragment();
+                let cursor = 0;
+                overlapping.forEach(ov => {
+                    if (ov.localStart > cursor) {
+                        frag.appendChild(document.createTextNode(txt.slice(cursor, ov.localStart)));
+                    }
+                    const mark = document.createElement('mark');
+                    mark.textContent = txt.slice(ov.localStart, ov.localEnd);
+                    if (ov.isActive) {
+                        mark.setAttribute('data-active-match', 'true');
+                        mark.style.cssText = 'background-color:#fb923c; color:transparent; border-radius:3px; box-shadow:0 0 0 2px #ea580c;';
+                    } else {
+                        mark.style.cssText = 'background-color:#fde047; color:transparent; border-radius:3px;';
+                    }
+                    frag.appendChild(mark);
+                    cursor = ov.localEnd;
+                });
+                if (cursor < txt.length) {
+                    frag.appendChild(document.createTextNode(txt.slice(cursor)));
+                }
+                if (seg.node.parentNode) {
+                    seg.node.parentNode.replaceChild(frag, seg.node);
+                }
+            });
             window.syncEditorSearchScroll();
         }
 
@@ -6039,31 +6573,41 @@
             }
         }
 
-        window.saveEditorData = async function() {
-            if(currentEditingId === null && document.getElementById('editorPage').classList.contains('hidden')) return;
+        window.saveEditorData = async function(isAutoSave = false) {
+            if(currentEditingId === null && document.getElementById('editorPage').classList.contains('hidden')) return true;
+
+            if (isSavingEditor) {
+                pendingEditorResave = true;
+                return true;
+            }
 
             const title = document.getElementById('editorTitle').value.trim();
             
-            let content = ''; let items = [];
+            let content = ''; let contentHtml = ''; let items = [];
             if(currentEditingType === 'text') {
-                content = document.getElementById('textEditorBody').value.trim();
+                content = window.getEditorPlainText().trim();
+                contentHtml = window.getCleanEditorHtml();
             } else {
                 items = extractChecklistData();
             }
             
             const color = currentEditingColor;
+            const fontSize = 'normal';
+
+            const currentStateObj = {
+                title: title,
+                color: color,
+                fontSize: fontSize,
+                content: content,
+                contentHtml: contentHtml,
+                items: items
+            };
+            const currentStateStr = JSON.stringify(currentStateObj);
 
             // Smart Edit Detection: Don't save if nothing actually changed
-            if (currentEditingId && window.originalNoteState) {
-                const currentStateStr = JSON.stringify({
-                    title: title,
-                    color: color,
-                    content: content,
-                    items: items
-                });
-                if (currentStateStr === window.originalNoteState) {
-                    return true; // Exit silently without saving or updating timestamp, but allow modal to close
-                }
+            if (currentEditingId && window.originalNoteState && currentStateStr === window.originalNoteState) {
+                window.setEditorSyncLabel('Tersimpan Realtime');
+                return true;
             }
 
             if(currentEditingType === 'text') {
@@ -6072,12 +6616,28 @@
                 if(title === '' && items.length === 0) return true;
             }
 
-            const noteData = { title: title, type: currentEditingType, color: currentEditingColor, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
-            if(currentEditingType === 'text') noteData.content = content; else noteData.items = items;
+            const noteData = {
+                title: title,
+                type: currentEditingType,
+                color: currentEditingColor,
+                fontSize: fontSize,
+                lastEditedBy: deviceId,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if(currentEditingType === 'text') {
+                noteData.content = content;
+                noteData.contentHtml = contentHtml;
+            } else {
+                noteData.items = items;
+            }
             
             // Jaga state locked
             if(currentEditingId && allNotesData[currentEditingId]) noteData.locked = allNotesData[currentEditingId].locked || false;
             else noteData.locked = false;
+
+            isSavingEditor = true;
+            pendingEditorResave = false;
+            window.setEditorSyncLabel('Menyimpan...');
 
             try {
                 if (currentEditingId) {
@@ -6112,37 +6672,66 @@
                     }
                     currentEditingId = added.id; 
                 }
-            } catch (error) { console.error("Gagal menyimpan:", error); }
+                if (currentEditingId) {
+                    allNotesData[currentEditingId] = {
+                        ...(allNotesData[currentEditingId] || {}),
+                        ...noteData,
+                        id: currentEditingId
+                    };
+                }
+                window.originalNoteState = currentStateStr;
+                window.setEditorSyncLabel('Tersimpan Realtime');
+            } catch (error) {
+                console.error("Gagal menyimpan:", error);
+                window.setEditorSyncLabel('Gagal Simpan');
+            } finally {
+                isSavingEditor = false;
+                if (pendingEditorResave) {
+                    pendingEditorResave = false;
+                    setTimeout(() => window.saveEditorData(true), 120);
+                }
+            }
+            return true;
         };
 
         window.saveAndCloseEditor = async function() {
+            if (realtimeSaveTimer) {
+                clearTimeout(realtimeSaveTimer);
+                realtimeSaveTimer = null;
+            }
             if (typeof window.closeEditorSearchBar === 'function') window.closeEditorSearchBar();
-            const res = await window.saveEditorData();
+            const res = await window.saveEditorData(false);
             if (res !== false) {
                 document.getElementById('editorPage').classList.add('hidden');
             }
         }
 
-        window.addChecklistItemDOM = function(text, isChecked, recordHist = true) {
+        window.addChecklistItemDOM = function(text, isChecked, recordHist = true, itemSize = 'normal') {
             const container = document.getElementById('checklistItemsContainer');
             const itemDiv = document.createElement('div'); itemDiv.className = "flex items-center mb-1 bg-black bg-opacity-0 hover:bg-opacity-10 p-1 rounded transition-colors";
             const checkbox = document.createElement('input'); checkbox.type = "checkbox"; checkbox.className = "checklist-cb mr-3"; checkbox.checked = isChecked;
             const input = document.createElement('input'); input.type = "text"; input.value = text;
-            input.className = `flex-1 bg-transparent border-b border-black border-opacity-30 outline-none p-2 text-lg text-inherit ${isChecked ? 'checklist-done' : ''}`;
+            const normItemSize = window.normalizeFontSizeMode(itemSize || 'normal');
+            const sizeCls = window.getFontSizeClass(normItemSize);
+            input.dataset.size = normItemSize;
+            input.className = `flex-1 bg-transparent border-b border-black border-opacity-30 outline-none p-2 ${sizeCls} text-inherit ${isChecked ? 'checklist-done' : ''}`;
             const delBtn = document.createElement('button'); delBtn.className = "ml-2 p-2 text-inherit opacity-60 hover:opacity-100 hover:text-red-600"; delBtn.innerHTML = '<i class="fas fa-times"></i>';
-            checkbox.addEventListener('change', (e) => { if(e.target.checked) input.classList.add('checklist-done'); else input.classList.remove('checklist-done'); recordHistory(); });
-            input.addEventListener('input', recordHistory);
-            delBtn.addEventListener('click', () => { container.removeChild(itemDiv); recordHistory(); });
+            input.addEventListener('focus', () => { lastFocusedChecklistInput = input; window.updateEditorToolbarState(); });
+            checkbox.addEventListener('change', (e) => { if(e.target.checked) input.classList.add('checklist-done'); else input.classList.remove('checklist-done'); recordHistory(); window.scheduleRealtimeNoteSave(); });
+            input.addEventListener('input', () => { recordHistory(); window.scheduleRealtimeNoteSave(); });
+            delBtn.addEventListener('click', () => { container.removeChild(itemDiv); recordHistory(); window.scheduleRealtimeNoteSave(); });
             itemDiv.appendChild(checkbox); itemDiv.appendChild(input); itemDiv.appendChild(delBtn); container.appendChild(itemDiv);
-            if(text === '') input.focus(); if(recordHist) recordHistory();
+            if(text === '') input.focus(); if(recordHist) { recordHistory(); window.scheduleRealtimeNoteSave(); }
         }
 
         function extractChecklistData() {
             const container = document.getElementById('checklistItemsContainer'); const items = [];
             container.querySelectorAll('.flex.items-center.mb-1').forEach(row => {
                 const isChecked = row.querySelector('input[type="checkbox"]').checked;
-                const text = row.querySelector('input[type="text"]').value.trim();
-                if(text !== '') items.push({ text: text, checked: isChecked });
+                const inp = row.querySelector('input[type="text"]');
+                const text = inp ? inp.value.trim() : '';
+                const fsz = (inp && inp.dataset && inp.dataset.size) ? inp.dataset.size : 'normal';
+                if(text !== '') items.push({ text: text, checked: isChecked, fontSize: fsz });
             });
             return items;
         }
