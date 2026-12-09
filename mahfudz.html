@@ -428,7 +428,7 @@
             placeholder="Belum ada VA tersimpan untuk user ini..."></textarea>
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
             <button id="btn-va-edit" class="btn btn-orange" style="padding: 9px 4px; font-size: 12px;" onclick="enableVaEditMode()">Edit</button>
-            <button id="btn-va-unduh" class="btn btn-blue" style="padding: 9px 4px; font-size: 12px;" onclick="unduhVaPopup(this)">Unduh</button>
+            <button id="btn-va-cut" class="btn btn-blue" style="padding: 9px 4px; font-size: 12px;" onclick="cutVaPopup(this)"><i class="fas fa-cut"></i> Cut</button>
             <button id="btn-va-delete" class="btn btn-red" style="padding: 9px 4px; font-size: 12px;" onclick="deleteVaPopup()">Delete</button>
             <button id="btn-va-simpan" class="btn btn-green" style="padding: 9px 4px; font-size: 12px;" onclick="saveVaPopup()">Simpan</button>
         </div>
@@ -2087,17 +2087,30 @@
             showToast(`VA tersimpan untuk ${getVaDisplayLabel()}`);
         } catch (err) {
             console.error("Gagal simpan VA:", err);
-            showModal("Gagal Simpan VA", "Gagal menyimpan ke database. Pastikan Rules Write Firebase aktif: " + err.message, "alert");
+            showModal("Gagal Simpan VA", "Gagal menyimpan ke database. Pastikan Rules Firebase RTDB node 'va_seabank' sudah diset .write: true (" + err.message + ")", "alert");
         } finally {
             if (btnElement) btnElement.disabled = false;
         }
     }
+
+    let isCuttingVa = false;
 
     function openVaPopup() {
         isEditingVa = false;
         syncVaPopupDisplay();
         const modal = document.getElementById('va-seabank-modal');
         if (modal) modal.classList.add('active');
+        try {
+            const userKey = getSafeVaUserKey(currentUser);
+            db.ref(`va_seabank/${userKey}`).once('value').then(snap => {
+                const val = snap.val();
+                const latest = (val && typeof val.text === 'string') ? val.text : '';
+                if (!isEditingVa) {
+                    currentUserVaText = latest;
+                    syncVaPopupDisplay();
+                }
+            }).catch(() => {});
+        } catch (e) {}
     }
 
     function closeVaPopup() {
@@ -2118,18 +2131,48 @@
         if (statusEl) statusEl.innerText = "Mode Edit aktif (klik Simpan setelah selesai)";
     }
 
-    function unduhVaPopup(btnElement) {
+    function cutVaPopup(btnElement) {
+        if (isCuttingVa) return;
         const ta = document.getElementById('va-popup-textarea');
-        const textToCopy = ta ? ta.value.trim() : currentUserVaText.trim();
-        if (!textToCopy) {
-            return showToast("Tidak ada text VA untuk disalin");
+        const rawText = ta ? ta.value : currentUserVaText;
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+        if (lines.length === 0) {
+            return showToast("Tidak ada text VA untuk di-cut");
         }
-        const origHTML = btnElement ? btnElement.innerHTML : 'Unduh';
-        doCopy(textToCopy, () => {
-            if (btnElement) showTempNotif(btnElement, 'Tersalin!', origHTML);
-            showToast(`VA ${getVaDisplayLabel()} disalin ke clipboard`);
+
+        const firstLine = lines[0];
+        const remainingText = lines.slice(1).join('\n');
+        const userKey = getSafeVaUserKey(currentUser);
+        const label = getVaDisplayLabel();
+        const origHTML = btnElement ? btnElement.innerHTML : '<i class="fas fa-cut"></i> Cut';
+
+        isCuttingVa = true;
+        if (btnElement) btnElement.disabled = true;
+
+        doCopy(firstLine, async () => {
+            try {
+                const ref = db.ref(`va_seabank/${userKey}`);
+                if (remainingText) {
+                    await ref.set({ text: remainingText, updatedAt: Date.now() });
+                } else {
+                    await ref.remove();
+                }
+                isEditingVa = false;
+                currentUserVaText = remainingText;
+                syncVaPopupDisplay();
+                if (btnElement) showTempNotif(btnElement, '<i class="fas fa-check"></i> Tercut!', origHTML);
+                showToast(`1 baris VA tercut & disalin (${label})`);
+            } catch (err) {
+                console.error("Gagal cut VA:", err);
+                showModal("Gagal Cut VA", "Gagal memperbarui database. Pastikan Rules Firebase RTDB node 'va_seabank' sudah diset .write: true (" + err.message + ")", "alert");
+            } finally {
+                isCuttingVa = false;
+                if (btnElement) btnElement.disabled = false;
+            }
         }, () => {
-            showModal("Gagal", "Gagal menyalin VA ke clipboard", "alert");
+            isCuttingVa = false;
+            if (btnElement) btnElement.disabled = false;
+            showModal("Gagal", "Gagal menyalin baris VA ke clipboard", "alert");
         });
     }
 
@@ -2144,7 +2187,7 @@
             syncVaPopupDisplay();
             showToast(`VA milik ${label} berhasil dihapus`);
         } catch (err) {
-            showModal("Gagal Hapus", "Gagal menghapus dari database: " + err.message, "alert");
+            showModal("Gagal Hapus", "Gagal menghapus dari database. Pastikan Rules Firebase RTDB node 'va_seabank' sudah diset .write: true (" + err.message + ")", "alert");
         }
     }
 
@@ -2165,7 +2208,7 @@
             syncVaPopupDisplay();
             showToast(`VA milik ${label} berhasil disimpan`);
         } catch (err) {
-            showModal("Gagal Simpan", "Gagal menyimpan ke database: " + err.message, "alert");
+            showModal("Gagal Simpan", "Gagal menyimpan ke database. Pastikan Rules Firebase RTDB node 'va_seabank' sudah diset .write: true (" + err.message + ")", "alert");
         }
     }
 
