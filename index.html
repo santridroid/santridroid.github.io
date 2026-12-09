@@ -96,9 +96,13 @@
         .modal-box { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 350px; text-align: center;}
         .fab-quick-note { width: 50px; height: 50px; border-radius: 50%; background-color: #f1c40f; color: white; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; border: none; transition: 0.2s; position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
         .fab-quick-note:hover { background-color: #f39c12; transform: scale(1.05); }
-        #toast-container { position: fixed; top: 80px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
-        .otp-toast { background: #27ae60; color: white; padding: 15px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-weight: bold; font-size: 14px; animation: slideIn 0.3s ease; }
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        #toast-container { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 390px; z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+        .otp-toast { width: 100%; background: linear-gradient(135deg, #14532d 0%, #15803d 100%); color: #ffffff; padding: 16px 18px; border-radius: 12px; border: 2px solid #86efac; box-shadow: 0 12px 28px rgba(0,0,0,0.35); font-weight: 700; font-size: 15px; text-align: center; pointer-events: auto; cursor: pointer; animation: slideIn 0.28s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
+        .otp-toast-title { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #dcfce7; margin-bottom: 8px; }
+        .otp-toast-code { display: block; font-family: 'Courier New', Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; line-height: 1.2; color: #fef08a; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 10px 12px; word-break: break-all; text-shadow: 0 2px 4px rgba(0,0,0,0.45); }
+        .otp-toast-code.is-link { font-family: Arial, 'Segoe UI', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 0.2px; color: #ffffff; text-decoration: underline; }
+        .otp-toast-hint { margin-top: 7px; font-size: 11px; font-weight: 600; color: #bbf7d0; }
+        @keyframes slideIn { from { transform: translateY(-24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         /* === NOTES VIEW STYLES === */
         #notes-view { display: none; }
         #notes-view ::-webkit-scrollbar { display: none; }
@@ -1394,7 +1398,7 @@
 
     function unblockSmsWa(id) {
         localStorage.removeItem(`UMAM_block_timer_${id}`);
-        showOtpToast("Blokir dibatalkan");
+        showToast("Blokir dibatalkan");
         pollSmsWa();
     }
 
@@ -2384,19 +2388,45 @@
 
     function showOtpToast(otpCode) {
         const container = document.getElementById('toast-container');
+        if (!container) return;
+        const val = String(otpCode || '').trim();
+        const isLink = /^https?:\/\//i.test(val);
+
         const toast = document.createElement('div');
         toast.className = 'otp-toast';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'otp-toast-title';
         const icon = document.createElement('i');
         icon.className = 'fa-solid fa-bell';
-        const label = document.createTextNode(' OTP: ');
-        const span = document.createElement('span');
-        span.style.wordBreak = 'break-all';
-        span.textContent = otpCode;
-        toast.appendChild(icon);
-        toast.appendChild(label);
-        toast.appendChild(span);
+        titleEl.appendChild(icon);
+        titleEl.appendChild(document.createTextNode(' KODE OTP MASUK'));
+
+        const codeEl = document.createElement('div');
+        codeEl.className = 'otp-toast-code' + (isLink ? ' is-link' : '');
+        codeEl.textContent = val;
+
+        const hintEl = document.createElement('div');
+        hintEl.className = 'otp-toast-hint';
+        hintEl.textContent = 'Klik notifikasi untuk menyalin OTP';
+
+        toast.onclick = () => {
+            if (navigator.clipboard && val) {
+                navigator.clipboard.writeText(val).catch(() => {});
+                hintEl.textContent = 'OTP Berhasil Disalin!';
+            }
+        };
+
+        toast.appendChild(titleEl);
+        toast.appendChild(codeEl);
+        toast.appendChild(hintEl);
         container.appendChild(toast);
         playNotifSound();
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-10px)';
+        }, 4700);
         setTimeout(() => { toast.remove(); }, 5000);
     }
 
