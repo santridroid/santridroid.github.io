@@ -96,12 +96,15 @@
         .modal-box { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 350px; text-align: center;}
         .fab-quick-note { width: 50px; height: 50px; border-radius: 50%; background-color: #f1c40f; color: white; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; border: none; transition: 0.2s; position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
         .fab-quick-note:hover { background-color: #f39c12; transform: scale(1.05); }
-        #toast-container { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 390px; z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
-        .otp-toast { width: 100%; background: linear-gradient(135deg, #14532d 0%, #15803d 100%); color: #ffffff; padding: 16px 18px; border-radius: 12px; border: 2px solid #86efac; box-shadow: 0 12px 28px rgba(0,0,0,0.35); font-weight: 700; font-size: 15px; text-align: center; pointer-events: auto; cursor: pointer; animation: slideIn 0.28s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
-        .otp-toast-title { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #dcfce7; margin-bottom: 8px; }
-        .otp-toast-code { display: block; font-family: 'Courier New', Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; line-height: 1.2; color: #fef08a; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 10px 12px; word-break: break-all; text-shadow: 0 2px 4px rgba(0,0,0,0.45); }
-        .otp-toast-code.is-link { font-family: Arial, 'Segoe UI', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 0.2px; color: #ffffff; text-decoration: underline; }
-        .otp-toast-hint { margin-top: 7px; font-size: 11px; font-weight: 600; color: #bbf7d0; }
+        #toast-container { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); width: 94%; max-width: 388px; max-height: 140px; overflow: hidden; z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+        .otp-toast { width: 100%; max-height: 138px; box-sizing: border-box; background: linear-gradient(135deg, #14532d 0%, #15803d 100%); color: #ffffff; padding: 8px 12px; border-radius: 10px; border: 2px solid #86efac; box-shadow: 0 8px 20px rgba(0,0,0,0.3); font-weight: 700; font-size: 13px; text-align: center; pointer-events: auto; cursor: pointer; animation: slideIn 0.28s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
+        .otp-toast-title { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #dcfce7; margin-bottom: 4px; }
+        .otp-toast-code { display: block; font-family: 'Courier New', Consolas, monospace; font-size: 22px; font-weight: 900; letter-spacing: 3px; line-height: 1.15; color: #fef08a; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 6px; padding: 5px 8px; word-break: break-all; max-height: 64px; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,0.45); }
+        .otp-toast-code.is-link { font-family: Arial, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.1px; color: #ffffff; text-decoration: underline; }
+        .otp-toast-hint { margin-top: 4px; font-size: 10px; font-weight: 600; color: #bbf7d0; }
+        .proxy-toast { width: 100%; max-height: 136px; box-sizing: border-box; background: rgba(15, 23, 42, 0.96); color: #f8fafc; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.28); font-weight: 700; font-size: 13px; line-height: 1.3; text-align: center; pointer-events: auto; cursor: pointer; overflow: hidden; animation: slideIn 0.25s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
+        .proxy-toast.is-connected { border-color: #34d399; }
+        .proxy-toast.is-error { border-color: #f87171; }
         @keyframes slideIn { from { transform: translateY(-24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         /* === NOTES VIEW STYLES === */
         #notes-view { display: none; }
@@ -367,9 +370,9 @@
             </div>
             <div id="country-filter-pills" style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
                 <button type="button" id="btn-sms-riwayat" class="history-pill" onclick="openSmsHistoryModal()" title="Riwayat Nomor Order"><i class="fas fa-history"></i> Riwayat</button>
-                <button type="button" class="country-pill active" data-country="ALL" onclick="setCountryFilter('ALL')">SEMUA</button>
+                <button type="button" class="country-pill" data-country="ALL" onclick="setCountryFilter('ALL')">SEMUA</button>
                 <button type="button" class="country-pill" data-country="ID" onclick="setCountryFilter('ID')">ID</button>
-                <button type="button" class="country-pill" data-country="PH" onclick="setCountryFilter('PH')">PH</button>
+                <button type="button" class="country-pill active" data-country="PH" onclick="setCountryFilter('PH')">PH</button>
                 <button type="button" class="country-pill" data-country="TH" onclick="setCountryFilter('TH')">TH</button>
             </div>
         </div>
@@ -1072,22 +1075,34 @@
                 if (st === 'CONNECTED' && stateObj.ip) {
                     const flag = stateObj.flag ? (' ' + stateObj.flag) : '';
                     const country = stateObj.country && stateObj.country !== '-' ? (' ' + stateObj.country) : '';
-                    if (typeof showToast === 'function') {
-                        showToast('VPN Terhubung: ' + stateObj.ip + flag + country);
-                    }
+                    showProxyToast('VPN Terhubung: ' + stateObj.ip + flag + country, 'connected');
                 } else if (st === 'ERROR' && stateObj.statusMessage) {
-                    if (typeof showToast === 'function') {
-                        showToast(stateObj.statusMessage);
-                    }
+                    showProxyToast(stateObj.statusMessage, 'error');
                 } else if (st === 'DISCONNECTED' && stateObj.statusMessage && _lastProxyStateName === 'DISCONNECTING') {
-                    if (typeof showToast === 'function') {
-                        showToast(stateObj.statusMessage);
-                    }
+                    showProxyToast(stateObj.statusMessage, 'info');
                 }
             }
             _lastProxyStateName = st;
         }
     };
+
+    function showProxyToast(message, variant) {
+        const container = document.getElementById('toast-container');
+        if (!container || !message) return;
+        container.querySelectorAll('.proxy-toast, .otp-toast').forEach(el => el.remove());
+
+        const toast = document.createElement('div');
+        toast.className = 'proxy-toast' + (variant === 'connected' ? ' is-connected' : (variant === 'error' ? ' is-error' : ''));
+        toast.textContent = String(message);
+        toast.onclick = () => toast.remove();
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-10px)';
+        }, 2700);
+        setTimeout(() => { toast.remove(); }, 3000);
+    }
 
     function syncIndexModeDropdownUI() {
         const sel = document.getElementById('admin-index-mode');
@@ -1670,6 +1685,7 @@
     function showOtpToast(otpCode) {
         const container = document.getElementById('toast-container');
         if (!container) return;
+        container.querySelectorAll('.otp-toast, .proxy-toast').forEach(el => el.remove());
         const val = String(otpCode || '').trim();
         const isLink = /^https?:\/\//i.test(val);
 
@@ -3195,7 +3211,7 @@
     }
 
     let currentSmsPricesData = [];
-    let currentSmsCountryFilter = 'ALL';
+    let currentSmsCountryFilter = 'PH';
 
     function setCountryFilter(country) {
         currentSmsCountryFilter = country;
@@ -3271,16 +3287,20 @@
             pillsContainer.style.display = hasForeign ? 'flex' : 'none';
         }
 
-        if (currentSmsCountryFilter === 'ID') {
+        const effectiveFilter = (!hasForeign && (currentSmsCountryFilter === 'PH' || currentSmsCountryFilter === 'TH'))
+            ? 'ALL'
+            : currentSmsCountryFilter;
+
+        if (effectiveFilter === 'ID') {
             list = list.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('ID '));
-        } else if (currentSmsCountryFilter === 'PH') {
+        } else if (effectiveFilter === 'PH') {
             list = list.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('PH '));
-        } else if (currentSmsCountryFilter === 'TH') {
+        } else if (effectiveFilter === 'TH') {
             list = list.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('TH '));
         }
 
         document.querySelectorAll('.country-pill').forEach(btn => {
-            if (btn.getAttribute('data-country') === currentSmsCountryFilter) {
+            if (btn.getAttribute('data-country') === effectiveFilter) {
                 btn.classList.add('active');
             } else {
                 btn.classList.remove('active');
