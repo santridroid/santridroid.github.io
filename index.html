@@ -20,11 +20,11 @@
         #notes-line-numbers-wa::-webkit-scrollbar, #notes-backdrop-wa::-webkit-scrollbar { display: none; }
         .hidden { display: none !important; }
         #sms-view, #whatsapp-view { width: 100%; max-width: 400px; margin: 0 auto; }
-        .app-container { width: 100%; background-color: #eef2f6; position: relative; padding: 4px 2px; padding-top: 10px; }
-        .header { background-color: white; padding: 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-radius: 8px; flex-wrap: nowrap; gap: 8px; z-index: 1000; }
-        .sticky-header-wrapper { position: sticky; top: 6px; z-index: 1000; margin-bottom: 6px; }
+        .app-container { width: 100%; background-color: #eef2f6; position: relative; padding: 2px 2px; padding-top: 2px; }
+        .header { background-color: white; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-radius: 8px; flex-wrap: nowrap; gap: 8px; z-index: 1000; }
+        .sticky-header-wrapper { position: sticky; top: 2px; z-index: 1000; margin-bottom: 2px; }
         .menu-icon { font-size: 20px; color: #555; cursor: pointer; flex-shrink: 0; }
-        .dropdown-group { display: flex; gap: 5px; flex: 1; justify-content: center; margin-top: 8px; }
+        .dropdown-group { display: flex; gap: 5px; flex: 1; justify-content: center; margin-top: 0; }
         .dropdown-group select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-weight: bold; background: white; font-size: 12px; width: 100%; max-width: 115px; text-overflow: ellipsis; cursor: pointer; }
         .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; }
         .saldo-text { font-weight: bold; background-color: #e0f2f1; padding: 4px 8px; border-radius: 15px; font-size: 13px; color: #000; }
@@ -36,7 +36,7 @@
         .menu-item { padding: 15px; border-bottom: 1px solid #eee; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; font-weight: bold; color: #555; }
         .menu-item:hover { background-color: #f5f5f5; border-radius: 5px; }
         .menu-item:last-child { border-bottom: none; }
-        .card { background-color: white; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e0e0e0; }
+        .card { background-color: white; border-radius: 8px; padding: 6px 10px; margin-bottom: 4px; border: 1px solid #e0e0e0; }
         .email-input { width: 100%; border: 1px solid #9ca3af; padding: 6px 10px; text-align: center; font-weight: 700; border-radius: 5px; margin-bottom: 8px; font-size: 13px; color: #111827; font-family: Arial, 'Segoe UI', sans-serif; letter-spacing: 0.2px; }
         .email-input::placeholder { color: #374151; opacity: 0.88; font-weight: 700; }
         #vaSeabankInput::placeholder { color: #064e3b; opacity: 0.92; font-weight: 700; }
@@ -308,7 +308,10 @@
             <button id="btn-order-link" class="btn btn-red btn-lg" onclick="copyOrder(this)"><i class="fas fa-shopping-cart" aria-hidden="true"></i> ORDER (1)</button>
             <button id="btn-data-acak" class="btn btn-purple btn-lg" onclick="generateDataAcak(this)"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyiapkan Data...</button>
             <button id="btn-copy-link" class="btn btn-lg" style="background-color: #6b7280;" disabled onclick="copyLink(this)"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Memuat...</button>
-            <button id="btn-add-proxy" class="btn btn-lg" style="background-color: #2563EB;" onclick="handleAddProxyClick()">Add Proxy</button>
+            <div id="proxy-add-group" style="display: flex; gap: 4px; height: 45px;">
+                <button id="btn-add-proxy" class="btn btn-lg" style="flex: 1; height: 45px; min-height: 45px; background-color: #2563EB; padding: 0 6px; font-size: 14px; white-space: nowrap;" onclick="handleAddProxyClick()">Add Proxy</button>
+                <button id="btn-proxy-index" class="btn btn-lg" style="width: 44px; min-width: 44px; flex-shrink: 0; height: 45px; min-height: 45px; background-color: #FACC15; color: #111827; padding: 0 4px; font-size: 14px; font-weight: 800;" onclick="handleProxyIndexClick()" title="Pilih Urutan Proxy">-</button>
+            </div>
             <button id="btn-connect-proxy" class="btn btn-lg" style="background-color: #059669;" onclick="handleConnectProxyClick()">Connect</button>
             <button id="btn-paste" class="btn btn-teal btn-lg" onclick="handlePasteAction(this)"><i class="fas fa-paste" aria-hidden="true"></i> Paste</button>
             <button id="btn-unduh" class="btn btn-pink btn-lg" onclick="handleUnduhAction(this)"><i class="fas fa-download" aria-hidden="true"></i> Unduh</button>
@@ -1010,10 +1013,22 @@
     let _lastProxyStateName = null;
 
     function handleAddProxyClick() {
+        const isLoggedIn = Boolean(globalUser);
+        if (window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
+            window.SantridroidNative.setAuthLoggedIn(isLoggedIn);
+        }
         if (window.SantridroidNative && typeof window.SantridroidNative.openAddProxyDialog === 'function') {
             window.SantridroidNative.openAddProxyDialog();
         } else {
-            showModal("Info Proxy", "Tombol Add Proxy aktif saat dibuka di aplikasi Android SANTRIDROID PROXY.", "alert");
+            showModal("Info Proxy", "Tombol Add Proxy aktif saat dibuka di aplikasi Android SANTRIDROID.", "alert");
+        }
+    }
+
+    function handleProxyIndexClick() {
+        if (window.SantridroidNative && typeof window.SantridroidNative.openProxyIndexPicker === 'function') {
+            window.SantridroidNative.openProxyIndexPicker();
+        } else {
+            showModal("Info Proxy", "Pemilihan urutan proxy aktif saat dibuka di aplikasi Android SANTRIDROID.", "alert");
         }
     }
 
@@ -1021,12 +1036,17 @@
         if (window.SantridroidNative && typeof window.SantridroidNative.toggleConnectProxy === 'function') {
             window.SantridroidNative.toggleConnectProxy();
         } else {
-            showModal("Info Proxy", "Tombol Connect VPN aktif saat dibuka di aplikasi Android SANTRIDROID PROXY.", "alert");
+            showModal("Info Proxy", "Tombol Connect VPN aktif saat dibuka di aplikasi Android SANTRIDROID.", "alert");
         }
     }
 
     window.onNativeProxyState = function(stateObj) {
         if (!stateObj) return;
+        const idxBtn = document.getElementById('btn-proxy-index');
+        if (idxBtn) {
+            const disp = parseInt(stateObj.displayNumber || 0, 10);
+            idxBtn.innerText = disp > 0 ? String(disp) : '-';
+        }
         const btn = document.getElementById('btn-connect-proxy');
         if (btn) {
             const st = String(stateObj.state || 'DISCONNECTED');
@@ -1776,6 +1796,9 @@
 
     auth.onAuthStateChanged(user => {
         globalUser = user;
+        if (window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
+            window.SantridroidNative.setAuthLoggedIn(Boolean(user));
+        }
         const loginForm = document.getElementById('login-form');
         const logoutForm = document.getElementById('logout-form');
         if (loginForm) loginForm.classList.toggle('hidden', !!user);
@@ -3767,6 +3790,7 @@
                 const newPrice = newO.amount || newO.price || reactivateCost || item.price || '';
 
                 cleanUpOrderStorage(newOrderId);
+                locallyClosedOrderIds.delete(String(newOrderId));
                 localStorage.setItem(`${currentUser}_phone_${newOrderId}`, newPhone);
                 if (newPrice) localStorage.setItem(`${currentUser}_price_${newOrderId}`, newPrice);
                 localStorage.setItem(`${currentUser}_provider_${newOrderId}`, prov);
@@ -3817,7 +3841,10 @@
         pollSms();
     }
 
+    const locallyClosedOrderIds = new Set();
+
     function renderSmsOrders(orders) {
+        orders = (orders || []).filter(o => o && !locallyClosedOrderIds.has(String(o.id)));
         const container = document.getElementById('sms-active-orders');
         const inactiveContainer = document.getElementById('sms-inactive-orders');
         const activeIds = orders ? orders.map(o => 'order-' + o.id) : [];
@@ -4109,12 +4136,20 @@
         });
     }
 
+    function removeOrderCardFromDom(id) {
+        if (id !== undefined && id !== null) {
+            locallyClosedOrderIds.add(String(id));
+        }
+        const card = document.getElementById('order-' + id);
+        if (card) card.remove();
+    }
+
     async function actSms(action, id) {
         if(!globalUser) return showModal("Peringatan", "Anda harus login terlebih dahulu.", "alert");
         if(!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
         if(!await showModal("Konfirmasi", action === 'cancel' ? "Batalkan pesanan ini?" : "Lanjutkan aksi ini?")) return;
+        const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
         try {
-            const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
             const sep = WORKER_URL.includes('?') ? '&' : '?';
             const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
 
@@ -4134,6 +4169,7 @@
                 if(action !== 'resend') {
                     updateSmsOrderHistoryFields(id, orderProvider, { status: action === 'finish' ? 'COMPLETED' : 'CANCELED' });
                     cleanUpOrderStorage(id);
+                    removeOrderCardFromDom(id);
                 } else {
                     const currentOtp = localStorage.getItem(`${currentUser}_last_otp_${id}`) || 'pending';
                     localStorage.setItem(`${currentUser}_resend_pending_${id}`, currentOtp);
@@ -4141,10 +4177,34 @@
                 }
                 pollSms(); updateSmsBal();
             } else {
-                showModal("Gagal", j.error?.message || j.message || ("Gagal melakukan aksi " + action), "alert");
+                const errMsg = String(j.error?.message || j.message || "");
+                const isMissingOrClosed = /not\s*found|tidak\s*(ada|ditemukan)|already|selesai|expired|kadaluarsa|no_activation|bad_status|wrong_activation|finished|canceled|cancelled/i.test(errMsg);
+                if (action === 'finish') {
+                    updateSmsOrderHistoryFields(id, orderProvider, { status: 'COMPLETED' });
+                    cleanUpOrderStorage(id);
+                    removeOrderCardFromDom(id);
+                    pollSms(); updateSmsBal();
+                    showToast(`Pesanan #${id} selesai dan dibersihkan dari layar`);
+                } else if (action === 'cancel' && isMissingOrClosed) {
+                    updateSmsOrderHistoryFields(id, orderProvider, { status: 'CANCELED' });
+                    cleanUpOrderStorage(id);
+                    removeOrderCardFromDom(id);
+                    pollSms(); updateSmsBal();
+                    showToast(`Pesanan #${id} sudah tidak aktif & dibersihkan dari layar`);
+                } else {
+                    showModal("Gagal", errMsg || ("Gagal melakukan aksi " + action), "alert");
+                }
             }
         } catch(e){
-            showModal("Gagal", "Error koneksi server worker", "alert");
+            if (action === 'finish') {
+                updateSmsOrderHistoryFields(id, orderProvider, { status: 'COMPLETED' });
+                cleanUpOrderStorage(id);
+                removeOrderCardFromDom(id);
+                pollSms(); updateSmsBal();
+                showToast(`Pesanan #${id} diselesaikan secara lokal`);
+            } else {
+                showModal("Gagal", "Error koneksi server worker", "alert");
+            }
         }
     }
 
