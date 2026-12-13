@@ -188,6 +188,7 @@
                     <label for="remember-me" style="font-size: 13px; color: #555; cursor: pointer; user-select: none;">Simpan Sandi</label>
                 </div>
                 <button class="btn btn-blue" onclick="globalLogin()">Masuk</button>
+                <button id="btn-continue-token" class="btn btn-green hidden" style="margin-top: 8px;" onclick="openTokenAuthModal()"><i class="fas fa-key"></i> Verifikasi Token Login</button>
             </div>
             <div id="logout-form" class="hidden">
                 <p style="text-align: center; font-weight: bold; color: #27ae60; margin-bottom: 15px;">ADMIN TERVERIFIKASI</p>
@@ -214,12 +215,6 @@
                     <option value="catatan">Mode Pencatatan</option>
                 </select>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
-                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pilihan Tombol Bawah (Halaman Utama):</div>
-                <select id="admin-bottom-mode" class="form-input" onchange="changeBottomMode()" style="margin-bottom: 15px;">
-                    <option value="paste_unduh">Tombol PASTE & UNDUH</option>
-                    <option value="copy_nomor">Tombol Copy Nomor & Textbox</option>
-                </select>
-                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Tambah User SMS:</div>
                 <div style="display: flex; gap: 10px; margin-bottom: 15px;">
                     <input type="text" id="new-username" class="form-input" placeholder="Nama User (Cth: UDIN)" style="margin-bottom: 0;">
@@ -233,20 +228,35 @@
                     <button class="btn btn-red" onclick="clearAdminPasteData()" style="flex: 1;">Hapus Paste</button>
                 </div>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
-                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Kode:</div>
-                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-                    <input type="text" id="admin-kode-label" class="form-input" placeholder="Nama Tombol (Copy Kode)" style="margin-bottom: 0; flex: 1;">
-                    <button class="btn btn-blue" onclick="saveButtonLabel('kode')" style="width: auto; padding: 0 12px;">Simpan</button>
+                <div id="admin-user-settings-banner" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; text-align: left;">
+                    <div style="font-size: 11px; color: #1e40af; font-weight: bold;">PENGATURAN TOMBOL KHUSUS USER:</div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px;">
+                        <span id="admin-settings-user-badge" style="font-size: 13px; font-weight: 800; color: #1d4ed8;">UMAM</span>
+                        <button type="button" onclick="resetCurrentUserSettingsToDefault()" style="background: #fff; border: 1px solid #93c5fd; color: #1e40af; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 4px; cursor: pointer;">Reset Default</button>
+                    </div>
+                    <div style="font-size: 10px; color: #475569; margin-top: 3px;">Pengaturan di bawah disimpan terpisah untuk user yang dipilih.</div>
                 </div>
-                <select id="admin-kode-mode" class="form-input" onchange="changeKodeMode()" style="margin-bottom: 10px;">
-                    <option value="cut">Mode Cut Kode</option>
-                    <option value="rotator">Mode Rotator Kode</option>
+                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pilihan Tombol Bawah (Halaman Utama):</div>
+                <select id="admin-bottom-mode" class="form-input" onchange="changeBottomMode()" style="margin-bottom: 15px;">
+                    <option value="paste_unduh">Tombol PASTE & UNDUH</option>
+                    <option value="copy_nomor">Tombol Copy Nomor & Textbox</option>
                 </select>
-                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Masukkan Kode:</div>
-                <textarea id="kode-input" class="form-input" placeholder="Masukkan Kode (Bisa lebih dari 1, pisahkan dengan enter)" style="height: 80px; resize: vertical;"></textarea>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
+                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Copy Email:</div>
+                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                    <input type="text" id="admin-email-label" class="form-input" placeholder="Nama Tombol (Copy Email)" style="margin-bottom: 0; flex: 1;">
+                    <button class="btn btn-blue" onclick="saveButtonLabel('email')" style="width: auto; padding: 0 12px;">Simpan</button>
+                </div>
+                <select id="admin-email-mode" class="form-input" onchange="changeEmailMode()" style="margin-bottom: 10px;">
+                    <option value="manual">Mode Manual (Textbox Utama)</option>
+                    <option value="rotator">Mode Rotator Email</option>
+                    <option value="realtime">Mode Real Time (Baris Terakhir Catatan)</option>
+                </select>
+                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Masukkan Email / Teks (Mode Rotator):</div>
+                <textarea id="email-rotator-input" class="form-input" placeholder="Masukkan Email/Teks/Tautan (Bisa lebih dari 1, pisahkan dengan enter)" style="height: 80px; resize: vertical;"></textarea>
                 <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                    <button class="btn btn-green" onclick="addKodeData()" style="flex: 1;">Terbitkan Kode</button>
-                    <button class="btn btn-orange" onclick="openEditKodeModal()" style="flex: 1;">Edit Kode</button>
+                    <button class="btn btn-green" onclick="addEmailData()" style="flex: 1;">Terbitkan Email</button>
+                    <button class="btn btn-orange" onclick="openEditEmailModal()" style="flex: 1;">Edit Email</button>
                 </div>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Link:</div>
@@ -279,22 +289,6 @@
                 <div style="display: flex; gap: 10px; margin-bottom: 15px;">
                     <button class="btn btn-green" onclick="addOrderData()" style="flex: 1;">Terbitkan Order</button>
                     <button class="btn btn-orange" onclick="openEditOrderModal()" style="flex: 1;">Edit Order</button>
-                </div>
-                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
-                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Pengaturan Login:</div>
-                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-                    <input type="text" id="admin-login-label" class="form-input" placeholder="Nama Tombol (LOGIN)" style="margin-bottom: 0; flex: 1;">
-                    <button class="btn btn-blue" onclick="saveButtonLabel('login')" style="width: auto; padding: 0 12px;">Simpan</button>
-                </div>
-                <select id="admin-login-mode" class="form-input" onchange="changeLoginMode()" style="margin-bottom: 10px;">
-                    <option value="rotator">Mode Rotator Login</option>
-                    <option value="cut">Mode Cut Login</option>
-                </select>
-                <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Masukkan Login:</div>
-                <textarea id="login-input" class="form-input" placeholder="Masukkan Teks/Link Login (Bisa lebih dari 1, pisahkan dengan enter)" style="height: 80px; resize: vertical;"></textarea>
-                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                    <button class="btn btn-green" onclick="addLoginData()" style="flex: 1;">Terbitkan Login</button>
-                    <button class="btn btn-orange" onclick="openEditLoginModal()" style="flex: 1;">Edit Login</button>
                 </div>
                 <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 <button class="btn btn-red" onclick="globalLogout()">Logout</button>
@@ -344,8 +338,9 @@
             </div>
             <!-- CONTAINER TOMBOL UNDUH VA, SIMPAN VA & TEXTBOX VA SEABANK -->
             <div id="va-actions-container" style="display: flex; gap: 4px; height: 45px;">
-                <button id="btn-unduh-va" class="btn btn-blue btn-lg" style="flex: 1; height: 45px; min-height: 45px; padding: 0 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center;" onclick="openVaPopup()">
-                    Unduh VA
+                <button id="btn-unduh-va" class="btn btn-blue btn-lg" style="flex: 1; height: 45px; min-height: 45px; padding: 0 6px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 5px;" onclick="openVaPopup()">
+                    <span>Unduh</span>
+                    <span id="va-count-badge" style="background: #1e293b; color: #fff; font-size: 11px; font-weight: 700; min-width: 22px; height: 22px; line-height: 22px; padding: 0 5px; text-align: center; border-radius: 11px; display: inline-block; box-shadow: 0 1px 3px rgba(0,0,0,0.25);">0</span>
                 </button>
                 <button id="btn-simpan-va" class="btn btn-green btn-lg" style="flex: 1; height: 45px; min-height: 45px; padding: 0 4px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center;" onclick="saveVaSeabank(this)">
                     Simpan VA
@@ -450,6 +445,35 @@
         <div id="u-modal-actions" style="display:flex; justify-content:center; gap:10px;"></div>
     </div>
 </div>
+<!-- MODAL REQUEST & VERIFIKASI TOKEN LOGIN -->
+<div id="token-auth-modal" class="modal-overlay" style="z-index: 2500;">
+    <div class="modal-box" style="width: 92%; max-width: 390px; text-align: left;">
+        <h3 style="margin-bottom: 6px; color: #1e293b; text-align: center; font-size: 16px;">
+            <i class="fas fa-shield-alt" style="color: #2563eb;"></i> Verifikasi Token Login
+        </h3>
+        <div id="token-auth-email-label" style="font-size: 11px; color: #475569; text-align: center; margin-bottom: 12px;"></div>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 12px;">
+            <div style="font-size: 11px; font-weight: bold; color: #334155; margin-bottom: 5px;">1. Request Token ke Admin (token.html):</div>
+            <input type="text" id="token-request-name" class="form-input" placeholder="Masukkan Nama Anda (Cth: Budi)" style="margin-bottom: 8px;">
+            <button id="btn-request-token" class="btn btn-blue" onclick="submitTokenRequest()" style="margin-bottom: 8px;">
+                <i class="fas fa-paper-plane"></i> Request Token
+            </button>
+            <div id="token-request-status" style="font-size: 11px; color: #475569; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; line-height: 1.4;">
+                Ketik nama lalu klik Request Token, atau langsung masukkan 6 angka token jika sudah diberi Admin.
+            </div>
+        </div>
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px;">
+            <div style="font-size: 11px; font-weight: bold; color: #166534; margin-bottom: 5px;">2. Masukkan Token Login (6 Angka):</div>
+            <input type="text" id="token-input-code" inputmode="numeric" maxlength="6" class="form-input" placeholder="6 Digit Token" style="text-align: center; font-family: monospace; font-size: 18px; letter-spacing: 4px; font-weight: bold; margin-bottom: 8px;">
+            <button id="btn-verify-token" class="btn btn-green" onclick="verifyLoginToken()" style="margin-bottom: 8px;">
+                <i class="fas fa-check-circle"></i> Verifikasi Token
+            </button>
+            <button class="btn" style="background: #94a3b8; color: #ffffff;" onclick="cancelTokenAuthAndLogout()">
+                Batal / Logout
+            </button>
+        </div>
+    </div>
+</div>
 <div id="server-modal" class="modal-overlay">
     <div class="modal-box">
         <h3 style="margin-bottom:15px; color:#333;">Pilih Server Worker</h3>
@@ -490,6 +514,17 @@
         </div>
     </div>
 </div>
+<div id="edit-email-modal" class="modal-overlay" style="z-index: 2005;">
+    <div class="modal-box" style="width: 90%; max-width: 400px;">
+        <h3 style="margin-bottom:15px; color:#333;">Edit Email (Rotator)</h3>
+        <textarea id="edit-email-textarea" class="form-input" style="height: 200px; resize: vertical; font-size: 12px; white-space: pre; overflow-wrap: normal; overflow-x: auto;" placeholder="Daftar email/teks..."></textarea>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditEmailModal()">Batal</button>
+            <button class="btn btn-red" style="flex: 1;" onclick="deleteAllEmail()">Hapus Semua</button>
+            <button class="btn btn-green" style="flex: 1;" onclick="saveEditedEmail()">Simpan</button>
+        </div>
+    </div>
+</div>
 <div id="edit-link-modal" class="modal-overlay" style="z-index: 2005;">
     <div class="modal-box" style="width: 90%; max-width: 400px;">
         <h3 style="margin-bottom:15px; color:#333;">Edit Link</h3>
@@ -501,17 +536,6 @@
         </div>
     </div>
 </div>
-<div id="edit-kode-modal" class="modal-overlay" style="z-index: 2005;">
-    <div class="modal-box" style="width: 90%; max-width: 400px;">
-        <h3 style="margin-bottom:15px; color:#333;">Edit Kode</h3>
-        <textarea id="edit-kode-textarea" class="form-input" style="height: 200px; resize: vertical; font-size: 12px; white-space: pre; overflow-wrap: normal; overflow-x: auto;" placeholder="Daftar kode..."></textarea>
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
-            <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditKodeModal()">Batal</button>
-            <button class="btn btn-red" style="flex: 1;" onclick="deleteAllKode()">Hapus Semua</button>
-            <button class="btn btn-green" style="flex: 1;" onclick="saveEditedKode()">Simpan</button>
-        </div>
-    </div>
-</div>
 <div id="edit-order-modal" class="modal-overlay" style="z-index: 2005;">
     <div class="modal-box" style="width: 90%; max-width: 400px;">
         <h3 style="margin-bottom:15px; color:#333;">Edit Order</h3>
@@ -520,17 +544,6 @@
             <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditOrderModal()">Batal</button>
             <button class="btn btn-red" style="flex: 1;" onclick="deleteAllOrder()">Hapus Semua</button>
             <button class="btn btn-green" style="flex: 1;" onclick="saveEditedOrder()">Simpan</button>
-        </div>
-    </div>
-</div>
-<div id="edit-login-modal" class="modal-overlay" style="z-index: 2005;">
-    <div class="modal-box" style="width: 90%; max-width: 400px;">
-        <h3 style="margin-bottom:15px; color:#333;">Edit Login</h3>
-        <textarea id="edit-login-textarea" class="form-input" style="height: 200px; resize: vertical; font-size: 12px; white-space: pre; overflow-wrap: normal; overflow-x: auto;" placeholder="Daftar login..."></textarea>
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
-            <button class="btn" style="background:#bdc3c7; color:#333; flex: 1;" onclick="closeEditLoginModal()">Batal</button>
-            <button class="btn btn-red" style="flex: 1;" onclick="deleteAllLogin()">Hapus Semua</button>
-            <button class="btn btn-green" style="flex: 1;" onclick="saveEditedLogin()">Simpan</button>
         </div>
     </div>
 </div>
@@ -1016,7 +1029,7 @@
     let _lastProxyStateName = null;
 
     function handleAddProxyClick() {
-        const isLoggedIn = Boolean(globalUser);
+        const isLoggedIn = isVerifiedLoggedIn();
         if (window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
             window.SantridroidNative.setAuthLoggedIn(isLoggedIn);
         }
@@ -1286,8 +1299,29 @@
 
     let WORKER_URL = localStorage.getItem('xurel_worker_url') || "https://sms.laivia-agassy.workers.dev";
 
+    function getSantridroidDeviceId() {
+        let id = localStorage.getItem('santridroid_device_id');
+        if (!id) {
+            id = 'device_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+            localStorage.setItem('santridroid_device_id', id);
+        }
+        return id;
+    }
+    getSantridroidDeviceId();
+
+    const TOKEN_STORAGE_VERIFIED = 'santridroid_token_verified';
+    const TOKEN_STORAGE_REQ_ID = 'santridroid_token_req_id';
+    const TOKEN_STORAGE_VALUE = 'santridroid_token_value';
+    const TOKEN_STORAGE_NAME = 'santridroid_token_name';
+
     let currentUser = "UMAM";
     let isUserLocked = false;
+    let isTokenLockEnforced = false;
+    let tokenAllowedUsers = null;
+    let activeTokenListenerRef = null;
+    let pendingStatusListenerRef = null;
+    let pendingTokenModalAfterLogin = false;
+    let isHandlingForceLogout = false;
     let audioCtx;
     let isWorkerLocked = true;
 
@@ -1385,6 +1419,7 @@
         updateDropdownUI();
         applyUserLockUI();
         subscribeUserVaListener(currentUser);
+        if (typeof subscribeUserSettingsListener === 'function') subscribeUserSettingsListener(currentUser);
         refreshAllData();
 
         setInterval(pollSms, 5000);
@@ -1393,9 +1428,21 @@
 
     function updateDropdownUI() {
         const select = document.getElementById('user-selector');
-        let optionsToRender = [...dynamicUsers];
-        if (currentUser && !optionsToRender.includes(currentUser)) {
-            optionsToRender.push(currentUser);
+        if (!select) return;
+        let optionsToRender = (Array.isArray(tokenAllowedUsers) && tokenAllowedUsers.length > 0)
+            ? [...tokenAllowedUsers]
+            : [...dynamicUsers];
+
+        if (!Array.isArray(tokenAllowedUsers) || tokenAllowedUsers.length === 0) {
+            if (currentUser && !optionsToRender.includes(currentUser)) {
+                optionsToRender.push(currentUser);
+            }
+        } else if (!optionsToRender.includes(currentUser)) {
+            currentUser = optionsToRender[0];
+            localStorage.setItem('xurel_selected_user', currentUser);
+            isEditingVa = false;
+            subscribeUserVaListener(currentUser);
+            if (typeof subscribeUserSettingsListener === 'function') subscribeUserSettingsListener(currentUser);
         }
 
         select.options.length = 0;
@@ -1410,6 +1457,11 @@
     }
 
     function toggleUserLock() {
+        if (isTokenLockEnforced) {
+            showToast("Kunci user dikontrol otomatis sesuai token login (token.html).");
+            applyUserLockUI();
+            return;
+        }
         isUserLocked = !isUserLocked;
         localStorage.setItem('xurel_user_locked', isUserLocked);
         applyUserLockUI();
@@ -1419,18 +1471,38 @@
         const select = document.getElementById('user-selector');
         const icon = document.getElementById('user-lock-icon');
         if(select && icon) {
-            select.disabled = isUserLocked;
-            if (isUserLocked) { icon.className = 'fas fa-lock lock-icon'; icon.style.color = '#e74c3c'; }
-            else { icon.className = 'fas fa-unlock lock-icon'; icon.style.color = '#666'; }
+            if (isTokenLockEnforced) {
+                const multiAllowed = Array.isArray(tokenAllowedUsers) && tokenAllowedUsers.length > 1;
+                select.disabled = !multiAllowed;
+                icon.className = 'fas fa-lock lock-icon';
+                icon.style.color = '#e74c3c';
+                icon.title = multiAllowed
+                    ? 'Terkunci pada daftar user yang diizinkan token'
+                    : 'Terkunci otomatis oleh Token Login';
+            } else {
+                select.disabled = isUserLocked;
+                if (isUserLocked) { icon.className = 'fas fa-lock lock-icon'; icon.style.color = '#e74c3c'; }
+                else { icon.className = 'fas fa-unlock lock-icon'; icon.style.color = '#666'; }
+            }
         }
     }
 
     function changeGlobalUser() {
-        if(isUserLocked) return;
-        currentUser = document.getElementById('user-selector').value;
+        if (isUserLocked && !isTokenLockEnforced) return;
+        const nextUser = document.getElementById('user-selector').value;
+        if (isTokenLockEnforced && Array.isArray(tokenAllowedUsers) && !tokenAllowedUsers.includes(nextUser)) {
+            document.getElementById('user-selector').value = currentUser;
+            return showToast("User tidak diizinkan oleh token ini.");
+        }
+        if (isTokenLockEnforced && (!Array.isArray(tokenAllowedUsers) || tokenAllowedUsers.length <= 1)) {
+            document.getElementById('user-selector').value = currentUser;
+            return;
+        }
+        currentUser = nextUser;
         localStorage.setItem('xurel_selected_user', currentUser);
         isEditingVa = false;
         subscribeUserVaListener(currentUser);
+        if (typeof subscribeUserSettingsListener === 'function') subscribeUserSettingsListener(currentUser);
         refreshAllData();
     }
 
@@ -1473,6 +1545,9 @@
         const userSpan = document.getElementById('va-modal-username');
         const ta = document.getElementById('va-popup-textarea');
         const statusEl = document.getElementById('va-edit-status');
+        const vaLines = currentUserVaText ? currentUserVaText.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '') : [];
+        const vaBadge = document.getElementById('va-count-badge');
+        if (vaBadge) vaBadge.textContent = vaLines.length;
         if (userSpan) userSpan.innerText = getVaDisplayLabel();
         if (!ta) return;
 
@@ -1810,23 +1885,296 @@
         refreshAllData();
     }
 
-    auth.onAuthStateChanged(user => {
-        globalUser = user;
+    function isTokenSessionVerified() {
+        return Boolean(
+            globalUser &&
+            localStorage.getItem(TOKEN_STORAGE_VERIFIED) === 'true' &&
+            localStorage.getItem(TOKEN_STORAGE_REQ_ID) &&
+            localStorage.getItem(TOKEN_STORAGE_VALUE)
+        );
+    }
+
+    function isVerifiedLoggedIn() {
+        return isTokenSessionVerified();
+    }
+
+    function clearTokenSessionStorage() {
+        localStorage.removeItem(TOKEN_STORAGE_VERIFIED);
+        localStorage.removeItem(TOKEN_STORAGE_REQ_ID);
+        localStorage.removeItem(TOKEN_STORAGE_VALUE);
+        tokenAllowedUsers = null;
+        isTokenLockEnforced = false;
+        if (activeTokenListenerRef) {
+            activeTokenListenerRef.off();
+            activeTokenListenerRef = null;
+        }
+        if (pendingStatusListenerRef) {
+            pendingStatusListenerRef.off();
+            pendingStatusListenerRef = null;
+        }
+    }
+
+    function syncVerifiedAuthUI() {
+        const verified = isVerifiedLoggedIn();
         if (window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
-            window.SantridroidNative.setAuthLoggedIn(Boolean(user));
+            window.SantridroidNative.setAuthLoggedIn(verified);
         }
         const loginForm = document.getElementById('login-form');
         const logoutForm = document.getElementById('logout-form');
-        if (loginForm) loginForm.classList.toggle('hidden', !!user);
-        if (logoutForm) logoutForm.classList.toggle('hidden', !user);
+        const btnContinueToken = document.getElementById('btn-continue-token');
+        if (loginForm) loginForm.classList.toggle('hidden', verified);
+        if (logoutForm) logoutForm.classList.toggle('hidden', !verified);
+        if (btnContinueToken) btnContinueToken.classList.toggle('hidden', !(Boolean(globalUser) && !verified));
         syncIndexModeDropdownUI();
 
         const loginFormWa = document.getElementById('login-form-wa');
         const logoutFormWa = document.getElementById('logout-form-wa');
-        if (loginFormWa) loginFormWa.classList.toggle('hidden', !!user);
-        if (logoutFormWa) logoutFormWa.classList.toggle('hidden', !user);
+        if (loginFormWa) loginFormWa.classList.toggle('hidden', verified);
+        if (logoutFormWa) logoutFormWa.classList.toggle('hidden', !verified);
 
         refreshSms();
+    }
+
+    function updateTokenRequestStatusBox(text, color = '#475569') {
+        const box = document.getElementById('token-request-status');
+        if (box) {
+            box.textContent = text;
+            box.style.color = color;
+        }
+    }
+
+    function attachPendingRequestStatusListener(reqId) {
+        if (pendingStatusListenerRef) {
+            pendingStatusListenerRef.off();
+            pendingStatusListenerRef = null;
+        }
+        if (!reqId) return;
+        pendingStatusListenerRef = db.ref(`token_auth/requests/${reqId}`);
+        pendingStatusListenerRef.on('value', snap => {
+            const val = snap.val();
+            if (!val) {
+                updateTokenRequestStatusBox('Request belum ditemukan / telah dihapus Admin.', '#64748b');
+                return;
+            }
+            if (val.status === 'approved' && val.token) {
+                updateTokenRequestStatusBox(`Token untuk "${val.name || 'Anda'}" sudah dibuat oleh Admin! Silakan masukkan 6 angka token dari Admin di bawah.`, '#15803d');
+            } else if (val.status === 'revoked') {
+                updateTokenRequestStatusBox('Request / sesi ini telah di-logout oleh Admin. Klik Request Token ulang.', '#dc2626');
+            } else {
+                updateTokenRequestStatusBox(`Request atas nama "${val.name || '-'}" terkirim ke token.html. Menunggu Admin membuat 6 angka token...`, '#1d4ed8');
+            }
+        });
+    }
+
+    function openTokenAuthModal() {
+        const modal = document.getElementById('token-auth-modal');
+        if (!modal) return;
+        const emailLabel = document.getElementById('token-auth-email-label');
+        if (emailLabel) {
+            emailLabel.textContent = (globalUser && globalUser.email) ? `Akun: ${globalUser.email}` : '';
+        }
+        const nameInput = document.getElementById('token-request-name');
+        if (nameInput && !nameInput.value.trim()) {
+            nameInput.value = localStorage.getItem(TOKEN_STORAGE_NAME) || '';
+        }
+        const reqId = localStorage.getItem(TOKEN_STORAGE_REQ_ID);
+        if (reqId) {
+            attachPendingRequestStatusListener(reqId);
+        } else {
+            updateTokenRequestStatusBox('Ketik nama lalu klik Request Token, atau langsung masukkan 6 angka token jika sudah diberi Admin.', '#475569');
+        }
+        modal.classList.add('active');
+    }
+
+    function closeTokenAuthModal() {
+        const modal = document.getElementById('token-auth-modal');
+        if (modal) modal.classList.remove('active');
+    }
+
+    async function submitTokenRequest() {
+        if (!globalUser) return showModal("Peringatan", "Silakan login email & password terlebih dahulu.", "alert");
+        const nameInput = document.getElementById('token-request-name');
+        const name = (nameInput ? nameInput.value : '').trim();
+        if (!name) return showModal("Peringatan", "Nama wajib diisi untuk request token!", "alert");
+
+        localStorage.setItem(TOKEN_STORAGE_NAME, name);
+        const btn = document.getElementById('btn-request-token');
+        if (btn) btn.disabled = true;
+
+        try {
+            const newRef = db.ref('token_auth/requests').push();
+            await newRef.set({
+                name: name,
+                deviceId: getSantridroidDeviceId(),
+                email: globalUser.email || document.getElementById('global-email').value || '',
+                status: 'pending',
+                token: '',
+                allowedUsers: [],
+                activeUser: '',
+                createdAt: Date.now()
+            });
+            localStorage.setItem(TOKEN_STORAGE_REQ_ID, newRef.key);
+            attachPendingRequestStatusListener(newRef.key);
+            showToast("Request token terkirim ke Admin!");
+        } catch (err) {
+            showModal("Gagal Request Token", "Gagal mengirim request ke Firebase (cek Rules token_auth): " + err.message, "alert");
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    function applyTokenUserRestrictions(data) {
+        if (!data) return;
+        let allowed = Array.isArray(data.allowedUsers)
+            ? data.allowedUsers.map(u => String(u || '').trim().toUpperCase()).filter(Boolean)
+            : [];
+        if (allowed.length === 0 && data.activeUser) {
+            allowed = [String(data.activeUser).trim().toUpperCase()];
+        }
+        if (allowed.length === 0) return;
+
+        tokenAllowedUsers = [...new Set(allowed)];
+        isTokenLockEnforced = true;
+        isUserLocked = true;
+        localStorage.setItem('xurel_user_locked', 'true');
+
+        const preferred = data.activeUser ? String(data.activeUser).trim().toUpperCase() : '';
+        const prevUser = currentUser;
+        if (!tokenAllowedUsers.includes(currentUser)) {
+            currentUser = (preferred && tokenAllowedUsers.includes(preferred)) ? preferred : tokenAllowedUsers[0];
+        } else if (tokenAllowedUsers.length === 1 && currentUser !== tokenAllowedUsers[0]) {
+            currentUser = tokenAllowedUsers[0];
+        }
+        localStorage.setItem('xurel_selected_user', currentUser);
+
+        updateDropdownUI();
+        applyUserLockUI();
+        if (currentUser !== prevUser) {
+            isEditingVa = false;
+            subscribeUserVaListener(currentUser);
+            if (typeof subscribeUserSettingsListener === 'function') subscribeUserSettingsListener(currentUser);
+            refreshAllData();
+        }
+    }
+
+    function triggerForceLogoutCleanup(message) {
+        if (isHandlingForceLogout) return;
+        isHandlingForceLogout = true;
+        clearTokenSessionStorage();
+        isUserLocked = false;
+        localStorage.setItem('xurel_user_locked', 'false');
+        const codeInp = document.getElementById('token-input-code');
+        if (codeInp) codeInp.value = '';
+        closeTokenAuthModal();
+        const adminMenu = document.getElementById('admin-menu');
+        if (adminMenu) adminMenu.classList.remove('active');
+        updateDropdownUI();
+        applyUserLockUI();
+        auth.signOut().catch(() => {}).finally(() => {
+            syncVerifiedAuthUI();
+            setTimeout(() => { isHandlingForceLogout = false; }, 500);
+            if (message) showModal("Sesi Dihentikan", message, "alert");
+        });
+    }
+
+    function attachActiveTokenSessionListener(reqId, expectedToken) {
+        if (activeTokenListenerRef) {
+            activeTokenListenerRef.off();
+            activeTokenListenerRef = null;
+        }
+        if (!reqId || !expectedToken) return;
+        activeTokenListenerRef = db.ref(`token_auth/requests/${reqId}`);
+        activeTokenListenerRef.on('value', snap => {
+            const val = snap.val();
+            if (!val || val.status !== 'approved' || String(val.token || '').trim() !== String(expectedToken).trim()) {
+                triggerForceLogoutCleanup("Anda telah di-logout paksa oleh Admin melalui token.html atau token sudah tidak berlaku. Silakan login dan request token ulang.");
+                return;
+            }
+            applyTokenUserRestrictions(val);
+        }, err => {
+            console.warn("Gagal sinkronisasi status token:", err);
+        });
+    }
+
+    async function verifyLoginToken() {
+        if (!globalUser) return showModal("Peringatan", "Silakan login email & password terlebih dahulu.", "alert");
+        const codeInp = document.getElementById('token-input-code');
+        const code = (codeInp ? codeInp.value : '').trim();
+        if (!/^\d{6}$/.test(code)) {
+            return showModal("Peringatan", "Masukkan 6 angka token login dari Admin!", "alert");
+        }
+
+        const btn = document.getElementById('btn-verify-token');
+        if (btn) btn.disabled = true;
+
+        try {
+            const snap = await db.ref('token_auth/requests').once('value');
+            let matchedId = null;
+            let matchedData = null;
+
+            snap.forEach(child => {
+                const val = child.val();
+                if (val && val.status === 'approved' && String(val.token || '').trim() === code) {
+                    matchedId = child.key;
+                    matchedData = val;
+                }
+            });
+
+            if (!matchedId || !matchedData) {
+                return showModal("Token Tidak Valid", "Token salah, belum dibuat oleh Admin di token.html, atau sudah di-logout!", "alert");
+            }
+
+            if (pendingStatusListenerRef) {
+                pendingStatusListenerRef.off();
+                pendingStatusListenerRef = null;
+            }
+
+            const myDeviceId = getSantridroidDeviceId();
+            db.ref(`token_auth/requests/${matchedId}`).update({
+                deviceId: myDeviceId,
+                email: matchedData.email || globalUser.email || '',
+                lastLoginAt: Date.now()
+            }).catch(() => {});
+
+            localStorage.setItem(TOKEN_STORAGE_VERIFIED, 'true');
+            localStorage.setItem(TOKEN_STORAGE_REQ_ID, matchedId);
+            localStorage.setItem(TOKEN_STORAGE_VALUE, code);
+            if (matchedData.name) localStorage.setItem(TOKEN_STORAGE_NAME, matchedData.name);
+
+            if (codeInp) codeInp.value = '';
+            applyTokenUserRestrictions(matchedData);
+            closeTokenAuthModal();
+            attachActiveTokenSessionListener(matchedId, code);
+            syncVerifiedAuthUI();
+            showModal("Berhasil", "Token terverifikasi! Selamat datang di Admin Panel.", "alert");
+        } catch (err) {
+            showModal("Error Verifikasi", "Gagal memverifikasi token: " + err.message, "alert");
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    function cancelTokenAuthAndLogout() {
+        closeTokenAuthModal();
+        clearTokenSessionStorage();
+        auth.signOut().catch(() => {});
+        syncVerifiedAuthUI();
+    }
+
+    auth.onAuthStateChanged(user => {
+        globalUser = user;
+        if (user && isTokenSessionVerified()) {
+            const reqId = localStorage.getItem(TOKEN_STORAGE_REQ_ID);
+            const savedToken = localStorage.getItem(TOKEN_STORAGE_VALUE);
+            attachActiveTokenSessionListener(reqId, savedToken);
+        } else if (!user) {
+            clearTokenSessionStorage();
+            updateDropdownUI();
+            applyUserLockUI();
+        } else if (user && !isTokenSessionVerified() && !pendingTokenModalAfterLogin) {
+            openTokenAuthModal();
+        }
+        syncVerifiedAuthUI();
     });
 
     function globalLogin() {
@@ -1835,6 +2183,7 @@
         const rememberMe = document.getElementById('remember-me').checked;
 
         localStorage.removeItem('session_synced');
+        pendingTokenModalAfterLogin = true;
         auth.signInWithEmailAndPassword(e, p).then(() => {
             if (rememberMe) {
                 localStorage.setItem('xurel_admin_email', e);
@@ -1844,10 +2193,32 @@
                 localStorage.removeItem('xurel_admin_pass');
             }
             document.getElementById('admin-menu').classList.remove('active');
-        }).catch(() => showModal("Gagal", "Email atau Password Salah", "alert"));
+            pendingTokenModalAfterLogin = false;
+            if (isTokenSessionVerified()) {
+                const reqId = localStorage.getItem(TOKEN_STORAGE_REQ_ID);
+                const savedToken = localStorage.getItem(TOKEN_STORAGE_VALUE);
+                attachActiveTokenSessionListener(reqId, savedToken);
+                syncVerifiedAuthUI();
+            } else {
+                openTokenAuthModal();
+                syncVerifiedAuthUI();
+            }
+        }).catch(() => {
+            pendingTokenModalAfterLogin = false;
+            showModal("Gagal", "Email atau Password Salah", "alert");
+        });
     }
 
-    function globalLogout() { auth.signOut(); document.getElementById('admin-menu').classList.remove('active'); }
+    function globalLogout() {
+        clearTokenSessionStorage();
+        isUserLocked = false;
+        localStorage.setItem('xurel_user_locked', 'false');
+        auth.signOut();
+        document.getElementById('admin-menu').classList.remove('active');
+        updateDropdownUI();
+        applyUserLockUI();
+        syncVerifiedAuthUI();
+    }
 
     function addCustomUser() {
         const name = document.getElementById('new-username').value.trim().toUpperCase();
@@ -1955,39 +2326,48 @@
         });
     }
 
-    // ================= LOGIKA KODE, LINK, ORDER & LOGIN REALTIME =================
+    // ================= LOGIKA PENGATURAN TOMBOL PER USER (DEFAULT DARI KONFIGURASI GLOBAL) =================
     const DEFAULT_ORDER_LINK = "intent://shopee.co.id/search?keyword=Link%20co%2099#Intent;scheme=https;package=com.shopee.id;end";
-    const DEFAULT_LOGIN_LINK = "intent://shopee.co.id/buyer/signup?from=/&next=/#Intent;scheme=https;package=com.shopee.id;end";
     const DEFAULT_BUTTON_LABELS = {
-        kode: "Copy Kode",
+        email: "Copy Email",
         link: "Copy Link",
-        order: "ORDER",
-        login: "LOGIN"
+        order: "ORDER"
     };
+
+    let globalDefaultButtonLabels = { ...DEFAULT_BUTTON_LABELS };
+    let globalDefaultLinkMode = 'cut';
+    let globalDefaultOrderMode = 'rotator';
+    let globalDefaultBottomMode = localStorage.getItem('xurel_bottom_mode') || 'paste_unduh';
+    let globalIsOrderCleared = false;
+    let globalRawLinks = [];
+    let globalRawOrders = [];
+    let hasGlobalOrdersSnap = false;
+
+    let userSettingsListenerRef = null;
+    let currentUserSettingsData = null;
+
     let buttonLabels = { ...DEFAULT_BUTTON_LABELS };
-    let availableKodeData = [];
+    let availableEmailData = [];
     let availableShopeeLinks = [];
-    let rawFirebaseOrders = [];
-    let hasFirebaseOrdersSnap = false;
-    let isOrderCleared = false;
-    let availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK }];
-    let rawFirebaseLogins = [];
-    let hasFirebaseLoginsSnap = false;
-    let isLoginCleared = false;
-    let availableLoginData = [{ key: '__default__', login: DEFAULT_LOGIN_LINK }];
-    let isCuttingKode = false;
+    let availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK, fromUserNode: false }];
     let isCuttingLink = false;
     let isCuttingOrder = false;
-    let isCuttingLogin = false;
-    let currentKodeMode = 'cut';
+    let currentEmailMode = 'manual';
     let currentLinkMode = 'cut';
     let currentOrderMode = 'rotator';
-    let currentLoginMode = 'rotator';
     let currentBottomMode = localStorage.getItem('xurel_bottom_mode') || 'paste_unduh';
-    let kodeRotatorIndex = 0;
+    let emailRotatorIndex = 0;
     let linkRotatorIndex = 0;
     let orderRotatorIndex = 0;
-    let loginRotatorIndex = 0;
+
+    function getSafeUserSettingsKey(userName) {
+        return String(userName || currentUser || 'UMAM').trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    function getUserSettingsRef(subPath = '') {
+        const key = getSafeUserSettingsKey(currentUser);
+        return subPath ? db.ref(`user_settings/${key}/${subPath}`) : db.ref(`user_settings/${key}`);
+    }
 
     function escapeBtnHtml(str) {
         return String(str)
@@ -2000,29 +2380,128 @@
 
     function getButtonLabel(type) {
         const val = buttonLabels[type];
-        return (val && String(val).trim()) ? String(val).trim() : DEFAULT_BUTTON_LABELS[type];
+        return (val && String(val).trim()) ? String(val).trim() : (DEFAULT_BUTTON_LABELS[type] || '');
+    }
+
+    function sortedMapEntries(obj) {
+        if (!obj || typeof obj !== 'object') return [];
+        return Object.entries(obj)
+            .map(([key, data]) => ({ key, ...(data && typeof data === 'object' ? data : {}) }))
+            .sort((a, b) => (Number(a.createdAt || 0) - Number(b.createdAt || 0)));
+    }
+
+    function applyEffectiveUserSettings() {
+        const uData = (currentUserSettingsData && typeof currentUserSettingsData === 'object') ? currentUserSettingsData : {};
+        const uLabels = (uData.btn_labels && typeof uData.btn_labels === 'object') ? uData.btn_labels : {};
+
+        const badge = document.getElementById('admin-settings-user-badge');
+        if (badge) badge.textContent = String(currentUser || 'UMAM').trim().toUpperCase();
+
+        ['email', 'link', 'order'].forEach(type => {
+            const hasUserOverride = Object.prototype.hasOwnProperty.call(uLabels, type);
+            const rawVal = hasUserOverride ? uLabels[type] : globalDefaultButtonLabels[type];
+            const cleanCustom = (rawVal && String(rawVal).trim()) ? String(rawVal).trim() : '';
+            buttonLabels[type] = cleanCustom || DEFAULT_BUTTON_LABELS[type];
+            const inp = document.getElementById(`admin-${type}-label`);
+            if (inp && document.activeElement !== inp) {
+                inp.value = cleanCustom;
+            }
+        });
+
+        currentEmailMode = uData.email_mode ? uData.email_mode : 'manual';
+        const selEmailMode = document.getElementById('admin-email-mode');
+        if (selEmailMode) selEmailMode.value = currentEmailMode;
+
+        currentLinkMode = uData.link_mode ? uData.link_mode : (globalDefaultLinkMode || 'cut');
+        const selLinkMode = document.getElementById('admin-link-mode');
+        if (selLinkMode) selLinkMode.value = currentLinkMode;
+
+        currentOrderMode = uData.order_mode ? uData.order_mode : (globalDefaultOrderMode || 'rotator');
+        const selOrderMode = document.getElementById('admin-order-mode');
+        if (selOrderMode) selOrderMode.value = currentOrderMode;
+
+        currentBottomMode = uData.bottom_mode
+            ? uData.bottom_mode
+            : (globalDefaultBottomMode || localStorage.getItem('xurel_bottom_mode') || 'paste_unduh');
+        const selBottomMode = document.getElementById('admin-bottom-mode');
+        if (selBottomMode) selBottomMode.value = currentBottomMode;
+        updateBottomModeUI();
+
+        availableEmailData = sortedMapEntries(uData.email_list)
+            .filter(item => item.email && String(item.email).trim() !== '')
+            .map(item => ({ key: item.key, email: String(item.email).trim() }));
+
+        if (uData.has_custom_links === true) {
+            availableShopeeLinks = sortedMapEntries(uData.link_list)
+                .filter(item => item.url && String(item.url).trim() !== '')
+                .map(item => ({ key: item.key, url: String(item.url).trim(), fromUserNode: true }));
+        } else {
+            availableShopeeLinks = globalRawLinks.map(item => ({ ...item, fromUserNode: false }));
+        }
+
+        if (uData.has_custom_orders === true) {
+            const userOrders = sortedMapEntries(uData.order_list)
+                .filter(item => item.order && String(item.order).trim() !== '')
+                .map(item => ({ key: item.key, order: String(item.order).trim(), fromUserNode: true }));
+            if (userOrders.length > 0) {
+                availableOrderData = userOrders;
+            } else if (uData.order_cleared === true) {
+                availableOrderData = [];
+            } else {
+                availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK, fromUserNode: true }];
+            }
+        } else {
+            if (globalRawOrders.length > 0) {
+                availableOrderData = globalRawOrders.map(item => ({ ...item, fromUserNode: false }));
+            } else if (hasGlobalOrdersSnap && globalIsOrderCleared) {
+                availableOrderData = [];
+            } else {
+                availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK, fromUserNode: false }];
+            }
+        }
+
+        refreshAllManagedButtons();
+    }
+
+    function subscribeUserSettingsListener(userName) {
+        if (userSettingsListenerRef) {
+            userSettingsListenerRef.off();
+            userSettingsListenerRef = null;
+        }
+        currentUserSettingsData = null;
+        emailRotatorIndex = 0;
+        linkRotatorIndex = 0;
+        orderRotatorIndex = 0;
+
+        const key = getSafeUserSettingsKey(userName);
+        userSettingsListenerRef = db.ref(`user_settings/${key}`);
+        userSettingsListenerRef.on('value', snap => {
+            currentUserSettingsData = snap.val() || {};
+            applyEffectiveUserSettings();
+        }, err => {
+            console.warn("Gagal sinkronisasi user_settings:", err);
+            currentUserSettingsData = {};
+            applyEffectiveUserSettings();
+        });
+        applyEffectiveUserSettings();
     }
 
     function refreshAllManagedButtons() {
-        updateKodeButtonState();
+        updateEmailButtonState();
         updateLinkButtonState();
         updateOrderButtonState();
-        updateLoginButtonState();
     }
 
     db.ref('worker_status/btn_labels').on('value', snap => {
         const val = snap.val() || {};
-        ['kode', 'link', 'order', 'login'].forEach(type => {
-            const custom = val[type] && String(val[type]).trim() ? String(val[type]).trim() : DEFAULT_BUTTON_LABELS[type];
-            buttonLabels[type] = custom;
-            const inp = document.getElementById(`admin-${type}-label`);
-            if (inp && document.activeElement !== inp) {
-                inp.value = val[type] ? String(val[type]) : '';
-            }
+        ['email', 'link', 'order'].forEach(type => {
+            globalDefaultButtonLabels[type] = (val[type] && String(val[type]).trim())
+                ? String(val[type]).trim()
+                : DEFAULT_BUTTON_LABELS[type];
         });
-        refreshAllManagedButtons();
+        applyEffectiveUserSettings();
     }, error => {
-        console.warn("Gagal membaca btn_labels dari Firebase:", error);
+        console.warn("Gagal membaca btn_labels default dari Firebase:", error);
     });
 
     function saveButtonLabel(type) {
@@ -2031,115 +2510,70 @@
         const newName = inp.value.trim();
         buttonLabels[type] = newName || DEFAULT_BUTTON_LABELS[type];
         refreshAllManagedButtons();
-        db.ref(`worker_status/btn_labels/${type}`).set(newName).then(() => {
-            showModal("Sukses", `Nama tombol berhasil diubah menjadi "${buttonLabels[type]}"`, "alert");
+        getUserSettingsRef(`btn_labels/${type}`).set(newName).then(() => {
+            showModal("Sukses", `Nama tombol untuk user ${currentUser} diubah menjadi "${buttonLabels[type]}"`, "alert");
         }).catch(err => {
             showModal("Gagal", "Gagal menyimpan nama tombol: " + err.message, "alert");
         });
     }
 
-    db.ref('worker_status/kode_mode').on('value', snap => {
-        const val = snap.val();
-        currentKodeMode = val ? val : 'cut';
-        const selectMode = document.getElementById('admin-kode-mode');
-        if (selectMode) selectMode.value = currentKodeMode;
-        updateKodeButtonState();
-    }, error => {
-        console.warn("Gagal membaca kode_mode dari Firebase:", error);
-    });
-
-    function changeKodeMode() {
-        const mode = document.getElementById('admin-kode-mode').value;
-        currentKodeMode = mode;
-        db.ref('worker_status/kode_mode').set(mode).catch(err => {
-            console.warn("Gagal simpan kode_mode ke Firebase:", err);
+    function changeEmailMode() {
+        const mode = document.getElementById('admin-email-mode').value || 'manual';
+        currentEmailMode = mode;
+        getUserSettingsRef('email_mode').set(mode).catch(err => {
+            console.warn("Gagal simpan email_mode per user:", err);
         });
-        updateKodeButtonState();
+        updateEmailButtonState();
     }
 
     db.ref('worker_status/link_mode').on('value', snap => {
         const val = snap.val();
-        currentLinkMode = val ? val : 'cut';
-        const selectMode = document.getElementById('admin-link-mode');
-        if (selectMode) selectMode.value = currentLinkMode;
-        updateLinkButtonState();
+        globalDefaultLinkMode = val ? val : 'cut';
+        applyEffectiveUserSettings();
     }, error => {
-        console.warn("Gagal membaca link_mode dari Firebase:", error);
+        console.warn("Gagal membaca link_mode default dari Firebase:", error);
     });
 
     function changeLinkMode() {
         const mode = document.getElementById('admin-link-mode').value;
         currentLinkMode = mode;
-        db.ref('worker_status/link_mode').set(mode).catch(err => {
-            console.warn("Gagal simpan link_mode ke Firebase:", err);
+        getUserSettingsRef('link_mode').set(mode).catch(err => {
+            console.warn("Gagal simpan link_mode per user:", err);
         });
         updateLinkButtonState();
     }
 
     db.ref('worker_status/order_mode').on('value', snap => {
         const val = snap.val();
-        currentOrderMode = val ? val : 'rotator';
-        const selectMode = document.getElementById('admin-order-mode');
-        if (selectMode) selectMode.value = currentOrderMode;
-        updateOrderButtonState();
+        globalDefaultOrderMode = val ? val : 'rotator';
+        applyEffectiveUserSettings();
     }, error => {
-        console.warn("Gagal membaca order_mode dari Firebase:", error);
+        console.warn("Gagal membaca order_mode default dari Firebase:", error);
     });
 
     function changeOrderMode() {
         const mode = document.getElementById('admin-order-mode').value;
         currentOrderMode = mode;
-        db.ref('worker_status/order_mode').set(mode).catch(err => {
-            console.warn("Gagal simpan order_mode ke Firebase:", err);
+        getUserSettingsRef('order_mode').set(mode).catch(err => {
+            console.warn("Gagal simpan order_mode per user:", err);
         });
         updateOrderButtonState();
     }
 
     db.ref('worker_status/order_cleared').on('value', snap => {
-        isOrderCleared = snap.val() === true;
-        syncAvailableOrderData();
+        globalIsOrderCleared = snap.val() === true;
+        applyEffectiveUserSettings();
     }, error => {
-        console.warn("Gagal membaca order_cleared dari Firebase:", error);
-    });
-
-    db.ref('worker_status/login_mode').on('value', snap => {
-        const val = snap.val();
-        currentLoginMode = val ? val : 'rotator';
-        const selectMode = document.getElementById('admin-login-mode');
-        if (selectMode) selectMode.value = currentLoginMode;
-        updateLoginButtonState();
-    }, error => {
-        console.warn("Gagal membaca login_mode dari Firebase:", error);
-    });
-
-    function changeLoginMode() {
-        const mode = document.getElementById('admin-login-mode').value;
-        currentLoginMode = mode;
-        db.ref('worker_status/login_mode').set(mode).catch(err => {
-            console.warn("Gagal simpan login_mode ke Firebase:", err);
-        });
-        updateLoginButtonState();
-    }
-
-    db.ref('worker_status/login_cleared').on('value', snap => {
-        isLoginCleared = snap.val() === true;
-        syncAvailableLoginData();
-    }, error => {
-        console.warn("Gagal membaca login_cleared dari Firebase:", error);
+        console.warn("Gagal membaca order_cleared default dari Firebase:", error);
     });
 
     db.ref('worker_status/bottom_mode').on('value', snap => {
         const val = snap.val();
-        currentBottomMode = val ? val : (localStorage.getItem('xurel_bottom_mode') || 'paste_unduh');
-        const selectMode = document.getElementById('admin-bottom-mode');
-        if (selectMode) selectMode.value = currentBottomMode;
-        updateBottomModeUI();
+        globalDefaultBottomMode = val ? val : (localStorage.getItem('xurel_bottom_mode') || 'paste_unduh');
+        applyEffectiveUserSettings();
     }, error => {
-        console.warn("Gagal membaca bottom_mode dari Firebase:", error);
-        currentBottomMode = localStorage.getItem('xurel_bottom_mode') || 'paste_unduh';
-        const selectMode = document.getElementById('admin-bottom-mode');
-        if (selectMode) selectMode.value = currentBottomMode;
-        updateBottomModeUI();
+        console.warn("Gagal membaca bottom_mode default dari Firebase:", error);
+        applyEffectiveUserSettings();
     });
 
     function changeBottomMode() {
@@ -2148,10 +2582,20 @@
         const mode = selectMode.value;
         currentBottomMode = mode;
         localStorage.setItem('xurel_bottom_mode', mode);
-        db.ref('worker_status/bottom_mode').set(mode).catch(err => {
-            console.warn("Gagal simpan bottom_mode ke Firebase:", err);
+        getUserSettingsRef('bottom_mode').set(mode).catch(err => {
+            console.warn("Gagal simpan bottom_mode per user:", err);
         });
         updateBottomModeUI();
+    }
+
+    async function resetCurrentUserSettingsToDefault() {
+        if (!await showModal("Reset Pengaturan", `Kembalikan semua pengaturan tombol user ${currentUser} ke pengaturan default global?`)) return;
+        try {
+            await getUserSettingsRef().remove();
+            showModal("Sukses", `Pengaturan user ${currentUser} berhasil dikembalikan ke default.`, "alert");
+        } catch (err) {
+            showModal("Gagal", "Gagal reset pengaturan user: " + err.message, "alert");
+        }
     }
 
     function updateBottomModeUI() {
@@ -2491,91 +2935,37 @@
         }
     }
 
-    // --- LISTENER DATA KODE ---
-    db.ref('kodeshopee').orderByChild('createdAt').on('value', snap => {
-        availableKodeData = [];
-        snap.forEach(child => {
-            const data = child.val();
-            if(data && data.kode) {
-                availableKodeData.push({ key: child.key, kode: data.kode });
-            }
-        });
-        updateKodeButtonState();
-    }, error => {
-        console.warn("Gagal memuat Kode, cek Aturan Firebase!", error);
-        updateKodeButtonState();
-    });
-
-    // --- LISTENER DATA LINK ---
+    // --- LISTENER DEFAULT GLOBAL LINK & ORDER ---
     db.ref('linkshopee').orderByChild('createdAt').on('value', snap => {
-        availableShopeeLinks = [];
+        globalRawLinks = [];
         snap.forEach(child => {
             const data = child.val();
             if(data && data.title === "UMUM" && data.url) {
-                availableShopeeLinks.push({ key: child.key, url: data.url });
+                globalRawLinks.push({ key: child.key, url: data.url });
             }
         });
-        updateLinkButtonState();
+        applyEffectiveUserSettings();
     }, error => {
-        console.warn("Gagal memuat Link, cek Aturan Firebase!", error);
-        updateLinkButtonState();
+        console.warn("Gagal memuat Link default, cek Aturan Firebase!", error);
+        applyEffectiveUserSettings();
     });
 
-    // --- LISTENER DATA ORDER ---
-    function syncAvailableOrderData() {
-        if (rawFirebaseOrders && rawFirebaseOrders.length > 0) {
-            availableOrderData = [...rawFirebaseOrders];
-        } else if (hasFirebaseOrdersSnap && isOrderCleared) {
-            availableOrderData = [];
-        } else {
-            availableOrderData = [{ key: '__default__', order: DEFAULT_ORDER_LINK }];
-        }
-        updateOrderButtonState();
-    }
-
     db.ref('ordershopee').orderByChild('createdAt').on('value', snap => {
-        rawFirebaseOrders = [];
-        hasFirebaseOrdersSnap = true;
+        globalRawOrders = [];
+        hasGlobalOrdersSnap = true;
         snap.forEach(child => {
             const data = child.val();
             if(data && data.order) {
-                rawFirebaseOrders.push({ key: child.key, order: data.order });
+                globalRawOrders.push({ key: child.key, order: data.order });
             }
         });
-        syncAvailableOrderData();
+        applyEffectiveUserSettings();
     }, error => {
-        console.warn("Gagal memuat Order, cek Aturan Firebase!", error);
-        syncAvailableOrderData();
+        console.warn("Gagal memuat Order default, cek Aturan Firebase!", error);
+        applyEffectiveUserSettings();
     });
 
-    // --- LISTENER DATA LOGIN ---
-    function syncAvailableLoginData() {
-        if (rawFirebaseLogins && rawFirebaseLogins.length > 0) {
-            availableLoginData = [...rawFirebaseLogins];
-        } else if (hasFirebaseLoginsSnap && isLoginCleared) {
-            availableLoginData = [];
-        } else {
-            availableLoginData = [{ key: '__default__', login: DEFAULT_LOGIN_LINK }];
-        }
-        updateLoginButtonState();
-    }
-
-    db.ref('loginshopee').orderByChild('createdAt').on('value', snap => {
-        rawFirebaseLogins = [];
-        hasFirebaseLoginsSnap = true;
-        snap.forEach(child => {
-            const data = child.val();
-            if(data && data.login) {
-                rawFirebaseLogins.push({ key: child.key, login: data.login });
-            }
-        });
-        syncAvailableLoginData();
-    }, error => {
-        console.warn("Gagal memuat Login, cek Aturan Firebase!", error);
-        syncAvailableLoginData();
-    });
-
-    // --- HELPER RENDER TOMBOL KODE / LINK / ORDER / LOGIN ---
+    // --- HELPER RENDER TOMBOL EMAIL / LINK / ORDER ---
     function renderManagedButton(btn, isBusy, count, labelType, activeClass, iconHtml, emptySuffix = 'Habis') {
         if (!btn || isBusy) return;
         const label = escapeBtnHtml(getButtonLabel(labelType));
@@ -2592,9 +2982,18 @@
         }
     }
 
-    function updateKodeButtonState() {
-        const btn = document.getElementById('btn-copy-kode');
-        renderManagedButton(btn, isCuttingKode, availableKodeData.length, 'kode', 'btn-green', '<i class="fas fa-copy"></i>');
+    function updateEmailButtonState() {
+        const btn = document.getElementById('btn-copy-email');
+        if (!btn) return;
+        const label = escapeBtnHtml(getButtonLabel('email'));
+        if (currentEmailMode === 'rotator') {
+            renderManagedButton(btn, false, availableEmailData.length, 'email', 'btn-orange', '<i class="far fa-copy" aria-hidden="true"></i>', 'Kosong');
+        } else {
+            btn.className = 'btn btn-orange btn-lg';
+            btn.style.backgroundColor = '';
+            btn.innerHTML = `<i class="far fa-copy" aria-hidden="true"></i> ${label}`;
+            btn.disabled = false;
+        }
     }
 
     function updateLinkButtonState() {
@@ -2607,119 +3006,129 @@
         renderManagedButton(btn, isCuttingOrder, availableOrderData.length, 'order', 'btn-red', '<i class="fas fa-shopping-cart"></i>');
     }
 
-    function updateLoginButtonState() {
-        const btn = document.getElementById('btn-login-link');
-        renderManagedButton(btn, isCuttingLogin, availableLoginData.length, 'login', 'btn-purple', '<i class="fas fa-sign-in-alt"></i>');
+    async function addEmailData() {
+        const raw = document.getElementById('email-rotator-input').value;
+        if (!raw || !raw.trim()) return showModal("Peringatan", "Daftar Email/Teks wajib diisi!", "alert");
+
+        const emailArray = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+        if (emailArray.length === 0) return showModal("Peringatan", "Daftar Email/Teks wajib diisi!", "alert");
+
+        const updates = {};
+        const now = Date.now();
+        emailArray.forEach((item, idx) => {
+            const k = getUserSettingsRef('email_list').push().key;
+            updates[`email_list/${k}`] = { email: item, createdAt: now + idx };
+        });
+        updates['has_custom_emails'] = true;
+
+        try {
+            await getUserSettingsRef().update(updates);
+            document.getElementById('email-rotator-input').value = "";
+            showModal("Sukses", `${emailArray.length} item Email berhasil ditambahkan untuk user ${currentUser}`, "alert");
+        } catch (err) {
+            showModal("Gagal", "Gagal menyimpan Email: " + err.message, "alert");
+        }
     }
 
-    async function addKodeData() {
-        const raw = document.getElementById('kode-input').value;
-        if(!raw) return showModal("Peringatan", "Kode wajib diisi!", "alert");
+    function openEditEmailModal() {
+        const ta = document.getElementById('edit-email-textarea');
+        ta.value = availableEmailData.map(e => e.email).join('\n');
+        document.getElementById('edit-email-modal').classList.add('active');
+    }
 
-        const kodeArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+    function closeEditEmailModal() {
+        document.getElementById('edit-email-modal').classList.remove('active');
+    }
 
-        kodeArray.forEach(kode => {
-            db.ref('kodeshopee').push({
-                kode: kode,
-                createdAt: Date.now()
-            });
+    async function saveEditedEmail() {
+        const raw = document.getElementById('edit-email-textarea').value;
+        const emailArray = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+
+        const newList = {};
+        const now = Date.now();
+        emailArray.forEach((item, idx) => {
+            const newKey = getUserSettingsRef('email_list').push().key;
+            newList[newKey] = { email: item, createdAt: now + idx };
         });
 
-        document.getElementById('kode-input').value = "";
-        showModal("Sukses", `${kodeArray.length} kode berhasil ditambahkan`, "alert");
+        await getUserSettingsRef().update({
+            has_custom_emails: true,
+            email_list: emailArray.length > 0 ? newList : null
+        });
+
+        closeEditEmailModal();
+        showModal("Sukses", `Daftar Email user ${currentUser} berhasil diperbarui`, "alert");
+    }
+
+    async function deleteAllEmail() {
+        if (await showModal("Hapus Semua", `Yakin ingin menghapus semua daftar Email untuk user ${currentUser}?`)) {
+            await getUserSettingsRef().update({
+                has_custom_emails: true,
+                email_list: null
+            });
+            closeEditEmailModal();
+            showModal("Sukses", `Semua daftar Email user ${currentUser} telah dihapus`, "alert");
+        }
     }
 
     async function addShopeeMenu() {
         const uRaw = document.getElementById('shopee-url').value;
-        if(!uRaw) return showModal("Peringatan", "URL wajib diisi!", "alert");
+        if(!uRaw || !uRaw.trim()) return showModal("Peringatan", "URL wajib diisi!", "alert");
 
-        const urlsArray = uRaw.split('\n').map(l => l.trim()).filter(l => l !== '');
+        const urlsArray = uRaw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+        if (urlsArray.length === 0) return showModal("Peringatan", "URL wajib diisi!", "alert");
 
-        urlsArray.forEach(url => {
-            db.ref('linkshopee').push({
-                title: "UMUM",
-                url: url,
-                createdAt: Date.now()
+        const updates = {};
+        const now = Date.now();
+        if (!(currentUserSettingsData && currentUserSettingsData.has_custom_links === true) && availableShopeeLinks.length > 0) {
+            availableShopeeLinks.forEach((item, idx) => {
+                const k = getUserSettingsRef('link_list').push().key;
+                updates[`link_list/${k}`] = { title: "UMUM", url: item.url, createdAt: now + idx };
             });
+        }
+        urlsArray.forEach((url, idx) => {
+            const k = getUserSettingsRef('link_list').push().key;
+            updates[`link_list/${k}`] = { title: "UMUM", url: url, createdAt: now + 1000 + idx };
         });
+        updates['has_custom_links'] = true;
 
-        document.getElementById('shopee-url').value = "";
-        showModal("Sukses", `${urlsArray.length} link berhasil ditambahkan`, "alert");
+        try {
+            await getUserSettingsRef().update(updates);
+            document.getElementById('shopee-url').value = "";
+            showModal("Sukses", `${urlsArray.length} link berhasil ditambahkan untuk user ${currentUser}`, "alert");
+        } catch (err) {
+            showModal("Gagal", "Gagal menyimpan link: " + err.message, "alert");
+        }
     }
 
     async function addOrderData() {
         const raw = document.getElementById('order-input').value;
-        if(!raw) return showModal("Peringatan", "Isi Order wajib diisi!", "alert");
+        if(!raw || !raw.trim()) return showModal("Peringatan", "Isi Order wajib diisi!", "alert");
 
-        const orderArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+        const orderArray = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
         if(orderArray.length === 0) return showModal("Peringatan", "Isi Order wajib diisi!", "alert");
 
-        await db.ref('worker_status/order_cleared').set(false).catch(() => {});
-        orderArray.forEach(item => {
-            db.ref('ordershopee').push({
-                order: item,
-                createdAt: Date.now()
-            });
-        });
-
-        document.getElementById('order-input').value = "";
-        showModal("Sukses", `${orderArray.length} order berhasil ditambahkan`, "alert");
-    }
-
-    async function addLoginData() {
-        const raw = document.getElementById('login-input').value;
-        if(!raw) return showModal("Peringatan", "Isi Login wajib diisi!", "alert");
-
-        const loginArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
-        if(loginArray.length === 0) return showModal("Peringatan", "Isi Login wajib diisi!", "alert");
-
-        await db.ref('worker_status/login_cleared').set(false).catch(() => {});
-        loginArray.forEach(item => {
-            db.ref('loginshopee').push({
-                login: item,
-                createdAt: Date.now()
-            });
-        });
-
-        document.getElementById('login-input').value = "";
-        showModal("Sukses", `${loginArray.length} login berhasil ditambahkan`, "alert");
-    }
-
-    function openEditKodeModal() {
-        const ta = document.getElementById('edit-kode-textarea');
-        ta.value = availableKodeData.map(k => k.kode).join('\n');
-        document.getElementById('edit-kode-modal').classList.add('active');
-    }
-
-    function closeEditKodeModal() {
-        document.getElementById('edit-kode-modal').classList.remove('active');
-    }
-
-    async function saveEditedKode() {
-        const raw = document.getElementById('edit-kode-textarea').value;
-        const kodeArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
-
-        await db.ref('kodeshopee').remove();
-
         const updates = {};
-        kodeArray.forEach(kode => {
-            const newKey = db.ref('kodeshopee').push().key;
-            updates[newKey] = { kode: kode, createdAt: Date.now() };
-        });
-
-        if (Object.keys(updates).length > 0) {
-            await db.ref('kodeshopee').update(updates);
+        const now = Date.now();
+        if (!(currentUserSettingsData && currentUserSettingsData.has_custom_orders === true) && availableOrderData.length > 0 && !(availableOrderData.length === 1 && availableOrderData[0].key === '__default__')) {
+            availableOrderData.forEach((item, idx) => {
+                const k = getUserSettingsRef('order_list').push().key;
+                updates[`order_list/${k}`] = { order: item.order, createdAt: now + idx };
+            });
         }
+        orderArray.forEach((item, idx) => {
+            const k = getUserSettingsRef('order_list').push().key;
+            updates[`order_list/${k}`] = { order: item, createdAt: now + 1000 + idx };
+        });
+        updates['has_custom_orders'] = true;
+        updates['order_cleared'] = false;
 
-        closeEditKodeModal();
-        showModal("Sukses", "Kode berhasil diperbarui", "alert");
-    }
-
-    async function deleteAllKode() {
-        if(await showModal("Hapus Semua", "Yakin ingin menghapus semua kode?")) {
-            await db.ref('kodeshopee').remove();
-            closeEditKodeModal();
-            showModal("Sukses", "Semua kode telah dihapus", "alert");
+        try {
+            await getUserSettingsRef().update(updates);
+            document.getElementById('order-input').value = "";
+            showModal("Sukses", `${orderArray.length} order berhasil ditambahkan untuk user ${currentUser}`, "alert");
+        } catch (err) {
+            showModal("Gagal", "Gagal menyimpan order: " + err.message, "alert");
         }
     }
 
@@ -2735,29 +3144,32 @@
 
     async function saveEditedLinks() {
         const uRaw = document.getElementById('edit-shopee-textarea').value;
-        const urlsArray = uRaw.split('\n').map(l => l.trim()).filter(l => l !== '');
+        const urlsArray = uRaw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
 
-        await db.ref('linkshopee').remove();
-
-        const updates = {};
-        urlsArray.forEach(url => {
-            const newKey = db.ref('linkshopee').push().key;
-            updates[newKey] = { title: "UMUM", url: url, createdAt: Date.now() };
+        const newLinks = {};
+        const now = Date.now();
+        urlsArray.forEach((url, idx) => {
+            const newKey = getUserSettingsRef('link_list').push().key;
+            newLinks[newKey] = { title: "UMUM", url: url, createdAt: now + idx };
         });
 
-        if (Object.keys(updates).length > 0) {
-            await db.ref('linkshopee').update(updates);
-        }
+        await getUserSettingsRef().update({
+            has_custom_links: true,
+            link_list: urlsArray.length > 0 ? newLinks : null
+        });
 
         closeEditLinkModal();
-        showModal("Sukses", "Link berhasil diperbarui", "alert");
+        showModal("Sukses", `Link user ${currentUser} berhasil diperbarui`, "alert");
     }
 
     async function deleteAllLinks() {
-        if(await showModal("Hapus Semua", "Yakin ingin menghapus semua link?")) {
-            await db.ref('linkshopee').remove();
+        if(await showModal("Hapus Semua", `Yakin ingin menghapus semua link untuk user ${currentUser}?`)) {
+            await getUserSettingsRef().update({
+                has_custom_links: true,
+                link_list: null
+            });
             closeEditLinkModal();
-            showModal("Sukses", "Semua link telah dihapus", "alert");
+            showModal("Sukses", `Semua link user ${currentUser} telah dihapus`, "alert");
         }
     }
 
@@ -2773,106 +3185,34 @@
 
     async function saveEditedOrder() {
         const raw = document.getElementById('edit-order-textarea').value;
-        const orderArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
+        const orderArray = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
 
-        await db.ref('ordershopee').remove();
-
-        const updates = {};
-        orderArray.forEach(item => {
-            const newKey = db.ref('ordershopee').push().key;
-            updates[newKey] = { order: item, createdAt: Date.now() };
+        const newOrders = {};
+        const now = Date.now();
+        orderArray.forEach((item, idx) => {
+            const newKey = getUserSettingsRef('order_list').push().key;
+            newOrders[newKey] = { order: item, createdAt: now + idx };
         });
 
-        if (Object.keys(updates).length > 0) {
-            await db.ref('worker_status/order_cleared').set(false).catch(() => {});
-            await db.ref('ordershopee').update(updates);
-        } else {
-            await db.ref('worker_status/order_cleared').set(true).catch(() => {});
-        }
+        await getUserSettingsRef().update({
+            has_custom_orders: true,
+            order_cleared: orderArray.length === 0,
+            order_list: orderArray.length > 0 ? newOrders : null
+        });
 
         closeEditOrderModal();
-        showModal("Sukses", "Daftar order berhasil diperbarui", "alert");
+        showModal("Sukses", `Daftar order user ${currentUser} berhasil diperbarui`, "alert");
     }
 
     async function deleteAllOrder() {
-        if(await showModal("Hapus Semua", "Yakin ingin menghapus semua daftar order?")) {
-            await db.ref('ordershopee').remove();
-            await db.ref('worker_status/order_cleared').set(true).catch(() => {});
+        if(await showModal("Hapus Semua", `Yakin ingin menghapus semua daftar order untuk user ${currentUser}?`)) {
+            await getUserSettingsRef().update({
+                has_custom_orders: true,
+                order_cleared: true,
+                order_list: null
+            });
             closeEditOrderModal();
-            showModal("Sukses", "Semua order telah dihapus", "alert");
-        }
-    }
-
-    function openEditLoginModal() {
-        const ta = document.getElementById('edit-login-textarea');
-        ta.value = availableLoginData.map(l => l.login).join('\n');
-        document.getElementById('edit-login-modal').classList.add('active');
-    }
-
-    function closeEditLoginModal() {
-        document.getElementById('edit-login-modal').classList.remove('active');
-    }
-
-    async function saveEditedLogin() {
-        const raw = document.getElementById('edit-login-textarea').value;
-        const loginArray = raw.split('\n').map(l => l.trim()).filter(l => l !== '');
-
-        await db.ref('loginshopee').remove();
-
-        const updates = {};
-        loginArray.forEach(item => {
-            const newKey = db.ref('loginshopee').push().key;
-            updates[newKey] = { login: item, createdAt: Date.now() };
-        });
-
-        if (Object.keys(updates).length > 0) {
-            await db.ref('worker_status/login_cleared').set(false).catch(() => {});
-            await db.ref('loginshopee').update(updates);
-        } else {
-            await db.ref('worker_status/login_cleared').set(true).catch(() => {});
-        }
-
-        closeEditLoginModal();
-        showModal("Sukses", "Daftar login berhasil diperbarui", "alert");
-    }
-
-    async function deleteAllLogin() {
-        if(await showModal("Hapus Semua", "Yakin ingin menghapus semua daftar login?")) {
-            await db.ref('loginshopee').remove();
-            await db.ref('worker_status/login_cleared').set(true).catch(() => {});
-            closeEditLoginModal();
-            showModal("Sukses", "Semua login telah dihapus", "alert");
-        }
-    }
-
-    function copyKode(btnElement) {
-        if(availableKodeData.length === 0 || isCuttingKode) return;
-
-        isCuttingKode = true;
-        btnElement.disabled = true;
-
-        if (currentKodeMode === 'rotator') {
-            if (kodeRotatorIndex >= availableKodeData.length) kodeRotatorIndex = 0;
-            const kodeData = availableKodeData[kodeRotatorIndex];
-            kodeRotatorIndex++;
-
-            const processSuccess = () => {
-                btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
-                setTimeout(() => { isCuttingKode = false; updateKodeButtonState(); }, 1000);
-            };
-            doCopy(kodeData.kode, processSuccess, () => { isCuttingKode = false; updateKodeButtonState(); });
-        } else {
-            const kodeData = availableKodeData[0];
-            const processSuccess = () => {
-                db.ref('kodeshopee/' + kodeData.key).remove().then(() => {
-                    btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
-                    setTimeout(() => { isCuttingKode = false; updateKodeButtonState(); }, 1000);
-                }).catch(err => {
-                    showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
-                    isCuttingKode = false; updateKodeButtonState();
-                });
-            };
-            doCopy(kodeData.kode, processSuccess, () => { isCuttingKode = false; updateKodeButtonState(); });
+            showModal("Sukses", `Semua order user ${currentUser} telah dihapus`, "alert");
         }
     }
 
@@ -2895,10 +3235,26 @@
         } else {
             const linkData = availableShopeeLinks[0];
             const processSuccess = () => {
-                db.ref('linkshopee/' + linkData.key).remove().then(() => {
+                let promise;
+                if (linkData.fromUserNode) {
+                    promise = getUserSettingsRef(`link_list/${linkData.key}`).remove();
+                } else {
+                    const remaining = availableShopeeLinks.slice(1);
+                    const newLinks = {};
+                    const now = Date.now();
+                    remaining.forEach((item, idx) => {
+                        const k = getUserSettingsRef('link_list').push().key;
+                        newLinks[k] = { title: "UMUM", url: item.url, createdAt: now + idx };
+                    });
+                    promise = getUserSettingsRef().update({
+                        has_custom_links: true,
+                        link_list: remaining.length > 0 ? newLinks : null
+                    });
+                }
+                promise.then(() => {
                     btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
                     setTimeout(() => { isCuttingLink = false; updateLinkButtonState(); }, 1000);
-                }).catch(err => {
+                }).catch(() => {
                     showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
                     isCuttingLink = false; updateLinkButtonState();
                 });
@@ -2907,84 +3263,60 @@
         }
     }
 
-    function handleDefaultableManagedCopy(btnElement, cfg) {
-        const list = cfg.getList();
-        if (list.length === 0 || cfg.isBusy()) return;
+    function copyOrder(btnElement) {
+        const list = availableOrderData;
+        if (list.length === 0 || isCuttingOrder) return;
 
-        cfg.setBusy(true);
+        isCuttingOrder = true;
         btnElement.disabled = true;
 
-        if (cfg.getMode() === 'rotator') {
-            const idx = cfg.nextIndex(list.length);
-            const item = list[idx];
+        if (currentOrderMode === 'rotator') {
+            if (orderRotatorIndex >= list.length) orderRotatorIndex = 0;
+            const item = list[orderRotatorIndex++];
             const processSuccess = () => {
                 btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
-                setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
+                setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 1000);
             };
-            doCopy(item[cfg.field], processSuccess, () => { cfg.setBusy(false); cfg.updateUI(); });
+            doCopy(item.order, processSuccess, () => { isCuttingOrder = false; updateOrderButtonState(); });
         } else {
             const item = list[0];
             const processSuccess = () => {
+                let promise;
                 if (item.key === '__default__') {
-                    db.ref(`worker_status/${cfg.clearedKey}`).set(true).then(() => {
-                        cfg.onClearedLocal();
-                        btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
-                        setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
-                    }).catch(() => {
-                        showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
-                        cfg.setBusy(false); cfg.updateUI();
+                    promise = getUserSettingsRef().update({
+                        has_custom_orders: true,
+                        order_cleared: true,
+                        order_list: null
                     });
-                    return;
+                } else if (item.fromUserNode) {
+                    const updates = {};
+                    updates[`order_list/${item.key}`] = null;
+                    if (list.length <= 1) updates['order_cleared'] = true;
+                    promise = getUserSettingsRef().update(updates);
+                } else {
+                    const remaining = list.slice(1);
+                    const newOrders = {};
+                    const now = Date.now();
+                    remaining.forEach((o, idx) => {
+                        const k = getUserSettingsRef('order_list').push().key;
+                        newOrders[k] = { order: o.order, createdAt: now + idx };
+                    });
+                    promise = getUserSettingsRef().update({
+                        has_custom_orders: true,
+                        order_cleared: remaining.length === 0,
+                        order_list: remaining.length > 0 ? newOrders : null
+                    });
                 }
-                const markCleared = list.length <= 1
-                    ? db.ref(`worker_status/${cfg.clearedKey}`).set(true).catch(() => {})
-                    : Promise.resolve();
-                markCleared.then(() => db.ref(`${cfg.firebaseNode}/${item.key}`).remove()).then(() => {
+                promise.then(() => {
                     btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
-                    setTimeout(() => { cfg.setBusy(false); cfg.updateUI(); }, 1000);
+                    setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 1000);
                 }).catch(() => {
                     showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
-                    cfg.setBusy(false); cfg.updateUI();
+                    isCuttingOrder = false; updateOrderButtonState();
                 });
             };
-            doCopy(item[cfg.field], processSuccess, () => { cfg.setBusy(false); cfg.updateUI(); });
+            doCopy(item.order, processSuccess, () => { isCuttingOrder = false; updateOrderButtonState(); });
         }
-    }
-
-    function copyOrder(btnElement) {
-        handleDefaultableManagedCopy(btnElement, {
-            getList: () => availableOrderData,
-            isBusy: () => isCuttingOrder,
-            setBusy: v => { isCuttingOrder = v; },
-            getMode: () => currentOrderMode,
-            nextIndex: len => {
-                if (orderRotatorIndex >= len) orderRotatorIndex = 0;
-                return orderRotatorIndex++;
-            },
-            field: 'order',
-            clearedKey: 'order_cleared',
-            firebaseNode: 'ordershopee',
-            onClearedLocal: () => { isOrderCleared = true; availableOrderData = []; },
-            updateUI: updateOrderButtonState
-        });
-    }
-
-    function copyLogin(btnElement) {
-        handleDefaultableManagedCopy(btnElement, {
-            getList: () => availableLoginData,
-            isBusy: () => isCuttingLogin,
-            setBusy: v => { isCuttingLogin = v; },
-            getMode: () => currentLoginMode,
-            nextIndex: len => {
-                if (loginRotatorIndex >= len) loginRotatorIndex = 0;
-                return loginRotatorIndex++;
-            },
-            field: 'login',
-            clearedKey: 'login_cleared',
-            firebaseNode: 'loginshopee',
-            onClearedLocal: () => { isLoginCleared = true; availableLoginData = []; },
-            updateUI: updateLoginButtonState
-        });
     }
 
     function doCopy(text, onSuccess, onError) {
@@ -3134,10 +3466,44 @@
     }
 
     function copyAndIncrementEmail() {
-        const input = document.getElementById('genEmailInput'); const btn = document.getElementById('btn-copy-email');
+        const btn = document.getElementById('btn-copy-email');
+        if (!btn) return;
+
+        if (currentEmailMode === 'rotator') {
+            if (!availableEmailData || availableEmailData.length === 0) {
+                showToast("Daftar Email (Rotator) masih kosong!");
+                return;
+            }
+            if (emailRotatorIndex >= availableEmailData.length) emailRotatorIndex = 0;
+            const item = availableEmailData[emailRotatorIndex++];
+            doCopy(item.email, () => {
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
+                setTimeout(() => { updateEmailButtonState(); }, 1000);
+            });
+            return;
+        }
+
+        if (currentEmailMode === 'realtime') {
+            const notesTa = document.getElementById('user-catatan-input-main');
+            const rawNotes = (notesTa && notesTa.value) ? notesTa.value : (localStorage.getItem('main_user_notes') || localStorage.getItem('wa_user_notes') || '');
+            const lines = rawNotes.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length === 0) {
+                showToast("Area Catatan masih kosong!");
+                return;
+            }
+            const lastLine = lines[lines.length - 1];
+            doCopy(lastLine, () => {
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
+                setTimeout(() => { updateEmailButtonState(); }, 1000);
+            });
+            return;
+        }
+
+        const input = document.getElementById('genEmailInput');
         let email = input.value.trim(); if (!email) return;
-        navigator.clipboard.writeText(email).then(() => {
-            showTempNotif(btn, '<i class="fa-solid fa-check"></i> Tersalin!', '<i class="far fa-copy"></i> Copy Email');
+        doCopy(email, () => {
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
+            setTimeout(() => { updateEmailButtonState(); }, 1000);
             const match = email.match(/(.*?)(\d+)(@[^@]+)$/);
             if (match) input.value = `${match[1]}${parseInt(match[2], 10) + 1}${match[3]}`;
             else { const atIdx = email.lastIndexOf('@'); if (atIdx !== -1) input.value = `${email.substring(0, atIdx)}1${email.substring(atIdx)}`; }
@@ -3173,8 +3539,8 @@
 
     function refreshSms() {
         document.getElementById('sms-active-orders').innerHTML = '';
-        if(!globalUser) {
-            document.getElementById('sms-prices').innerHTML = '<div style="padding:20px; text-align:center; color:#e74c3c; font-weight:bold;">Anda harus login terlebih dahulu untuk dapat menggunakan layanan SMS ini atau hubungi Admin untuk informasi lebih lanjut.</div>';
+        if(!isVerifiedLoggedIn()) {
+            document.getElementById('sms-prices').innerHTML = '<div style="padding:20px; text-align:center; color:#e74c3c; font-weight:bold;">Anda harus login & verifikasi token terlebih dahulu untuk dapat menggunakan layanan SMS ini atau hubungi Admin untuk informasi lebih lanjut.</div>';
             document.getElementById('sms-balance').innerText = `Rp 0`;
             return;
         }
@@ -3188,7 +3554,7 @@
     }
 
     async function updateSmsBal() {
-        if(!globalUser || !isWorkerLocked) return;
+        if(!isVerifiedLoggedIn() || !isWorkerLocked) return;
         try {
             const provider = document.getElementById('provider-selector').value;
             const res = await fetchWorker(`/get-balance`);
@@ -3330,7 +3696,7 @@
     }
 
     async function loadSmsPrices() {
-        if(!globalUser || !isWorkerLocked) return;
+        if(!isVerifiedLoggedIn() || !isWorkerLocked) return;
         const box = document.getElementById('sms-prices');
         if (box) box.innerHTML = '<div style="padding:20px; text-align:center; color:#888; font-size:14px;">Memuat data...</div>';
         try {
@@ -3354,7 +3720,7 @@
     }
 
     async function buySms(pid, price, name) {
-        if(!globalUser) return showModal("Peringatan", "Anda harus login terlebih dahulu untuk menggunakan layanan SMS.", "alert");
+        if(!isVerifiedLoggedIn()) return showModal("Peringatan", "Anda harus login & verifikasi token terlebih dahulu untuk menggunakan layanan SMS.", "alert");
         if(!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
         const provider = document.getElementById('provider-selector').value;
         let priceTxt = `Rp ${price}`;
@@ -3408,7 +3774,7 @@
     }
 
     async function pollSms() {
-        if(!globalUser || !isWorkerLocked) return;
+        if(!isVerifiedLoggedIn() || !isWorkerLocked) return;
         try {
             let idsHero = [];
             let idsHero2 = [];
@@ -3593,7 +3959,7 @@
         map[key] = { ...(map[key] || {}), ...entry };
         saveLocalOrderHistoryMap(userName, map);
 
-        if (globalUser && typeof db !== 'undefined') {
+        if (isVerifiedLoggedIn() && typeof db !== 'undefined') {
             const userKey = getSafeHistoryUserKey(userName);
             db.ref(`sms_order_history/${userKey}/${key}`).set(map[key]).catch(err => {
                 console.warn("Gagal simpan riwayat ke Firebase:", err);
@@ -3610,7 +3976,7 @@
             map[key] = { ...map[key], ...patch };
             saveLocalOrderHistoryMap(userName, map);
         }
-        if (globalUser && typeof db !== 'undefined') {
+        if (isVerifiedLoggedIn() && typeof db !== 'undefined') {
             const userKey = getSafeHistoryUserKey(userName);
             db.ref(`sms_order_history/${userKey}/${key}`).update(patch).catch(() => {});
         }
@@ -3646,7 +4012,7 @@
             if (v && v.id) merged[k] = { ...v };
         });
 
-        if (globalUser && typeof db !== 'undefined') {
+        if (isVerifiedLoggedIn() && typeof db !== 'undefined') {
             try {
                 const userKey = getSafeHistoryUserKey(userName);
                 const snap = await db.ref(`sms_order_history/${userKey}`).orderByChild('created_at').limitToLast(60).once('value');
@@ -3661,7 +4027,7 @@
             }
         }
 
-        if (fetchRemote && globalUser && isWorkerLocked) {
+        if (fetchRemote && isVerifiedLoggedIn() && isWorkerLocked) {
             try {
                 const sep = WORKER_URL.includes('?') ? '&' : '?';
                 const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
@@ -3753,7 +4119,7 @@
     async function reactivateSmsOrderByIndex(idx) {
         const item = window._smsHistoryRenderList[idx];
         if (!item) return;
-        if (!globalUser) return showModal("Peringatan", "Anda harus login terlebih dahulu.", "alert");
+        if (!isVerifiedLoggedIn()) return showModal("Peringatan", "Anda harus login & verifikasi token terlebih dahulu.", "alert");
         if (!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
 
         const prov = item.provider || 'smscode';
@@ -4165,7 +4531,7 @@
     }
 
     async function actSms(action, id) {
-        if(!globalUser) return showModal("Peringatan", "Anda harus login terlebih dahulu.", "alert");
+        if(!isVerifiedLoggedIn()) return showModal("Peringatan", "Anda harus login & verifikasi token terlebih dahulu.", "alert");
         if(!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
         if(!await showModal("Konfirmasi", action === 'cancel' ? "Batalkan pesanan ini?" : "Lanjutkan aksi ini?")) return;
         const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
