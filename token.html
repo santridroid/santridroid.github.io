@@ -11,29 +11,30 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <style>
         body { background-color: #0f172a; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
         .badge-pending { background: #fef3c7; color: #92400e; }
         .badge-approved { background: #dcfce7; color: #166534; }
         .badge-revoked { background: #fee2e2; color: #991b1b; }
+        button:active { transform: scale(0.98); }
     </style>
 </head>
-<body class="min-h-screen p-3 sm:p-6">
-    <div class="max-w-4xl mx-auto">
+<body class="min-h-screen p-3 sm:p-5">
+    <div class="max-w-3xl mx-auto">
         <!-- Header -->
-        <header class="card p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white text-lg font-bold shadow">
+        <header class="card p-3.5 sm:p-4 mb-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-lg font-bold shadow">
                     <i class="fas fa-key"></i>
                 </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">SANTRIDROID TOKEN PANEL</h1>
-                    <p class="text-xs text-slate-400">Kelola Request Token 6 Digit, Dropdown User & Logout Paksa</p>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">SANTRIDROID TOKEN PANEL</h1>
+                    <p class="text-[11px] text-slate-400 truncate">Kelola Token 6 Digit, Device Aktif &amp; Sinkronisasi</p>
                 </div>
             </div>
-            <div id="admin-auth-bar" class="hidden flex items-center gap-2">
-                <span id="admin-email-badge" class="text-xs bg-slate-800 border border-slate-600 text-emerald-400 px-3 py-1.5 rounded-full font-semibold"></span>
-                <button onclick="adminLogout()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
-                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
+            <div id="admin-auth-bar" class="hidden flex items-center gap-2 shrink-0">
+                <span id="admin-email-badge" class="hidden sm:inline-block text-xs bg-slate-900 border border-slate-700 text-emerald-400 px-3 py-1.5 rounded-full font-semibold"></span>
+                <button onclick="adminLogout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Keluar
                 </button>
             </div>
         </header>
@@ -57,39 +58,50 @@
         </section>
 
         <!-- Main Dashboard -->
-        <main id="dashboard-section" class="hidden space-y-4">
-            <!-- Summary & Actions -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div class="card p-3 text-center">
-                    <div class="text-xs text-slate-400">Menunggu Token</div>
-                    <div id="stat-pending" class="text-2xl font-extrabold text-amber-400">0</div>
+        <main id="dashboard-section" class="hidden space-y-3">
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="card px-2 py-2.5 text-center">
+                    <div class="text-[11px] text-slate-400 font-medium">Menunggu</div>
+                    <div id="stat-pending" class="text-xl sm:text-2xl font-black text-amber-400 leading-tight mt-0.5">0</div>
                 </div>
-                <div class="card p-3 text-center">
-                    <div class="text-xs text-slate-400">Token Aktif</div>
-                    <div id="stat-approved" class="text-2xl font-extrabold text-emerald-400">0</div>
+                <div class="card px-2 py-2.5 text-center">
+                    <div class="text-[11px] text-slate-400 font-medium">Token Aktif</div>
+                    <div id="stat-approved" class="text-xl sm:text-2xl font-black text-emerald-400 leading-tight mt-0.5">0</div>
                 </div>
-                <div class="card p-3 text-center">
-                    <div class="text-xs text-slate-400">Di-logout Paksa</div>
-                    <div id="stat-revoked" class="text-2xl font-extrabold text-rose-400">0</div>
-                </div>
-                <div class="card p-3 flex items-center justify-center">
-                    <button onclick="openCreateManualModal()" class="w-full h-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                        <i class="fas fa-plus-circle mr-1"></i> Buat Token Manual
-                    </button>
+                <div class="card px-2 py-2.5 text-center">
+                    <div class="text-[11px] text-slate-400 font-medium">Device Login</div>
+                    <div id="stat-devices" class="text-xl sm:text-2xl font-black text-sky-400 leading-tight mt-0.5">0</div>
                 </div>
             </div>
 
+            <!-- Action Toolbar -->
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="openCreateManualModal()" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 shadow transition">
+                    <i class="fas fa-plus-circle text-sm"></i>
+                    <span>Buat Token Manual</span>
+                </button>
+                <button onclick="forceLogoutAllTokens()" class="py-2.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 shadow transition">
+                    <i class="fas fa-power-off text-sm"></i>
+                    <span>Logout Semua</span>
+                </button>
+                <button id="btn-sync-all-devices" onclick="triggerSyncAllFromTokenPanel()" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 shadow transition">
+                    <i class="fas fa-sync-alt text-sm"></i>
+                    <span>SYNC ALL</span>
+                </button>
+            </div>
+
             <!-- Filter & Search -->
-            <div class="card p-3 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap gap-1.5" id="filter-tabs">
-                    <button onclick="setStatusFilter('ALL')" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white">Semua</button>
-                    <button onclick="setStatusFilter('pending')" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Request Baru</button>
-                    <button onclick="setStatusFilter('approved')" data-filter="approved" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Aktif</button>
-                    <button onclick="setStatusFilter('revoked')" data-filter="revoked" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Di-logout</button>
+            <div class="card p-3 space-y-2.5">
+                <div class="grid grid-cols-4 gap-1.5" id="filter-tabs">
+                    <button onclick="setStatusFilter('ALL')" data-filter="ALL" class="filter-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-blue-600 text-white text-center">Semua</button>
+                    <button onclick="setStatusFilter('pending')" data-filter="pending" class="filter-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 text-center">Request</button>
+                    <button onclick="setStatusFilter('approved')" data-filter="approved" class="filter-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 text-center">Aktif</button>
+                    <button onclick="setStatusFilter('revoked')" data-filter="revoked" class="filter-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 text-center">Logout</button>
                 </div>
-                <div class="flex-1 min-w-[200px] max-w-xs relative">
+                <div class="relative">
                     <i class="fas fa-search text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
-                    <input type="text" id="search-input" oninput="renderRequests()" placeholder="Cari nama, user, atau token..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs outline-none focus:border-blue-500">
+                    <input type="text" id="search-input" oninput="renderRequests()" placeholder="Cari nama, user dropdown, atau token..." class="w-full pl-8 pr-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs outline-none focus:border-blue-500">
                 </div>
             </div>
 
@@ -101,15 +113,16 @@
     </div>
 
     <!-- Modal Buat Token Manual -->
-    <div id="manual-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onclick="closeCreateManualModal()">
+    <div id="manual-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4" onclick="closeCreateManualModal()">
         <div class="card p-5 w-full max-w-md space-y-3" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between border-b border-slate-700 pb-2">
                 <h3 class="font-bold text-white text-base"><i class="fas fa-plus-circle text-emerald-400 mr-1.5"></i> Buat Token Manual</h3>
                 <button onclick="closeCreateManualModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             <div>
-                <label class="block text-xs text-slate-300 font-semibold mb-1">Nama User / Peminta:</label>
-                <input type="text" id="manual-req-name" placeholder="Contoh: BUDI" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500">
+                <label class="block text-xs text-slate-300 font-semibold mb-1">Nama User (harus sama persis saat login):</label>
+                <input type="text" id="manual-req-name" placeholder="Contoh: Budi" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500">
+                <p class="text-[10px] text-amber-300 mt-1">* Besar/kecil huruf akan disimpan sesuai ketikan Anda dan harus sama persis saat user verifikasi.</p>
             </div>
             <div>
                 <label class="block text-xs text-slate-300 font-semibold mb-1">Pilih Dropdown User yang Diizinkan:</label>
@@ -117,8 +130,8 @@
                 <div id="manual-extra-users" class="mt-2 flex flex-wrap gap-1.5"></div>
             </div>
             <div class="flex gap-2 pt-2">
-                <button onclick="closeCreateManualModal()" class="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Batal</button>
-                <button onclick="submitManualToken()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Buat Token 6 Angka</button>
+                <button onclick="closeCreateManualModal()" class="flex-1 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Batal</button>
+                <button onclick="submitManualToken()" class="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Buat Token 6 Angka</button>
             </div>
         </div>
     </div>
@@ -251,24 +264,33 @@
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 const active = btn.getAttribute('data-filter') === filter;
                 btn.className = active
-                    ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white'
-                    : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300';
+                    ? 'filter-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-blue-600 text-white text-center'
+                    : 'filter-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 text-center';
             });
             renderRequests();
         }
 
-        function generateUnique6DigitToken(excludeId) {
-            const usedTokens = new Set();
+        function generateUnique6DigitToken(excludeId, extraUsedTokens) {
+            const usedTokens = new Set(extraUsedTokens || []);
             Object.entries(allRequests).forEach(([id, item]) => {
                 if (id !== excludeId && item && item.token && item.status === 'approved') {
                     usedTokens.add(String(item.token));
                 }
             });
-            for (let attempt = 0; attempt < 200; attempt++) {
-                const candidate = String(Math.floor(100000 + Math.random() * 900000));
-                if (!usedTokens.has(candidate)) return candidate;
+            const oldItem = excludeId ? allRequests[excludeId] : null;
+            if (oldItem && oldItem.token) {
+                usedTokens.add(String(oldItem.token));
             }
-            return String(Math.floor(100000 + Math.random() * 900000));
+            for (let attempt = 0; attempt < 500; attempt++) {
+                const candidate = String(Math.floor(100000 + Math.random() * 900000));
+                if (!usedTokens.has(candidate)) {
+                    if (extraUsedTokens) extraUsedTokens.add(candidate);
+                    return candidate;
+                }
+            }
+            const fallback = String(Math.floor(100000 + Math.random() * 900000));
+            if (extraUsedTokens) extraUsedTokens.add(fallback);
+            return fallback;
         }
 
         function getSelectedAllowedUsersFromCard(id) {
@@ -290,13 +312,16 @@
                 return showToast('Pilih minimal 1 user dropdown!');
             }
             const token = generateUnique6DigitToken(id);
+            const now = Date.now();
             try {
                 await db.ref(`token_auth/requests/${id}`).update({
                     status: 'approved',
                     token: token,
                     allowedUsers: allowedUsers,
                     activeUser: allowedUsers[0],
-                    approvedAt: Date.now()
+                    devices: null,
+                    approvedAt: now,
+                    forceLogoutAt: now
                 });
                 showToast(`Token ${token} dibuat untuk ${req.name || 'User'} (${allowedUsers.join(', ')})`);
             } catch (e) {
@@ -325,16 +350,73 @@
         async function forceLogoutUser(id) {
             const req = allRequests[id];
             if (!req) return;
-            if (!confirm(`Paksa logout "${req.name || id}" dari Admin Panel? User ini harus login & request token ulang.`)) return;
+            if (!confirm(`Paksa logout "${req.name || id}" dari semua perangkatnya? User harus login & request token ulang.`)) return;
             try {
                 await db.ref(`token_auth/requests/${id}`).update({
                     status: 'revoked',
                     token: '',
+                    devices: null,
                     forceLogoutAt: Date.now()
                 });
                 showToast(`${req.name || 'User'} berhasil di-logout paksa!`);
             } catch (e) {
                 showToast('Gagal logout paksa: ' + e.message);
+            }
+        }
+
+        async function forceLogoutAllTokens() {
+            const entries = Object.entries(allRequests || {});
+            if (entries.length === 0) {
+                return showToast('Belum ada data token.');
+            }
+            if (!confirm('Logout paksa SEMUA perangkat dan acak ulang semua nomor token?\n\nSemua user akan langsung keluar dan wajib login ulang menggunakan token baru.')) {
+                return;
+            }
+            const now = Date.now();
+            const batchUsed = new Set();
+            entries.forEach(([, item]) => {
+                if (item && item.token) batchUsed.add(String(item.token));
+            });
+
+            const updates = {};
+            let rotatedCount = 0;
+            entries.forEach(([id, item]) => {
+                if (!item) return;
+                if (item.status === 'approved' || item.status === 'revoked') {
+                    const newToken = generateUnique6DigitToken(id, batchUsed);
+                    updates[`${id}/status`] = 'approved';
+                    updates[`${id}/token`] = newToken;
+                    updates[`${id}/devices`] = null;
+                    updates[`${id}/forceLogoutAt`] = now;
+                    updates[`${id}/approvedAt`] = now;
+                    rotatedCount++;
+                } else {
+                    updates[`${id}/devices`] = null;
+                    updates[`${id}/forceLogoutAt`] = now;
+                }
+            });
+
+            try {
+                await db.ref('token_auth/requests').update(updates);
+                showToast(`Semua perangkat di-logout! ${rotatedCount} token berhasil diacak ulang.`);
+            } catch (e) {
+                showToast('Gagal logout semua token: ' + e.message);
+            }
+        }
+
+        async function triggerSyncAllFromTokenPanel() {
+            if (!confirm('Jalankan SYNC ALL?\n\nSemua perangkat yang membuka index.html (aplikasi Android maupun browser) akan otomatis menyinkronkan file index.html terbaru dari GitHub.')) {
+                return;
+            }
+            const btn = document.getElementById('btn-sync-all-devices');
+            if (btn) btn.disabled = true;
+            try {
+                await db.ref('app_state/syncAllSignal').set(Date.now());
+                showToast('Sinyal SYNC ALL terkirim ke seluruh perangkat!');
+            } catch (e) {
+                showToast('Gagal mengirim sinyal SYNC ALL: ' + e.message);
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
@@ -352,11 +434,20 @@
 
         function copyToken(token) {
             if (!token) return;
-            navigator.clipboard.writeText(token).then(() => {
+            if (window.SantridroidNative && typeof window.SantridroidNative.copyText === 'function') {
+                window.SantridroidNative.copyText(String(token));
                 showToast(`Token ${token} disalin!`);
-            }).catch(() => {
+                return;
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(token).then(() => {
+                    showToast(`Token ${token} disalin!`);
+                }).catch(() => {
+                    prompt('Salin token ini:', token);
+                });
+            } else {
                 prompt('Salin token ini:', token);
-            });
+            }
         }
 
         function onPrimaryUserChange(id) {
@@ -367,21 +458,29 @@
             if (cb) cb.checked = true;
         }
 
+        function getActiveDeviceCount(item) {
+            if (!item || item.status !== 'approved') return 0;
+            const devMap = (item.devices && typeof item.devices === 'object') ? item.devices : {};
+            const keys = Object.keys(devMap);
+            if (keys.length > 0) return keys.length;
+            return item.deviceId ? 1 : 0;
+        }
+
         function renderRequests() {
             const container = document.getElementById('requests-container');
             const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
 
             const entries = Object.entries(allRequests).map(([id, data]) => ({ id, ...(data || {}) }));
-            let pendingCount = 0, approvedCount = 0, revokedCount = 0;
+            let pendingCount = 0, approvedCount = 0, totalDevicesCount = 0;
             entries.forEach(item => {
                 if (item.status === 'pending') pendingCount++;
                 else if (item.status === 'approved') approvedCount++;
-                else if (item.status === 'revoked') revokedCount++;
+                totalDevicesCount += getActiveDeviceCount(item);
             });
 
             document.getElementById('stat-pending').textContent = pendingCount;
             document.getElementById('stat-approved').textContent = approvedCount;
-            document.getElementById('stat-revoked').textContent = revokedCount;
+            document.getElementById('stat-devices').textContent = totalDevicesCount;
 
             let filtered = entries.filter(item => {
                 if (currentFilter !== 'ALL' && item.status !== currentFilter) return false;
@@ -398,7 +497,6 @@
                 return true;
             });
 
-            // Sort: pending first, then newest createdAt/approvedAt
             filtered.sort((a, b) => {
                 const rank = s => s === 'pending' ? 0 : (s === 'approved' ? 1 : 2);
                 const rDiff = rank(a.status) - rank(b.status);
@@ -414,7 +512,8 @@
             container.innerHTML = filtered.map(item => {
                 const status = item.status || 'pending';
                 const badgeClass = status === 'approved' ? 'badge-approved' : (status === 'revoked' ? 'badge-revoked' : 'badge-pending');
-                const statusLabel = status === 'approved' ? 'AKTIF' : (status === 'revoked' ? 'DI-LOGOUT' : 'MENUNGGU TOKEN');
+                const statusLabel = status === 'approved' ? 'AKTIF' : (status === 'revoked' ? 'DI-LOGOUT' : 'MENUNGGU');
+                const deviceCount = getActiveDeviceCount(item);
                 const allowed = Array.isArray(item.allowedUsers) && item.allowedUsers.length > 0
                     ? item.allowedUsers
                     : [item.activeUser || availableUsers[0]];
@@ -434,34 +533,69 @@
                     </label>`;
                 }).join('');
 
+                const actionButtonsHtml = status === 'approved' ? `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="approveAndGenerateToken('${escapeHtml(item.id)}')" class="py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fas fa-key"></i><span>Token Baru</span>
+                        </button>
+                        <button onclick="saveUserAssignment('${escapeHtml(item.id)}')" class="py-2 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fas fa-save"></i><span>Simpan User</span>
+                        </button>
+                        <button onclick="forceLogoutUser('${escapeHtml(item.id)}')" class="py-2 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fas fa-power-off"></i><span>Logout Paksa</span>
+                        </button>
+                        <button onclick="deleteRequest('${escapeHtml(item.id)}')" class="py-2 px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fas fa-trash"></i><span>Hapus</span>
+                        </button>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="approveAndGenerateToken('${escapeHtml(item.id)}')" class="col-span-2 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fas fa-key"></i><span>Buat Token &amp; Aktifkan</span>
+                        </button>
+                        <button onclick="deleteRequest('${escapeHtml(item.id)}')" class="col-span-1 py-2 px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fas fa-trash"></i><span>Hapus</span>
+                        </button>
+                    </div>
+                `;
+
                 return `
-                <div class="card p-4 space-y-3">
-                    <div class="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-base font-extrabold text-white">${escapeHtml(item.name || 'Tanpa Nama')}</span>
+                <div class="card p-3.5 sm:p-4 space-y-3">
+                    <!-- Top Header: Identity + Token -->
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-base font-extrabold text-white break-all">${escapeHtml(item.name || 'Tanpa Nama')}</span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">${statusLabel}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${deviceCount > 0 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-400 border border-slate-700'}" title="Jumlah perangkat aktif menggunakan token ini">
+                                    <i class="fas fa-mobile-alt mr-1"></i>${deviceCount} Device
+                                </span>
                             </div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">
-                                Email: ${escapeHtml(item.email || '-')} • Device: <span class="font-mono">${escapeHtml(item.deviceId || '-')}</span>
+                            <div class="text-[11px] text-slate-400 truncate">
+                                <i class="far fa-envelope mr-1"></i>${escapeHtml(item.email || '-')}
                             </div>
-                            <div class="text-[11px] text-slate-500">Waktu: ${escapeHtml(timeText)}</div>
+                            <div class="text-[10px] text-slate-500">
+                                Dibuat: ${escapeHtml(timeText)}${item.deviceId ? ` • ID: <span class="font-mono">${escapeHtml(item.deviceId.slice(0, 18))}</span>` : ''}
+                            </div>
                         </div>
+
                         ${item.token ? `
-                        <div onclick="copyToken('${escapeHtml(item.token)}')" class="cursor-pointer bg-slate-900 border border-emerald-500/60 rounded-lg px-3 py-1.5 text-center hover:bg-slate-800" title="Klik untuk salin token">
-                            <div class="text-[10px] text-slate-400 uppercase font-bold">Token 6 Angka</div>
-                            <div class="text-xl font-black font-mono tracking-widest text-emerald-400">${escapeHtml(item.token)} <i class="far fa-copy text-xs text-slate-400 ml-1"></i></div>
-                        </div>` : ''}
+                        <button type="button" onclick="copyToken('${escapeHtml(item.token)}')" class="shrink-0 bg-slate-900 border border-emerald-500/60 rounded-xl px-3 py-1.5 text-center hover:bg-slate-800 transition" title="Klik untuk salin token">
+                            <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wide">Token</div>
+                            <div class="text-lg font-black font-mono tracking-widest text-emerald-400 leading-tight">${escapeHtml(item.token)}</div>
+                            <div class="text-[9px] text-emerald-300/80"><i class="far fa-copy mr-0.5"></i>Salin</div>
+                        </button>` : ''}
                     </div>
 
-                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3 space-y-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <label class="text-xs font-bold text-slate-300">User Dropdown Utama:</label>
-                            <select id="primary-user-${escapeHtml(item.id)}" onchange="onPrimaryUserChange('${escapeHtml(item.id)}')" class="px-2.5 py-1.5 rounded bg-slate-800 border border-slate-600 text-white text-xs font-bold outline-none">
+                    <!-- User Dropdown Selector -->
+                    <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <label class="text-[11px] font-bold text-slate-300 shrink-0">User:</label>
+                            <select id="primary-user-${escapeHtml(item.id)}" onchange="onPrimaryUserChange('${escapeHtml(item.id)}')" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-bold outline-none">
                                 ${optionsHtml}
                             </select>
-                            <button onclick="document.getElementById('multi-${escapeHtml(item.id)}').classList.toggle('hidden')" class="text-[11px] text-sky-400 hover:underline ml-auto">
-                                <i class="fas fa-sliders-h mr-1"></i> Atur Multi-User
+                            <button type="button" onclick="document.getElementById('multi-${escapeHtml(item.id)}').classList.toggle('hidden')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-sky-400">
+                                <i class="fas fa-sliders-h mr-1"></i>Multi
                             </button>
                         </div>
                         <div id="multi-${escapeHtml(item.id)}" class="hidden pt-1 flex flex-wrap gap-1.5">
@@ -469,21 +603,8 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="approveAndGenerateToken('${escapeHtml(item.id)}')" class="flex-1 min-w-[140px] py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                            <i class="fas fa-key mr-1"></i> ${item.token ? 'Buat Token Baru' : 'Buat Token & Aktifkan'}
-                        </button>
-                        ${status === 'approved' ? `
-                        <button onclick="saveUserAssignment('${escapeHtml(item.id)}')" class="py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
-                            <i class="fas fa-save mr-1"></i> Simpan User
-                        </button>
-                        <button onclick="forceLogoutUser('${escapeHtml(item.id)}')" class="py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
-                            <i class="fas fa-power-off mr-1"></i> Logout Paksa
-                        </button>` : ''}
-                        <button onclick="deleteRequest('${escapeHtml(item.id)}')" class="py-2 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
+                    <!-- Action Buttons Grid -->
+                    ${actionButtonsHtml}
                 </div>`;
             }).join('');
         }
@@ -512,7 +633,7 @@
         }
 
         async function submitManualToken() {
-            const name = document.getElementById('manual-req-name').value.trim().toUpperCase();
+            const name = document.getElementById('manual-req-name').value.trim();
             if (!name) return showToast('Nama user wajib diisi!');
             const primary = document.getElementById('manual-primary-user').value;
             const picked = [primary];
@@ -531,11 +652,12 @@
                     token: token,
                     allowedUsers: allowedUsers,
                     activeUser: allowedUsers[0],
+                    devices: null,
                     createdAt: Date.now(),
                     approvedAt: Date.now()
                 });
                 closeCreateManualModal();
-                showToast(`Token ${token} dibuat untuk ${name} (${allowedUsers.join(', ')})`);
+                showToast(`Token ${token} dibuat untuk "${name}" (${allowedUsers.join(', ')})`);
             } catch (e) {
                 showToast('Gagal membuat token: ' + e.message);
             }

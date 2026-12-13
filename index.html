@@ -198,9 +198,14 @@
                         <option value="offline">Versi Offline (Lokal)</option>
                         <option value="online">Versi Online (santridroid.github.io)</option>
                     </select>
-                    <button id="btn-sync-index" class="btn btn-teal" onclick="syncOfflineIndex(this)" style="margin-bottom: 15px;">
-                        <i class="fas fa-sync-alt"></i> SINKRON
-                    </button>
+                    <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+                        <button id="btn-sync-index" class="btn btn-teal" onclick="syncOfflineIndex(this)" style="flex: 1; margin: 0;">
+                            <i class="fas fa-sync-alt"></i> SINKRON
+                        </button>
+                        <button id="btn-sync-all-index" class="btn btn-purple" onclick="triggerGlobalSyncAll(this)" style="flex: 1; margin: 0;">
+                            <i class="fas fa-globe"></i> SYNC ALL
+                        </button>
+                    </div>
                     <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 </div>
                 <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Koneksi Worker (Sistem SMS):</div>
@@ -250,7 +255,7 @@
                 <select id="admin-email-mode" class="form-input" onchange="changeEmailMode()" style="margin-bottom: 10px;">
                     <option value="manual">Mode Manual (Textbox Utama)</option>
                     <option value="rotator">Mode Rotator Email</option>
-                    <option value="realtime">Mode Real Time (Baris Terakhir Catatan)</option>
+                    <option value="realtime">Mode Real Time (Link Terakhir)</option>
                 </select>
                 <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Masukkan Email / Teks (Mode Rotator):</div>
                 <textarea id="email-rotator-input" class="form-input" placeholder="Masukkan Email/Teks/Tautan (Bisa lebih dari 1, pisahkan dengan enter)" style="height: 80px; resize: vertical;"></textarea>
@@ -453,18 +458,19 @@
         </h3>
         <div id="token-auth-email-label" style="font-size: 11px; color: #475569; text-align: center; margin-bottom: 12px;"></div>
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 12px;">
-            <div style="font-size: 11px; font-weight: bold; color: #334155; margin-bottom: 5px;">1. Request Token ke Admin (token.html):</div>
-            <input type="text" id="token-request-name" class="form-input" placeholder="Masukkan Nama Anda (Cth: Budi)" style="margin-bottom: 8px;">
+            <div style="font-size: 11px; font-weight: bold; color: #334155; margin-bottom: 5px;">1. Nama User &amp; Request Token:</div>
+            <input type="text" id="token-request-name" class="form-input" placeholder="Masukkan Nama (sama persis dengan token)" oninput="hideTokenAuthError()" style="margin-bottom: 8px;">
             <button id="btn-request-token" class="btn btn-blue" onclick="submitTokenRequest()" style="margin-bottom: 8px;">
                 <i class="fas fa-paper-plane"></i> Request Token
             </button>
             <div id="token-request-status" style="font-size: 11px; color: #475569; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; line-height: 1.4;">
-                Ketik nama lalu klik Request Token, atau langsung masukkan 6 angka token jika sudah diberi Admin.
+                Ketik nama lalu klik Request Token, atau langsung masukkan Nama &amp; 6 angka token jika sudah diberi Admin.
             </div>
         </div>
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px;">
             <div style="font-size: 11px; font-weight: bold; color: #166534; margin-bottom: 5px;">2. Masukkan Token Login (6 Angka):</div>
-            <input type="text" id="token-input-code" inputmode="numeric" maxlength="6" class="form-input" placeholder="6 Digit Token" style="text-align: center; font-family: monospace; font-size: 18px; letter-spacing: 4px; font-weight: bold; margin-bottom: 8px;">
+            <input type="text" id="token-input-code" inputmode="numeric" maxlength="6" class="form-input" placeholder="6 Digit Token" oninput="hideTokenAuthError()" style="text-align: center; font-family: monospace; font-size: 18px; letter-spacing: 4px; font-weight: bold; margin-bottom: 8px;">
+            <div id="token-error-msg" style="display: none; margin-bottom: 8px; padding: 8px 10px; border-radius: 6px; background: #fee2e2; border: 1px solid #ef4444; color: #dc2626; font-size: 13px; font-weight: 900; text-align: center; letter-spacing: 0.5px;">TOKEN SALAH</div>
             <button id="btn-verify-token" class="btn btn-green" onclick="verifyLoginToken()" style="margin-bottom: 8px;">
                 <i class="fas fa-check-circle"></i> Verifikasi Token
             </button>
@@ -1228,6 +1234,56 @@
         }).catch(e => showToast("Gagal mengirim sinyal: " + e.message));
     }
 
+    let lastSyncAllSession = null;
+    db.ref("app_state/syncAllSignal").on("value", (snap) => {
+        const val = Number(snap.val() || 0);
+        if (!val) return;
+
+        const savedSyncTs = Number(localStorage.getItem('santridroid_last_sync_ts') || '0');
+        if (lastSyncAllSession === null) {
+            lastSyncAllSession = val;
+            if (savedSyncTs === 0) {
+                localStorage.setItem('santridroid_last_sync_ts', String(val));
+                return;
+            }
+            if (val <= savedSyncTs) {
+                return;
+            }
+        } else if (val <= lastSyncAllSession || val <= savedSyncTs) {
+            return;
+        }
+
+        lastSyncAllSession = val;
+        localStorage.setItem('santridroid_last_sync_ts', String(val));
+        if (typeof showToast === 'function') {
+            showToast("Sinkronisasi otomatis dari GitHub...");
+        }
+        setTimeout(() => {
+            if (window.SantridroidNative && typeof window.SantridroidNative.syncIndexFromOnline === 'function') {
+                window.SantridroidNative.syncIndexFromOnline();
+            } else if (window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                const base = window.location.href.split('?')[0].split('#')[0];
+                const hash = window.location.hash || '';
+                window.location.replace(base + '?sync=' + val + hash);
+            } else {
+                window.location.reload();
+            }
+        }, 350);
+    });
+
+    window.triggerGlobalSyncAll = async function(btnEl) {
+        if (!await showModal("SYNC ALL", "Sinkronkan index.html terbaru dari GitHub ke SEMUA perangkat (Aplikasi & Browser)?")) return;
+        if (btnEl) btnEl.disabled = true;
+        try {
+            await db.ref("app_state/syncAllSignal").set(Date.now());
+            showToast("Sinyal SYNC ALL terkirim ke seluruh perangkat!");
+        } catch (err) {
+            showModal("Gagal", "Gagal mengirim sinyal SYNC ALL: " + err.message, "alert");
+        } finally {
+            if (btnEl) btnEl.disabled = false;
+        }
+    };
+
     // ================= VIEW NAVIGATION =================
     function switchToNotesView() {
         const mainMenu = document.getElementById('main-menu');
@@ -1313,6 +1369,7 @@
     const TOKEN_STORAGE_REQ_ID = 'santridroid_token_req_id';
     const TOKEN_STORAGE_VALUE = 'santridroid_token_value';
     const TOKEN_STORAGE_NAME = 'santridroid_token_name';
+    const TOKEN_STORAGE_VERIFIED_AT = 'santridroid_token_verified_at';
 
     let currentUser = "UMAM";
     let isUserLocked = false;
@@ -1898,10 +1955,22 @@
         return isTokenSessionVerified();
     }
 
+    function getSafeTokenDeviceKey() {
+        return getSantridroidDeviceId().replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    function detachCurrentDeviceFromToken(reqId) {
+        const targetReqId = reqId || localStorage.getItem(TOKEN_STORAGE_REQ_ID);
+        if (!targetReqId || typeof db === 'undefined') return;
+        const devKey = getSafeTokenDeviceKey();
+        db.ref(`token_auth/requests/${targetReqId}/devices/${devKey}`).remove().catch(() => {});
+    }
+
     function clearTokenSessionStorage() {
         localStorage.removeItem(TOKEN_STORAGE_VERIFIED);
         localStorage.removeItem(TOKEN_STORAGE_REQ_ID);
         localStorage.removeItem(TOKEN_STORAGE_VALUE);
+        localStorage.removeItem(TOKEN_STORAGE_VERIFIED_AT);
         tokenAllowedUsers = null;
         isTokenLockEnforced = false;
         if (activeTokenListenerRef) {
@@ -1966,9 +2035,23 @@
         });
     }
 
+    function showTokenAuthError(text) {
+        const el = document.getElementById('token-error-msg');
+        if (el) {
+            el.textContent = text || 'TOKEN SALAH';
+            el.style.display = 'block';
+        }
+    }
+
+    function hideTokenAuthError() {
+        const el = document.getElementById('token-error-msg');
+        if (el) el.style.display = 'none';
+    }
+
     function openTokenAuthModal() {
         const modal = document.getElementById('token-auth-modal');
         if (!modal) return;
+        hideTokenAuthError();
         const emailLabel = document.getElementById('token-auth-email-label');
         if (emailLabel) {
             emailLabel.textContent = (globalUser && globalUser.email) ? `Akun: ${globalUser.email}` : '';
@@ -1981,7 +2064,7 @@
         if (reqId) {
             attachPendingRequestStatusListener(reqId);
         } else {
-            updateTokenRequestStatusBox('Ketik nama lalu klik Request Token, atau langsung masukkan 6 angka token jika sudah diberi Admin.', '#475569');
+            updateTokenRequestStatusBox('Ketik nama lalu klik Request Token, atau langsung masukkan Nama & 6 angka token jika sudah diberi Admin.', '#475569');
         }
         modal.classList.add('active');
     }
@@ -2060,6 +2143,7 @@
     function triggerForceLogoutCleanup(message) {
         if (isHandlingForceLogout) return;
         isHandlingForceLogout = true;
+        detachCurrentDeviceFromToken();
         clearTokenSessionStorage();
         isUserLocked = false;
         localStorage.setItem('xurel_user_locked', 'false');
@@ -2077,18 +2161,32 @@
         });
     }
 
-    function attachActiveTokenSessionListener(reqId, expectedToken) {
+    function attachActiveTokenSessionListener(reqId, expectedToken, verifiedAt) {
         if (activeTokenListenerRef) {
             activeTokenListenerRef.off();
             activeTokenListenerRef = null;
         }
         if (!reqId || !expectedToken) return;
+        const sessionVerifiedAt = Number(verifiedAt || localStorage.getItem(TOKEN_STORAGE_VERIFIED_AT) || '0');
+        const devKey = getSafeTokenDeviceKey();
+        const myDevId = getSantridroidDeviceId();
+        let syncedDevicePresence = false;
+
         activeTokenListenerRef = db.ref(`token_auth/requests/${reqId}`);
         activeTokenListenerRef.on('value', snap => {
             const val = snap.val();
-            if (!val || val.status !== 'approved' || String(val.token || '').trim() !== String(expectedToken).trim()) {
-                triggerForceLogoutCleanup("Anda telah di-logout paksa oleh Admin melalui token.html atau token sudah tidak berlaku. Silakan login dan request token ulang.");
+            const isRotatedOrRevoked = Boolean(val && val.forceLogoutAt && Number(val.forceLogoutAt) !== Number(sessionVerifiedAt));
+            if (!val || val.status !== 'approved' || String(val.token || '').trim() !== String(expectedToken).trim() || isRotatedOrRevoked) {
+                triggerForceLogoutCleanup("Anda telah di-logout oleh Admin melalui token.html atau token telah diperbarui. Silakan login ulang dengan token baru.");
                 return;
+            }
+            if (!syncedDevicePresence && (!val.devices || !val.devices[devKey])) {
+                syncedDevicePresence = true;
+                db.ref(`token_auth/requests/${reqId}/devices/${devKey}`).set({
+                    deviceId: myDevId,
+                    loggedInAt: sessionVerifiedAt || Date.now(),
+                    lastSeenAt: Date.now()
+                }).catch(() => {});
             }
             applyTokenUserRestrictions(val);
         }, err => {
@@ -2098,10 +2196,15 @@
 
     async function verifyLoginToken() {
         if (!globalUser) return showModal("Peringatan", "Silakan login email & password terlebih dahulu.", "alert");
+        hideTokenAuthError();
+        const nameInp = document.getElementById('token-request-name');
         const codeInp = document.getElementById('token-input-code');
+        const enteredName = (nameInp ? nameInp.value : '').trim();
         const code = (codeInp ? codeInp.value : '').trim();
-        if (!/^\d{6}$/.test(code)) {
-            return showModal("Peringatan", "Masukkan 6 angka token login dari Admin!", "alert");
+
+        if (!enteredName || !/^\d{6}$/.test(code)) {
+            showTokenAuthError('TOKEN SALAH');
+            return;
         }
 
         const btn = document.getElementById('btn-verify-token');
@@ -2114,14 +2217,17 @@
 
             snap.forEach(child => {
                 const val = child.val();
-                if (val && val.status === 'approved' && String(val.token || '').trim() === code) {
+                if (val && val.status === 'approved'
+                    && String(val.token || '').trim() === code
+                    && String(val.name || '').trim() === enteredName) {
                     matchedId = child.key;
                     matchedData = val;
                 }
             });
 
             if (!matchedId || !matchedData) {
-                return showModal("Token Tidak Valid", "Token salah, belum dibuat oleh Admin di token.html, atau sudah di-logout!", "alert");
+                showTokenAuthError('TOKEN SALAH');
+                return;
             }
 
             if (pendingStatusListenerRef) {
@@ -2130,21 +2236,32 @@
             }
 
             const myDeviceId = getSantridroidDeviceId();
-            db.ref(`token_auth/requests/${matchedId}`).update({
+            const safeDevKey = getSafeTokenDeviceKey();
+            const nowTs = Date.now();
+            const verifiedTs = Number(matchedData.forceLogoutAt || 0);
+
+            const deviceUpdates = {
                 deviceId: myDeviceId,
                 email: matchedData.email || globalUser.email || '',
-                lastLoginAt: Date.now()
-            }).catch(() => {});
+                lastLoginAt: nowTs
+            };
+            deviceUpdates[`devices/${safeDevKey}`] = {
+                deviceId: myDeviceId,
+                loggedInAt: nowTs,
+                lastSeenAt: nowTs
+            };
+            await db.ref(`token_auth/requests/${matchedId}`).update(deviceUpdates).catch(() => {});
 
             localStorage.setItem(TOKEN_STORAGE_VERIFIED, 'true');
             localStorage.setItem(TOKEN_STORAGE_REQ_ID, matchedId);
             localStorage.setItem(TOKEN_STORAGE_VALUE, code);
-            if (matchedData.name) localStorage.setItem(TOKEN_STORAGE_NAME, matchedData.name);
+            localStorage.setItem(TOKEN_STORAGE_VERIFIED_AT, String(verifiedTs));
+            localStorage.setItem(TOKEN_STORAGE_NAME, matchedData.name);
 
             if (codeInp) codeInp.value = '';
             applyTokenUserRestrictions(matchedData);
             closeTokenAuthModal();
-            attachActiveTokenSessionListener(matchedId, code);
+            attachActiveTokenSessionListener(matchedId, code, verifiedTs);
             syncVerifiedAuthUI();
             showModal("Berhasil", "Token terverifikasi! Selamat datang di Admin Panel.", "alert");
         } catch (err) {
@@ -2155,6 +2272,7 @@
     }
 
     function cancelTokenAuthAndLogout() {
+        detachCurrentDeviceFromToken();
         closeTokenAuthModal();
         clearTokenSessionStorage();
         auth.signOut().catch(() => {});
@@ -2166,7 +2284,8 @@
         if (user && isTokenSessionVerified()) {
             const reqId = localStorage.getItem(TOKEN_STORAGE_REQ_ID);
             const savedToken = localStorage.getItem(TOKEN_STORAGE_VALUE);
-            attachActiveTokenSessionListener(reqId, savedToken);
+            const verifiedAt = localStorage.getItem(TOKEN_STORAGE_VERIFIED_AT);
+            attachActiveTokenSessionListener(reqId, savedToken, verifiedAt);
         } else if (!user) {
             clearTokenSessionStorage();
             updateDropdownUI();
@@ -2197,7 +2316,8 @@
             if (isTokenSessionVerified()) {
                 const reqId = localStorage.getItem(TOKEN_STORAGE_REQ_ID);
                 const savedToken = localStorage.getItem(TOKEN_STORAGE_VALUE);
-                attachActiveTokenSessionListener(reqId, savedToken);
+                const verifiedAt = localStorage.getItem(TOKEN_STORAGE_VERIFIED_AT);
+                attachActiveTokenSessionListener(reqId, savedToken, verifiedAt);
                 syncVerifiedAuthUI();
             } else {
                 openTokenAuthModal();
@@ -2210,6 +2330,7 @@
     }
 
     function globalLogout() {
+        detachCurrentDeviceFromToken();
         clearTokenSessionStorage();
         isUserLocked = false;
         localStorage.setItem('xurel_user_locked', 'false');
@@ -3486,13 +3607,19 @@
         if (currentEmailMode === 'realtime') {
             const notesTa = document.getElementById('user-catatan-input-main');
             const rawNotes = (notesTa && notesTa.value) ? notesTa.value : (localStorage.getItem('main_user_notes') || localStorage.getItem('wa_user_notes') || '');
-            const lines = rawNotes.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-            if (lines.length === 0) {
-                showToast("Area Catatan masih kosong!");
+            const urlMatches = rawNotes.match(/https?:\/\/[^\s<>"']+/gi);
+            let textToCopy = '';
+            if (urlMatches && urlMatches.length > 0) {
+                textToCopy = urlMatches[urlMatches.length - 1].trim();
+            } else {
+                const emailInput = document.getElementById('genEmailInput');
+                textToCopy = emailInput ? emailInput.value.trim() : '';
+            }
+            if (!textToCopy) {
+                showToast("Tidak ada link di Catatan & textbox email kosong!");
                 return;
             }
-            const lastLine = lines[lines.length - 1];
-            doCopy(lastLine, () => {
+            doCopy(textToCopy, () => {
                 btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
                 setTimeout(() => { updateEmailButtonState(); }, 1000);
             });
