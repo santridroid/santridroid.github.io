@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SANTRIDROID - Manajemen Token Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-approved { background: #dcfce7; color: #166534; }
+        .badge-revoked { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="card p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white text-lg font-bold shadow">
+                    <i class="fas fa-key"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">SANTRIDROID TOKEN PANEL</h1>
+                    <p class="text-xs text-slate-400">Kelola Request Token 6 Digit, Dropdown User & Logout Paksa</p>
+                </div>
+            </div>
+            <div id="admin-auth-bar" class="hidden flex items-center gap-2">
+                <span id="admin-email-badge" class="text-xs bg-slate-800 border border-slate-600 text-emerald-400 px-3 py-1.5 rounded-full font-semibold"></span>
+                <button onclick="adminLogout()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Login Gate -->
+        <section id="login-section" class="card p-6 max-w-md mx-auto mt-8">
+            <h2 class="text-lg font-bold text-center text-white mb-1">Login Admin Token</h2>
+            <p class="text-xs text-slate-400 text-center mb-4">Masuk menggunakan akun Admin Firebase Anda</p>
+            <div class="space-y-3">
+                <input type="email" id="login-email" placeholder="Email Admin" class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500">
+                <input type="password" id="login-pass" placeholder="Password Admin" class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500" onkeydown="if(event.key==='Enter') adminLogin()">
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                    <input type="checkbox" id="login-remember" class="w-4 h-4 accent-blue-600">
+                    Simpan sandi di perangkat ini
+                </label>
+                <button onclick="adminLogin()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">
+                    <i class="fas fa-sign-in-alt mr-1"></i> Masuk ke Panel Token
+                </button>
+                <p id="login-error" class="text-xs text-red-400 text-center hidden"></p>
+            </div>
+        </section>
+
+        <!-- Main Dashboard -->
+        <main id="dashboard-section" class="hidden space-y-4">
+            <!-- Summary & Actions -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="card p-3 text-center">
+                    <div class="text-xs text-slate-400">Menunggu Token</div>
+                    <div id="stat-pending" class="text-2xl font-extrabold text-amber-400">0</div>
+                </div>
+                <div class="card p-3 text-center">
+                    <div class="text-xs text-slate-400">Token Aktif</div>
+                    <div id="stat-approved" class="text-2xl font-extrabold text-emerald-400">0</div>
+                </div>
+                <div class="card p-3 text-center">
+                    <div class="text-xs text-slate-400">Di-logout Paksa</div>
+                    <div id="stat-revoked" class="text-2xl font-extrabold text-rose-400">0</div>
+                </div>
+                <div class="card p-3 flex items-center justify-center">
+                    <button onclick="openCreateManualModal()" class="w-full h-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                        <i class="fas fa-plus-circle mr-1"></i> Buat Token Manual
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter & Search -->
+            <div class="card p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5" id="filter-tabs">
+                    <button onclick="setStatusFilter('ALL')" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white">Semua</button>
+                    <button onclick="setStatusFilter('pending')" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Request Baru</button>
+                    <button onclick="setStatusFilter('approved')" data-filter="approved" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Aktif</button>
+                    <button onclick="setStatusFilter('revoked')" data-filter="revoked" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Di-logout</button>
+                </div>
+                <div class="flex-1 min-w-[200px] max-w-xs relative">
+                    <i class="fas fa-search text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+                    <input type="text" id="search-input" oninput="renderRequests()" placeholder="Cari nama, user, atau token..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <!-- Request List -->
+            <div id="requests-container" class="space-y-3">
+                <div class="card p-8 text-center text-slate-400 text-sm">Memuat daftar request token...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Buat Token Manual -->
+    <div id="manual-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onclick="closeCreateManualModal()">
+        <div class="card p-5 w-full max-w-md space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <h3 class="font-bold text-white text-base"><i class="fas fa-plus-circle text-emerald-400 mr-1.5"></i> Buat Token Manual</h3>
+                <button onclick="closeCreateManualModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs text-slate-300 font-semibold mb-1">Nama User / Peminta:</label>
+                <input type="text" id="manual-req-name" placeholder="Contoh: BUDI" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-300 font-semibold mb-1">Pilih Dropdown User yang Diizinkan:</label>
+                <select id="manual-primary-user" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500"></select>
+                <div id="manual-extra-users" class="mt-2 flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeCreateManualModal()" class="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Batal</button>
+                <button onclick="submitManualToken()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Buat Token 6 Angka</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none space-y-2"></div>
+
+    <script>
+        const configMaster = {
+            apiKey: "AIzaSyBuquQlJWdSUuHhmJBxBGa1LNzWUdFNdzE",
+            authDomain: "santridroid-link.firebaseapp.com",
+            databaseURL: "https://santridroid-link-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "santridroid-link"
+        };
+        firebase.initializeApp(configMaster);
+        const db = firebase.database();
+        const auth = firebase.auth();
+
+        const USER_RENAME_MAP = {
+            "MIA": "BUSTANUL",
+            "BUSTANUL": "MIA",
+            "NAZILA": "ULTRAMAN",
+            "DAVIN": "ULTRAMAN",
+            "MIFTAH": "KARIM",
+            "AMBIYA": "BAMBANG",
+            "JAHID": "BAMBANG",
+            "MAMBAUS": "RUSLI",
+            "HANI": "FATIH"
+        };
+        const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "ULTRAMAN", "MAHFUDZ", "KARIM", "UBAYD", "FATIH", "BAMBANG", "RUSLI", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
+        let availableUsers = [...DEFAULT_USERS];
+        let allRequests = {};
+        let currentFilter = 'ALL';
+        let requestsRef = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedEmail = localStorage.getItem('xurel_token_admin_email') || localStorage.getItem('xurel_admin_email');
+            const savedPass = localStorage.getItem('xurel_token_admin_pass') || localStorage.getItem('xurel_admin_pass');
+            if (savedEmail && savedPass) {
+                document.getElementById('login-email').value = savedEmail;
+                document.getElementById('login-pass').value = savedPass;
+                document.getElementById('login-remember').checked = true;
+            }
+        });
+
+        auth.onAuthStateChanged(user => {
+            const loginSec = document.getElementById('login-section');
+            const dashSec = document.getElementById('dashboard-section');
+            const authBar = document.getElementById('admin-auth-bar');
+            const badge = document.getElementById('admin-email-badge');
+
+            if (user) {
+                loginSec.classList.add('hidden');
+                dashSec.classList.remove('hidden');
+                authBar.classList.remove('hidden');
+                badge.textContent = user.email || 'Admin';
+                attachListeners();
+            } else {
+                loginSec.classList.remove('hidden');
+                dashSec.classList.add('hidden');
+                authBar.classList.add('hidden');
+                detachListeners();
+            }
+        });
+
+        function adminLogin() {
+            const e = document.getElementById('login-email').value.trim();
+            const p = document.getElementById('login-pass').value;
+            const remember = document.getElementById('login-remember').checked;
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+
+            if (!e || !p) {
+                errEl.textContent = 'Email dan Password wajib diisi.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            auth.signInWithEmailAndPassword(e, p).then(() => {
+                if (remember) {
+                    localStorage.setItem('xurel_token_admin_email', e);
+                    localStorage.setItem('xurel_token_admin_pass', p);
+                } else {
+                    localStorage.removeItem('xurel_token_admin_email');
+                    localStorage.removeItem('xurel_token_admin_pass');
+                }
+            }).catch(err => {
+                errEl.textContent = 'Login gagal: ' + (err.message || 'Email atau Password salah');
+                errEl.classList.remove('hidden');
+            });
+        }
+
+        function adminLogout() {
+            auth.signOut();
+        }
+
+        function attachListeners() {
+            db.ref('custom_users').on('value', snap => {
+                const custom = snap.val() ? Object.values(snap.val()) : [];
+                const mapped = custom
+                    .map(u => {
+                        const up = String(u || '').trim().toUpperCase();
+                        return USER_RENAME_MAP[up] || up;
+                    })
+                    .filter(u => u.length > 0);
+                availableUsers = [...new Set([...DEFAULT_USERS, ...mapped])];
+                renderRequests();
+                populateManualUsers();
+            });
+
+            if (requestsRef) requestsRef.off();
+            requestsRef = db.ref('token_auth/requests');
+            requestsRef.on('value', snap => {
+                allRequests = snap.val() || {};
+                renderRequests();
+            }, err => {
+                document.getElementById('requests-container').innerHTML =
+                    `<div class="card p-6 text-center text-red-400 text-sm">Gagal membaca database token_auth/requests: ${escapeHtml(err.message)}</div>`;
+            });
+        }
+
+        function detachListeners() {
+            if (requestsRef) {
+                requestsRef.off();
+                requestsRef = null;
+            }
+        }
+
+        function setStatusFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const active = btn.getAttribute('data-filter') === filter;
+                btn.className = active
+                    ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white'
+                    : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300';
+            });
+            renderRequests();
+        }
+
+        function generateUnique6DigitToken(excludeId) {
+            const usedTokens = new Set();
+            Object.entries(allRequests).forEach(([id, item]) => {
+                if (id !== excludeId && item && item.token && item.status === 'approved') {
+                    usedTokens.add(String(item.token));
+                }
+            });
+            for (let attempt = 0; attempt < 200; attempt++) {
+                const candidate = String(Math.floor(100000 + Math.random() * 900000));
+                if (!usedTokens.has(candidate)) return candidate;
+            }
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        function getSelectedAllowedUsersFromCard(id) {
+            const primarySel = document.getElementById(`primary-user-${id}`);
+            const primaryVal = primarySel ? primarySel.value : availableUsers[0];
+            const checked = [];
+            document.querySelectorAll(`input[name="extra-users-${id}"]:checked`).forEach(cb => {
+                if (cb.value) checked.push(cb.value);
+            });
+            const merged = [primaryVal, ...checked].filter(Boolean);
+            return [...new Set(merged)];
+        }
+
+        async function approveAndGenerateToken(id) {
+            const req = allRequests[id];
+            if (!req) return;
+            const allowedUsers = getSelectedAllowedUsersFromCard(id);
+            if (allowedUsers.length === 0) {
+                return showToast('Pilih minimal 1 user dropdown!');
+            }
+            const token = generateUnique6DigitToken(id);
+            try {
+                await db.ref(`token_auth/requests/${id}`).update({
+                    status: 'approved',
+                    token: token,
+                    allowedUsers: allowedUsers,
+                    activeUser: allowedUsers[0],
+                    approvedAt: Date.now()
+                });
+                showToast(`Token ${token} dibuat untuk ${req.name || 'User'} (${allowedUsers.join(', ')})`);
+            } catch (e) {
+                showToast('Gagal menyimpan token: ' + e.message);
+            }
+        }
+
+        async function saveUserAssignment(id) {
+            const req = allRequests[id];
+            if (!req) return;
+            const allowedUsers = getSelectedAllowedUsersFromCard(id);
+            if (allowedUsers.length === 0) {
+                return showToast('Pilih minimal 1 user dropdown!');
+            }
+            try {
+                await db.ref(`token_auth/requests/${id}`).update({
+                    allowedUsers: allowedUsers,
+                    activeUser: allowedUsers[0]
+                });
+                showToast(`Pilihan user diperbarui: ${allowedUsers.join(', ')}`);
+            } catch (e) {
+                showToast('Gagal update user: ' + e.message);
+            }
+        }
+
+        async function forceLogoutUser(id) {
+            const req = allRequests[id];
+            if (!req) return;
+            if (!confirm(`Paksa logout "${req.name || id}" dari Admin Panel? User ini harus login & request token ulang.`)) return;
+            try {
+                await db.ref(`token_auth/requests/${id}`).update({
+                    status: 'revoked',
+                    token: '',
+                    forceLogoutAt: Date.now()
+                });
+                showToast(`${req.name || 'User'} berhasil di-logout paksa!`);
+            } catch (e) {
+                showToast('Gagal logout paksa: ' + e.message);
+            }
+        }
+
+        async function deleteRequest(id) {
+            const req = allRequests[id];
+            if (!req) return;
+            if (!confirm(`Hapus request "${req.name || id}"?`)) return;
+            try {
+                await db.ref(`token_auth/requests/${id}`).remove();
+                showToast('Request dihapus.');
+            } catch (e) {
+                showToast('Gagal menghapus: ' + e.message);
+            }
+        }
+
+        function copyToken(token) {
+            if (!token) return;
+            navigator.clipboard.writeText(token).then(() => {
+                showToast(`Token ${token} disalin!`);
+            }).catch(() => {
+                prompt('Salin token ini:', token);
+            });
+        }
+
+        function onPrimaryUserChange(id) {
+            const primarySel = document.getElementById(`primary-user-${id}`);
+            if (!primarySel) return;
+            const val = primarySel.value;
+            const cb = document.querySelector(`input[name="extra-users-${id}"][value="${CSS.escape(val)}"]`);
+            if (cb) cb.checked = true;
+        }
+
+        function renderRequests() {
+            const container = document.getElementById('requests-container');
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+            const entries = Object.entries(allRequests).map(([id, data]) => ({ id, ...(data || {}) }));
+            let pendingCount = 0, approvedCount = 0, revokedCount = 0;
+            entries.forEach(item => {
+                if (item.status === 'pending') pendingCount++;
+                else if (item.status === 'approved') approvedCount++;
+                else if (item.status === 'revoked') revokedCount++;
+            });
+
+            document.getElementById('stat-pending').textContent = pendingCount;
+            document.getElementById('stat-approved').textContent = approvedCount;
+            document.getElementById('stat-revoked').textContent = revokedCount;
+
+            let filtered = entries.filter(item => {
+                if (currentFilter !== 'ALL' && item.status !== currentFilter) return false;
+                if (q) {
+                    const hay = [
+                        item.name || '',
+                        item.email || '',
+                        item.token || '',
+                        item.deviceId || '',
+                        Array.isArray(item.allowedUsers) ? item.allowedUsers.join(' ') : ''
+                    ].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            // Sort: pending first, then newest createdAt/approvedAt
+            filtered.sort((a, b) => {
+                const rank = s => s === 'pending' ? 0 : (s === 'approved' ? 1 : 2);
+                const rDiff = rank(a.status) - rank(b.status);
+                if (rDiff !== 0) return rDiff;
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="card p-8 text-center text-slate-400 text-sm">Tidak ada request token yang sesuai.</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const status = item.status || 'pending';
+                const badgeClass = status === 'approved' ? 'badge-approved' : (status === 'revoked' ? 'badge-revoked' : 'badge-pending');
+                const statusLabel = status === 'approved' ? 'AKTIF' : (status === 'revoked' ? 'DI-LOGOUT' : 'MENUNGGU TOKEN');
+                const allowed = Array.isArray(item.allowedUsers) && item.allowedUsers.length > 0
+                    ? item.allowedUsers
+                    : [item.activeUser || availableUsers[0]];
+                const primaryUser = allowed[0] || availableUsers[0];
+                const timeText = item.createdAt ? new Date(item.createdAt).toLocaleString('id-ID') : '-';
+
+                const optionsHtml = availableUsers.map(u =>
+                    `<option value="${escapeHtml(u)}" ${u === primaryUser ? 'selected' : ''}>${escapeHtml(u)}</option>`
+                ).join('');
+
+                const checkboxesHtml = availableUsers.map(u => {
+                    const checked = allowed.includes(u) ? 'checked' : '';
+                    return `
+                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">
+                        <input type="checkbox" name="extra-users-${escapeHtml(item.id)}" value="${escapeHtml(u)}" ${checked} class="accent-blue-500">
+                        <span>${escapeHtml(u)}</span>
+                    </label>`;
+                }).join('');
+
+                return `
+                <div class="card p-4 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-extrabold text-white">${escapeHtml(item.name || 'Tanpa Nama')}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">${statusLabel}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">
+                                Email: ${escapeHtml(item.email || '-')} • Device: <span class="font-mono">${escapeHtml(item.deviceId || '-')}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500">Waktu: ${escapeHtml(timeText)}</div>
+                        </div>
+                        ${item.token ? `
+                        <div onclick="copyToken('${escapeHtml(item.token)}')" class="cursor-pointer bg-slate-900 border border-emerald-500/60 rounded-lg px-3 py-1.5 text-center hover:bg-slate-800" title="Klik untuk salin token">
+                            <div class="text-[10px] text-slate-400 uppercase font-bold">Token 6 Angka</div>
+                            <div class="text-xl font-black font-mono tracking-widest text-emerald-400">${escapeHtml(item.token)} <i class="far fa-copy text-xs text-slate-400 ml-1"></i></div>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3 space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="text-xs font-bold text-slate-300">User Dropdown Utama:</label>
+                            <select id="primary-user-${escapeHtml(item.id)}" onchange="onPrimaryUserChange('${escapeHtml(item.id)}')" class="px-2.5 py-1.5 rounded bg-slate-800 border border-slate-600 text-white text-xs font-bold outline-none">
+                                ${optionsHtml}
+                            </select>
+                            <button onclick="document.getElementById('multi-${escapeHtml(item.id)}').classList.toggle('hidden')" class="text-[11px] text-sky-400 hover:underline ml-auto">
+                                <i class="fas fa-sliders-h mr-1"></i> Atur Multi-User
+                            </button>
+                        </div>
+                        <div id="multi-${escapeHtml(item.id)}" class="hidden pt-1 flex flex-wrap gap-1.5">
+                            ${checkboxesHtml}
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="approveAndGenerateToken('${escapeHtml(item.id)}')" class="flex-1 min-w-[140px] py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                            <i class="fas fa-key mr-1"></i> ${item.token ? 'Buat Token Baru' : 'Buat Token & Aktifkan'}
+                        </button>
+                        ${status === 'approved' ? `
+                        <button onclick="saveUserAssignment('${escapeHtml(item.id)}')" class="py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                            <i class="fas fa-save mr-1"></i> Simpan User
+                        </button>
+                        <button onclick="forceLogoutUser('${escapeHtml(item.id)}')" class="py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+                            <i class="fas fa-power-off mr-1"></i> Logout Paksa
+                        </button>` : ''}
+                        <button onclick="deleteRequest('${escapeHtml(item.id)}')" class="py-2 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function populateManualUsers() {
+            const sel = document.getElementById('manual-primary-user');
+            const box = document.getElementById('manual-extra-users');
+            if (!sel || !box) return;
+            sel.innerHTML = availableUsers.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+            box.innerHTML = availableUsers.map((u, i) => `
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">
+                    <input type="checkbox" name="manual-extra-users" value="${escapeHtml(u)}" ${i === 0 ? 'checked' : ''} class="accent-blue-500">
+                    <span>${escapeHtml(u)}</span>
+                </label>
+            `).join('');
+        }
+
+        function openCreateManualModal() {
+            populateManualUsers();
+            document.getElementById('manual-req-name').value = '';
+            document.getElementById('manual-modal').classList.remove('hidden');
+        }
+
+        function closeCreateManualModal() {
+            document.getElementById('manual-modal').classList.add('hidden');
+        }
+
+        async function submitManualToken() {
+            const name = document.getElementById('manual-req-name').value.trim().toUpperCase();
+            if (!name) return showToast('Nama user wajib diisi!');
+            const primary = document.getElementById('manual-primary-user').value;
+            const picked = [primary];
+            document.querySelectorAll('input[name="manual-extra-users"]:checked').forEach(cb => {
+                if (cb.value) picked.push(cb.value);
+            });
+            const allowedUsers = [...new Set(picked)];
+            const token = generateUnique6DigitToken(null);
+            const newRef = db.ref('token_auth/requests').push();
+            try {
+                await newRef.set({
+                    name: name,
+                    deviceId: '',
+                    email: auth.currentUser ? auth.currentUser.email : '',
+                    status: 'approved',
+                    token: token,
+                    allowedUsers: allowedUsers,
+                    activeUser: allowedUsers[0],
+                    createdAt: Date.now(),
+                    approvedAt: Date.now()
+                });
+                closeCreateManualModal();
+                showToast(`Token ${token} dibuat untuk ${name} (${allowedUsers.join(', ')})`);
+            } catch (e) {
+                showToast('Gagal membuat token: ' + e.message);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'bg-slate-800 border border-slate-600 text-white px-4 py-2 rounded-full shadow-xl text-xs font-bold';
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
