@@ -379,7 +379,7 @@
     // ==========================================
     // Isi dengan URL Cloudflare Worker R2 milik Anda sendiri (dari file cloud_worker.js)
     // Contoh: "https://cloud.santridroid.workers.dev"
-    const DEFAULT_WORKER_URL = "";
+    const DEFAULT_WORKER_URL = "https://cloud-santridroid.santridroid.workers.dev/";
     const WORKER_STORAGE_KEY = "santridroid_cloud_worker_url";
     let WORKER_URL = (localStorage.getItem(WORKER_STORAGE_KEY) || DEFAULT_WORKER_URL || "").trim().replace(/\/+$/, "");
 
