@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SANTRIDROID - Cloud Storage</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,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">
+    <link rel="shortcut icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    
+    <!-- FIREBASE SDK (V8 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --bg-base: #f8fafc;
+            --surface: #ffffff;
+            --surface-subtle: #f1f5f9;
+            --border-light: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --brand: #4f46e5;
+            --brand-hover: #4338ca;
+            --brand-light: #eef2ff;
+            --brand-glow: rgba(79, 70, 229, 0.2);
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b; /* Warna kuning bintang */
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-base); color: var(--text-primary); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 24px 20px 100px; }
+
+        /* BRAND BACK TO HOME HEADER */
+        .brand-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .brand-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            padding: 6px 12px 6px 6px;
+            border-radius: var(--radius-xl);
+            transition: background 0.2s, transform 0.15s;
+        }
+        .brand-back-link:hover {
+            background: var(--surface-subtle);
+            transform: translateY(-1px);
+        }
+        .brand-back-link:active {
+            transform: scale(0.98);
+        }
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            box-shadow: var(--shadow-sm);
+        }
+        .brand-text {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        /* HEADER APP */
+        .app-header { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-xl); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+        .top-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light); }
+        .view-toggle-group { display: flex; background: var(--surface-subtle); padding: 4px; border-radius: var(--radius-md); }
+        .btn-view { width: 34px; height: 34px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        .btn-view.active { background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm); }
+        .stats-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .stat-pill { padding: 6px 12px; background: var(--surface-subtle); border-radius: var(--radius-xl); font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .stat-pill.info { background: var(--brand-light); color: var(--brand); }
+        .stat-pill.success { background: var(--success-light); color: var(--success); }
+        .btn-upload-desktop { background: var(--brand); color: #ffffff; padding: 8px 16px; border-radius: var(--radius-md); cursor: pointer; font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; border: none; }
+        .btn-upload-desktop:hover { background: var(--brand-hover); }
+
+        /* FAB */
+        .fab-upload { display: none; position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; background: linear-gradient(135deg, var(--brand), #6366f1); color: white; border-radius: 50%; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: var(--shadow-lg); z-index: 1000; cursor: pointer; transition: 0.2s; }
+        .fab-upload:active { transform: scale(0.95); }
+
+        /* TOOLBAR */
+        .toolbar-grid { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+        .search-wrapper { position: relative; flex: 1; }
+        .search-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-wrapper input { width: 100%; padding: 10px 16px 10px 42px; border-radius: var(--radius-md); border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-primary); font-size: 0.88rem; outline: none; transition: 0.2s; }
+        .search-wrapper input:focus { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 3px var(--brand-glow); }
+        .sort-wrapper { position: relative; display: flex; align-items: center; background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 0 12px; transition: 0.2s; }
+        .sort-wrapper:hover { border-color: var(--brand); background: var(--surface); }
+        .sort-wrapper i { color: var(--brand); font-size: 0.85rem; margin-right: 6px; }
+        .sort-select { padding: 10px 16px 10px 0; border: none; background: transparent; color: var(--text-primary); font-size: 0.82rem; font-weight: 600; outline: none; cursor: pointer; appearance: none; width: 100%; }
+        .btn-refresh { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--border-light); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
+        .btn-refresh:hover { color: var(--brand); border-color: var(--brand); background: var(--surface); }
+
+        /* FILTERS */
+        .filter-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .filter-tabs::-webkit-scrollbar { display: none; }
+        .filter-pill { padding: 6px 16px; border-radius: var(--radius-xl); border: 1px solid var(--border-light); background: var(--surface); color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+        .filter-pill:hover { background: var(--surface-subtle); }
+        .filter-pill.active { background: var(--brand-light); color: var(--brand); border-color: var(--brand-glow); }
+
+        /* UPLOAD PROGRESS */
+        #uploadArea { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 20px; display: none; box-shadow: var(--shadow-sm); border-left: 4px solid var(--brand); }
+        .progress-track { background: var(--surface-subtle); height: 6px; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+        #progressBar { background: linear-gradient(90deg, var(--brand), #818cf8); height: 100%; width: 0%; transition: width 0.2s ease; }
+
+        /* FILE CARDS & GRID */
+        .file-grid { display: grid; gap: 14px; }
+        .mode-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+        .mode-list { grid-template-columns: 1fr; }
+        .file-card { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; transition: 0.2s; box-shadow: var(--shadow-sm); position: relative; }
+        .file-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+        
+        .preview-box { height: 120px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: pointer; border-bottom: 1px solid var(--border-light); }
+        .preview-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+        .file-card:hover .preview-box img { transform: scale(1.05); }
+        .file-icon-wrapper { width: 50px; height: 50px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        
+        /* MODIFIKASI: Kontainer Bintang + Badge Tipe File (Kanan Atas) */
+        .top-right-badges { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; align-items: center; z-index: 10; }
+        .btn-star { background: rgba(255,255,255,0.9); border: none; border-radius: 6px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); backdrop-filter: blur(4px); color: var(--text-muted); transition: 0.2s; }
+        .btn-star:hover { transform: scale(1.15); color: var(--warning); }
+        .btn-star.active { color: var(--warning); }
+        .badge-type { padding: 3px 6px; border-radius: 6px; font-size: 0.6rem; font-weight: 800; background: rgba(255,255,255,0.9); box-shadow: 0 2px 4px rgba(0,0,0,0.05); backdrop-filter: blur(4px); }
+
+        .file-info { padding: 12px; flex-grow: 1; min-width: 0; }
+        .file-name { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; margin-bottom: 4px; }
+        .file-meta { font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+        .file-size-tag { color: var(--brand); font-weight: 700; background: var(--brand-light); padding: 2px 6px; border-radius: 4px; }
+        
+        /* ACTIONS */
+        .actions { display: flex; background: var(--surface); border-top: 1px solid var(--border-light); }
+        .btn-action { flex: 1; padding: 10px 0; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; transition: 0.2s; font-size: 0.95rem; position: relative; }
+        .mode-grid .btn-action:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 25%; height: 50%; width: 1px; background: var(--border-light); }
+        .btn-action:hover { color: var(--brand); background: var(--surface-subtle); }
+        .btn-action.delete:hover { color: var(--danger); background: var(--danger-light); }
+        
+        /* Mode Grid: Sembunyikan tombol bintang di area bawah (karena sudah ada di atas) */
+        .mode-grid .actions .btn-action.star-action { display: none; }
+
+        /* Mode List */
+        .mode-list .file-card { flex-direction: row; align-items: center; padding: 10px; }
+        .mode-list .preview-box { height: 44px; width: 44px; border-radius: 8px; border: none; margin-right: 14px; flex-shrink: 0; }
+        /* Di mode List, kita sembunyikan top badge agar rapi, dan pakai tombol star di .actions */
+        .mode-list .top-right-badges { display: none; }
+        .mode-list .file-icon-wrapper { width: 100%; height: 100%; font-size: 1.1rem; }
+        .mode-list .file-info { padding: 0; }
+        .mode-list .file-meta { justify-content: flex-start; gap: 12px; }
+        .mode-list .actions { border: none; margin-left: auto; gap: 6px; }
+        .mode-list .btn-action { width: 34px; height: 34px; padding: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .mode-list .btn-action::after { display: none !important; }
+        .mode-list .btn-action.star-action.active { color: var(--warning); }
+
+        .empty-state { text-align: center; padding: 50px 20px; background: var(--surface); border-radius: var(--radius-lg); border: 2px dashed var(--border-light); grid-column: 1 / -1; }
+        .empty-state i { font-size: 3rem; color: var(--border-light); margin-bottom: 12px; }
+        .empty-state h3 { font-size: 1.1rem; color: var(--text-primary); }
+
+        /* MODALS */
+        #customDialog { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,0.6); align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 20px; }
+        .dialog-card { background: var(--surface); padding: 20px; border-radius: var(--radius-lg); width: 100%; max-width: 360px; box-shadow: var(--shadow-lg); animation: pop 0.2s ease-out; }
+        .dialog-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+        .dialog-input { width: 100%; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-light); outline: none; margin-bottom: 20px; font-size: 0.9rem; background: var(--surface-subtle); }
+        .dialog-buttons { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-dialog { padding: 8px 14px; border-radius: var(--radius-md); font-weight: 700; cursor: pointer; border: none; }
+        .btn-dialog.cancel { background: var(--surface-subtle); color: var(--text-secondary); }
+        .btn-dialog.confirm { background: var(--brand); color: white; }
+        .btn-dialog.danger { background: var(--danger); color: white; }
+
+        #previewModal { display: none; position: fixed; inset: 0; z-index: 1500; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; backdrop-filter: blur(8px); padding: 16px; }
+        .modal-content { width: 100%; max-width: 900px; height: 85vh; background: transparent; position: relative; display: flex; flex-direction: column; }
+        .close-modal { position: absolute; top: -10px; right: 0; background: rgba(255,255,255,0.2); color: white; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; font-size: 1.1rem; backdrop-filter: blur(4px); }
+
+        #toastContainer { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; width: 90%; max-width: 380px; }
+        .toast { pointer-events: auto; padding: 12px 16px; border-radius: var(--radius-md); background: var(--text-primary); color: white; font-size: 0.85rem; font-weight: 600; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(20px); transition: 0.3s; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.success i { color: var(--success); }
+        .toast.error i { color: var(--danger); }
+
+        @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .main-container { padding: 12px 12px 90px; }
+            .app-header { padding: 14px; border-radius: var(--radius-lg); margin-bottom: 16px; }
+            .hide-mobile { display: none !important; }
+            .btn-upload-desktop { display: none; }
+            .fab-upload { display: flex; }
+            .brand-bar { justify-content: center; margin-bottom: 12px; padding-bottom: 12px; }
+            .brand-back-link { padding: 4px; gap: 0; }
+            .brand-text { display: none; }
+            .brand-icon { width: 40px; height: 40px; }
+            .top-toolbar { margin-bottom: 12px; padding-bottom: 12px; }
+            .stats-group { gap: 6px; }
+            .stat-pill { padding: 4px 10px; font-size: 0.75rem; }
+            .toolbar-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 12px; }
+            .search-wrapper { grid-column: 1 / 3; }
+            .sort-wrapper { grid-column: 1 / 2; width: 100%; }
+            .btn-refresh { grid-column: 2 / 3; }
+            .file-name { font-size: 0.8rem; }
+            .mode-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+            #toastContainer { bottom: 90px; }
+        }
+    </style>
+</head>
+<body>
+
+<label class="fab-upload" title="Unggah File">
+    <i class="fa-solid fa-plus"></i>
+    <input type="file" id="fileInputMobile" multiple hidden onchange="handleFileSelection(event)">
+</label>
+
+<div id="previewModal">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closePreview()"><i class="fa-solid fa-xmark"></i></button>
+        <div id="modalBody" style="width:100%; height:100%; display: flex; justify-content: center; align-items: center; border-radius: var(--radius-lg); overflow: hidden; background: #000;"></div>
+    </div>
+</div>
+
+<div id="customDialog">
+    <div class="dialog-card">
+        <div class="dialog-title" id="dialogTitle">Judul</div>
+        <div class="dialog-message" id="dialogMsg" style="margin-bottom:14px; font-size:0.85rem; color:var(--text-secondary)">Pesan</div>
+        <input type="text" id="dialogInput" class="dialog-input" style="display:none;">
+        <div class="dialog-buttons">
+            <button class="btn-dialog cancel" onclick="closeDialog(false)">Batal</button>
+            <button class="btn-dialog confirm" id="dialogConfirmBtn" onclick="closeDialog(true)">OK</button>
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<div class="main-container">
+    <header class="app-header">
+        <div class="brand-bar">
+            <a href="https://santridroid.com" class="brand-back-link" onclick="return goBackToHome(event)" title="Kembali ke santridroid.com">
+                <img src="favicon.png" onerror="this.onerror=null;this.src='data:image/png;base64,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';" alt="santridroid" class="brand-icon">
+                <span class="brand-text">santridroid</span>
+            </a>
+        </div>
+        <div class="top-toolbar">
+            <div class="view-toggle-group">
+                <button class="btn-view active" onclick="changeView('grid', this)" id="btnGrid"><i class="fa-solid fa-border-all"></i></button>
+                <button class="btn-view" onclick="changeView('list', this)" id="btnList"><i class="fa-solid fa-list-ul"></i></button>
+            </div>
+            <div class="stats-group">
+                <div id="storageSummary" class="stat-pill info" style="display:none;"></div>
+                <div id="fileCount" class="stat-pill success"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+                <label class="btn-upload-desktop">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload
+                    <input type="file" id="fileInputDesktop" multiple hidden onchange="handleFileSelection(event)">
+                </label>
+            </div>
+        </div>
+
+        <div class="toolbar-grid">
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Cari file..." onkeyup="searchFiles()">
+            </div>
+            <div class="sort-wrapper">
+                <i class="fa-solid fa-arrow-down-short-wide"></i>
+                <select id="sortSelect" class="sort-select" onchange="applyFilters()">
+                    <option value="date-desc">Terbaru</option>
+                    <option value="date-asc">Terlama</option>
+                    <option value="size-desc">Terbesar</option>
+                    <option value="size-asc">Terkecil</option>
+                    <option value="name-asc">A - Z</option>
+                    <option value="name-desc">Z - A</option>
+                </select>
+            </div>
+            <button class="btn-refresh" onclick="loadFiles()" title="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
+        </div>
+        
+        <div class="filter-tabs">
+            <button class="filter-pill active" onclick="filterByType('all', this)">Semua</button>
+            <!-- TAB FAVORIT DITAMBAHKAN DI SINI -->
+            <button class="filter-pill" onclick="filterByType('favorite', this)"><i class="fa-solid fa-star" style="margin-right:4px; color:var(--warning)"></i>Favorit</button>
+            <button class="filter-pill" onclick="filterByType('img', this)"><i class="fa-regular fa-image" style="margin-right:4px"></i>Foto</button>
+            <button class="filter-pill" onclick="filterByType('video', this)"><i class="fa-solid fa-video" style="margin-right:4px"></i>Video</button>
+            <button class="filter-pill" onclick="filterByType('doc', this)"><i class="fa-regular fa-file-lines" style="margin-right:4px"></i>Dokumen</button>
+            <button class="filter-pill" onclick="filterByType('archive', this)"><i class="fa-solid fa-file-zipper" style="margin-right:4px"></i>Arsip</button>
+            <button class="filter-pill" onclick="filterByType('apk', this)"><i class="fa-brands fa-android" style="margin-right:4px"></i>APK</button>
+        </div>
+    </header>
+
+    <div id="uploadArea">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--brand);">
+            <span id="uploadStatus"><i class="fa-solid fa-circle-notch fa-spin" style="margin-right:6px"></i>Menyiapkan...</span>
+            <span id="uploadPercent">0%</span>
+        </div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+    </div>
+
+    <div id="fileGrid" class="file-grid mode-grid"></div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. KONFIGURASI FIREBASE (GANTI DENGAN MILIK ANDA)
+    // ==========================================
+    const firebaseConfig = {
+                apiKey: "AIzaSyCSjZ7ay8kUYXJ_3Jqnke3uvTRtwpgCws0",
+                authDomain: "sms-xurel.firebaseapp.com",
+                databaseURL: "https://sms-xurel-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "sms-xurel",
+                storageBucket: "sms-xurel.firebasestorage.app",
+                messagingSenderId: "486134590584",
+                appId: "1:486134590584:web:cac02f4429e0432c05518d",
+                measurementId: "G-RV5ZSH1EG6"
+    };
+
+    // Inisialisasi Firebase
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const database = firebase.database();
+    
+    // Set untuk menyimpan file mana saja yang difavoritkan
+    let favoritedFiles = new Set();
+
+    // Fungsi untuk membuat nama file aman dijadikan key (Firebase melarang karakter '.', '#', '$', dll)
+    function encodeFirebaseKey(name) {
+        return encodeURIComponent(name).replace(/\./g, '%2E').replace(/\#/g, '%23').replace(/\$/g, '%24').replace(/\[/g, '%5B').replace(/\]/g, '%5D');
+    }
+
+    // Listener Realtime: Mengambil daftar favorit saat web dimuat & saat ada perubahan
+    database.ref('favorites').on('value', (snapshot) => {
+        const data = snapshot.val();
+        favoritedFiles.clear();
+        if (data) {
+            Object.keys(data).forEach(key => favoritedFiles.add(decodeURIComponent(key.replace(/%2E/g, '.').replace(/%23/g, '#').replace(/%24/g, '$').replace(/%5B/g, '[').replace(/%5D/g, ']'))));
+        }
+        // Render ulang file jika daftar sudah berhasil di-load dari worker
+        if (allFilesData.length > 0) applyFilters();
+    });
+
+    // Fungsi klik toggle Favorit
+    function toggleFavorite(event, name) {
+        event.stopPropagation(); // Mencegah preview terbuka saat klik bintang
+        const safeKey = encodeFirebaseKey(name);
+        const ref = database.ref('favorites/' + safeKey);
+        
+        if (favoritedFiles.has(name)) {
+            ref.remove();
+            showToast("Dihapus dari favorit", "info");
+        } else {
+            ref.set(true);
+            showToast("Ditambahkan ke favorit", "success");
+        }
+    }
+
+
+    // ==========================================
+    // 2. APLIKASI CLOUD STORAGE UTAMA
+    // ==========================================
+    const WORKER_URL = "https://cloud.xurel.workers.dev"; 
+
+    let allFilesData = []; 
+    let currentFilter = 'all';
+    let isUploading = false;
+    let uploadQueue = [];
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        let icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-exclamation' : 'fa-info-circle');
+        toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 10);
+        setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3500);
+    }
+
+    let dialogResolve = null;
+    function showCustomDialog({ title, message, isPrompt = false, defaultValue = '', isDanger = false, confirmText = 'OK' }) {
+        return new Promise((resolve) => {
+            dialogResolve = resolve;
+            document.getElementById('dialogTitle').innerText = title;
+            document.getElementById('dialogMsg').innerText = message;
+            
+            const input = document.getElementById('dialogInput');
+            const confirmBtn = document.getElementById('dialogConfirmBtn');
+            
+            confirmBtn.innerText = confirmText; 
+            confirmBtn.className = `btn-dialog ${isDanger ? 'danger' : 'confirm'}`;
+
+            if (isPrompt) { input.style.display = 'block'; input.value = defaultValue; setTimeout(() => input.focus(), 50); } 
+            else { input.style.display = 'none'; }
+            
+            document.getElementById('customDialog').style.display = 'flex';
+        });
+    }
+
+    function closeDialog(result) {
+        document.getElementById('customDialog').style.display = 'none';
+        if (!dialogResolve) return;
+        if (result) {
+            const input = document.getElementById('dialogInput');
+            dialogResolve(input.style.display === 'block' ? input.value : true);
+        } else { dialogResolve(null); }
+        dialogResolve = null;
+    }
+
+    function formatSize(bytes) {
+        if (!bytes || bytes === 0) return '0 B';
+        const k = 1024, sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function getFileMeta(name) {
+        const ext = name.split('.').pop().toLowerCase();
+        if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) return { type: 'img', icon: 'fa-regular fa-image', color: '#4f46e5', bg: '#eef2ff' };
+        if (['mp4','webm','mkv','mov'].includes(ext)) return { type: 'video', icon: 'fa-solid fa-film', color: '#8b5cf6', bg: '#f5f3ff' };
+        if (['zip','rar','7z','tar','gz'].includes(ext)) return { type: 'archive', icon: 'fa-solid fa-file-zipper', color: '#f59e0b', bg: '#fffbeb' };
+        if (['apk','apks','xapk','apkm'].includes(ext)) return { type: 'apk', icon: 'fa-brands fa-android', color: '#10b981', bg: '#ecfdf5' };
+        if (ext === 'pdf') return { type: 'doc', icon: 'fa-solid fa-file-pdf', color: '#ef4444', bg: '#fef2f2' };
+        if (['doc','docx','xls','xlsx','ppt','pptx','html','json','txt'].includes(ext)) return { type: 'doc', icon: 'fa-solid fa-file-lines', color: '#0ea5e9', bg: '#f0f9ff' };
+        if (['mp3','wav','ogg'].includes(ext)) return { type: 'audio', icon: 'fa-solid fa-music', color: '#ec4899', bg: '#fdf2f8' };
+        return { type: 'file', icon: 'fa-solid fa-file', color: '#64748b', bg: '#f1f5f9' };
+    }
+
+    async function loadFiles() {
+        document.getElementById('fileCount').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+        try {
+            const res = await fetch(WORKER_URL);
+            allFilesData = await res.json();
+            
+            const totalBytes = allFilesData.reduce((acc, curr) => acc + (curr.size || 0), 0);
+            const sumBadge = document.getElementById('storageSummary');
+            sumBadge.style.display = 'inline-flex';
+            
+            sumBadge.innerHTML = `<i class="fa-solid fa-hard-drive"></i> ${formatSize(totalBytes)}`;
+            document.getElementById('fileCount').innerHTML = `<i class="fa-solid fa-file"></i> ${allFilesData.length}`;
+            
+            applyFilters();
+        } catch(e) {
+            showToast("Gagal menyambungkan ke Cloud", "error");
+            document.getElementById('fileCount').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Error';
+        }
+    }
+
+    function renderFiles(filesArray) {
+        const grid = document.getElementById('fileGrid');
+        grid.innerHTML = '';
+        
+        if (filesArray.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <h3>Tidak ada file</h3>
+                </div>
+            `; return;
+        }
+
+        filesArray.forEach(file => {
+            const meta = getFileMeta(file.name);
+            const dateStr = new Date(file.uploaded).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            
+            // Cek apakah file difavoritkan
+            const isFav = favoritedFiles.has(file.name);
+            const starIconClass = isFav ? 'fa-solid fa-star' : 'fa-regular fa-star';
+            const starBtnClass = isFav ? 'btn-star active' : 'btn-star';
+            const actionStarClass = isFav ? 'btn-action star-action active' : 'btn-action star-action';
+
+            const card = document.createElement('div');
+            card.className = 'file-card';
+            card.innerHTML = `
+                <div class="preview-box" onclick="handlePreview('${file.download_url}', '${file.name}')">
+                    <!-- Bintang & Tipe File (Kiri ke Kanan) -->
+                    <div class="top-right-badges">
+                        <button class="${starBtnClass}" onclick="toggleFavorite(event, '${file.name}')" title="Favorit">
+                            <i class="${starIconClass}"></i>
+                        </button>
+                        <span class="badge-type" style="color: ${meta.color};">${file.name.split('.').pop().toUpperCase()}</span>
+                    </div>
+
+                    ${meta.type === 'img' ? `<img src="${file.download_url}" loading="lazy">` : `<div class="file-icon-wrapper" style="background:${meta.bg}; color:${meta.color};"><i class="${meta.icon}"></i></div>`}
+                </div>
+                <div class="file-info">
+                    <span class="file-name" title="${file.name}">${file.name}</span>
+                    <div class="file-meta"><span class="file-size-tag">${formatSize(file.size)}</span><span>${dateStr}</span></div>
+                </div>
+                <div class="actions">
+                    <!-- Tombol Bintang untuk Mode List -->
+                    <button class="${actionStarClass}" onclick="toggleFavorite(event, '${file.name}')" title="Favorit"><i class="${starIconClass}"></i></button>
+                    <button class="btn-action" onclick="copyLink('${file.download_url}', this)" title="Salin"><i class="fa-regular fa-copy"></i></button>
+                    <button class="btn-action" onclick="renameFile('${file.name}')" title="Ubah Nama"><i class="fa-regular fa-pen-to-square"></i></button>
+                    <button class="btn-action" onclick="downloadFile('${file.download_url}', '${file.name}')" title="Download"><i class="fa-solid fa-arrow-down"></i></button>
+                    <button class="btn-action delete" onclick="deleteFile('${file.name}')" title="Hapus"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function searchFiles() { applyFilters(); }
+    
+    function filterByType(type, btn) {
+        currentFilter = type;
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); 
+        applyFilters();
+    }
+    
+    function applyFilters() {
+        let filtered = [...allFilesData];
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const sortVal = document.getElementById('sortSelect').value;
+        
+        // Filter Pencarian
+        if (query) filtered = filtered.filter(f => f.name.toLowerCase().includes(query));
+        
+        // Filter Tipe / Favorit
+        if (currentFilter === 'favorite') {
+            filtered = filtered.filter(f => favoritedFiles.has(f.name));
+        } else if (currentFilter !== 'all') {
+            filtered = filtered.filter(f => getFileMeta(f.name).type === currentFilter);
+        }
+
+        // Pengurutan
+        filtered.sort((a, b) => {
+            if (sortVal === 'date-desc') return new Date(b.uploaded) - new Date(a.uploaded);
+            if (sortVal === 'date-asc') return new Date(a.uploaded) - new Date(b.uploaded);
+            if (sortVal === 'size-desc') return (b.size || 0) - (a.size || 0); 
+            if (sortVal === 'size-asc') return (a.size || 0) - (b.size || 0);  
+            if (sortVal === 'name-asc') return a.name.localeCompare(b.name);
+            if (sortVal === 'name-desc') return b.name.localeCompare(a.name);
+        });
+        
+        renderFiles(filtered);
+    }
+
+    function handleFileSelection(e) {
+        if (!e.target.files.length) return;
+        uploadQueue.push(...Array.from(e.target.files));
+        e.target.value = '';
+        if (!isUploading) processNextInQueue();
+    }
+
+    function processNextInQueue() {
+        if (!uploadQueue.length) {
+            isUploading = false; document.getElementById('uploadArea').style.display = 'none';
+            loadFiles(); return;
+        }
+        isUploading = true;
+        uploadSingleFile(uploadQueue.shift());
+    }
+
+    function uploadSingleFile(file) {
+        const area = document.getElementById('uploadArea');
+        const bar = document.getElementById('progressBar');
+        const pct = document.getElementById('uploadPercent');
+        const stat = document.getElementById('uploadStatus');
+        
+        bar.style.width = '0%'; pct.innerText = '0%'; area.style.display = 'block';
+        stat.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin" style="margin-right:6px"></i>Upload: ${file.name} ${uploadQueue.length ? `(Sisa: ${uploadQueue.length})` : ''}`;
+        
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", `${WORKER_URL}/${encodeURIComponent(file.name)}`, true);
+
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+                const p = Math.round((e.loaded / e.total) * 100);
+                bar.style.width = p + '%'; pct.innerText = p + '%';
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status === 200 || xhr.status === 201) showToast(`Berhasil: ${file.name}`, 'success');
+            else if (xhr.status === 413) showToast(`Gagal: ${file.name} (Terlalu besar)`, 'error');
+            else showToast(`Gagal: ${file.name} (Code: ${xhr.status})`, 'error');
+            processNextInQueue();
+        };
+
+        xhr.onerror = () => { showToast(`Koneksi terputus saat upload ${file.name}.`, 'error'); processNextInQueue(); };
+        xhr.send(file);
+    }
+
+    async function downloadFile(url, name) {
+        const confirmDownload = await showCustomDialog({ 
+            title: "Unduh File", 
+            message: `Ingin menyimpan "${name}" ke perangkat Anda?`, 
+            isDanger: false, 
+            confirmText: "Download" 
+        });
+        
+        if (!confirmDownload) return;
+
+        const downloadUrl = url + "?download=true";
+        const a = document.createElement('a'); 
+        a.href = downloadUrl; 
+        a.download = name; 
+        a.target = '_blank';
+        document.body.appendChild(a); 
+        a.click(); 
+        document.body.removeChild(a);
+        
+        showToast("Memulai download...", "info");
+    }
+
+    function handlePreview(url, name) {
+        const ext = name.split('.').pop().toLowerCase();
+        const body = document.getElementById('modalBody');
+        document.getElementById('previewModal').style.display = 'flex';
+        body.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="color:white; font-size:2rem;"></i>';
+        
+        if (['jpg','jpeg','png','gif','webp'].includes(ext)) { 
+            body.innerHTML = `<img src="${url}" style="max-width:100%; max-height:100%; object-fit:contain;">`; 
+        } 
+        else if (['mp4','webm'].includes(ext)) { 
+            body.innerHTML = `<video src="${url}" controls autoplay style="width:100%; max-height:100%;"></video>`; 
+        } 
+        else if (['pdf','txt','html','json'].includes(ext)) { 
+            body.innerHTML = `<iframe src="${url}" style="width:100%; height:100%; border:none; background:white;"></iframe>`; 
+        } 
+        else { 
+            closePreview(); 
+            downloadFile(url, name); 
+        }
+    }
+
+    function closePreview() { document.getElementById('previewModal').style.display = 'none'; document.getElementById('modalBody').innerHTML = ''; }
+    
+    async function renameFile(old) {
+        const nw = await showCustomDialog({ title: "Ubah Nama", message: "Nama baru:", isPrompt: true, defaultValue: old, confirmText: "Simpan" });
+        if (!nw || nw === old) return;
+        let final = nw.includes('.') ? nw : nw + '.' + old.split('.').pop();
+        try {
+            await fetch(`${WORKER_URL}/${encodeURIComponent(old)}`, { method: 'POST', body: JSON.stringify({ action: "rename", newName: final }) });
+            
+            // JIKA FILE DIUBAH NAMANYA, PINDAHKAN FAVORITNYA JUGA
+            if (favoritedFiles.has(old)) {
+                database.ref('favorites/' + encodeFirebaseKey(old)).remove();
+                database.ref('favorites/' + encodeFirebaseKey(final)).set(true);
+            }
+
+            showToast("Nama diubah", "success"); loadFiles();
+        } catch(e) { showToast("Gagal mengubah", "error"); }
+    }
+    
+    function goBackToHome(e) {
+        if (window.SantridroidNative && typeof window.SantridroidNative.goHome === 'function') {
+            if (e) e.preventDefault();
+            window.SantridroidNative.goHome();
+            return false;
+        }
+        return true;
+    }
+
+    function copyLink(url, btn) {
+        const markSuccess = () => {
+            showToast("Link disalin!", "success");
+            const ori = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-check" style="color:var(--success)"></i>';
+            setTimeout(() => btn.innerHTML = ori, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(markSuccess).catch(() => {
+                fallbackCopy(url, markSuccess);
+            });
+        } else {
+            fallbackCopy(url, markSuccess);
+        }
+    }
+
+    function fallbackCopy(text, onOk) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (onOk) onOk();
+        } catch (err) {
+            showToast("Gagal menyalin link", "error");
+        }
+    }
+
+    async function deleteFile(name) {
+        const conf = await showCustomDialog({ title: "Hapus File", message: `Hapus permanen ${name}?`, isDanger: true, confirmText: "Hapus" });
+        if (!conf) return;
+        try {
+            await fetch(`${WORKER_URL}/${encodeURIComponent(name)}`, { method: 'DELETE' });
+            
+            // HAPUS DARI DAFTAR FAVORIT (JIKA ADA)
+            if (favoritedFiles.has(name)) {
+                database.ref('favorites/' + encodeFirebaseKey(name)).remove();
+            }
+
+            showToast("Dihapus", "success"); loadFiles();
+        } catch(e) { showToast("Gagal menghapus", "error"); }
+    }
+
+    function changeView(mode, btn) {
+        document.getElementById('fileGrid').className = `file-grid mode-${mode}`;
+        document.querySelectorAll('.btn-view').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    loadFiles();
+</script>
+</body>
+</html>

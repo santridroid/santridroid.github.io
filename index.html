@@ -177,7 +177,7 @@
         </header>
         <div id="main-menu" class="admin-popup">
             <div class="menu-item" onclick="openAdminMenu(event)"><i class="fas fa-user-shield" style="color: #3498db; font-size: 22px;"></i> Admin Panel</div>
-            <div class="menu-item" onclick="switchToNotesView()"><i class="fas fa-sticky-note" style="color: #f1c40f; font-size: 22px;"></i> Catatan</div>
+            <div class="menu-item" onclick="openDownloadCloud(event)"><i class="fas fa-download" style="color: #2ecc71; font-size: 22px;"></i> Download</div>
             <div class="menu-item" id="menu-pilih-server" onclick="openServerModal(event)"><i class="fas fa-server" style="color: #e67e22; font-size: 22px;"></i> Pilih Server</div>
             <div class="menu-item" id="menu-update-app" style="display: none;" onclick="triggerNativeUpdateDialog()"><i class="fas fa-cloud-download-alt" style="color: #16a085; font-size: 22px;"></i> Update Aplikasi</div>
         </div>
@@ -1167,8 +1167,24 @@
         return Boolean(window.SantridroidNative) || /SantridroidApp\//i.test(navigator.userAgent || '');
     }
 
+    function canUseSmsService() {
+        return isAndroidApp() && (typeof isVerifiedLoggedIn === 'function' ? isVerifiedLoggedIn() : false);
+    }
+
+    function openDownloadCloud(e) {
+        if (e) e.stopPropagation();
+        const mainMenu = document.getElementById('main-menu');
+        if (mainMenu) mainMenu.classList.remove('active');
+        if (isAndroidApp() && navigator.onLine === false) {
+            window.location.href = 'file:///android_asset/cloud.html';
+            return;
+        }
+        window.location.href = 'https://santridroid.com/cloud.html';
+    }
+
     function applyPlatformAccessUI() {
         const inApp = isAndroidApp();
+        const smsAllowed = canUseSmsService();
         const provSel = document.getElementById('provider-selector');
         const balEl = document.getElementById('sms-balance');
         const smsSec = document.getElementById('sms-service-section');
@@ -1176,8 +1192,8 @@
         const menuServer = document.getElementById('menu-pilih-server');
         const menuUpdate = document.getElementById('menu-update-app');
 
-        if (provSel) provSel.style.display = inApp ? '' : 'none';
-        if (balEl) balEl.style.display = inApp ? '' : 'none';
+        if (provSel) provSel.style.display = smsAllowed ? '' : 'none';
+        if (balEl) balEl.style.display = smsAllowed ? '' : 'none';
         if (menuServer) menuServer.style.display = inApp ? 'flex' : 'none';
         if (menuUpdate) menuUpdate.style.display = inApp ? 'flex' : 'none';
 
@@ -1825,10 +1841,10 @@
         }
 
         setInterval(() => {
-            if (isAndroidApp() && navigator.onLine !== false) pollSms();
+            if (canUseSmsService() && navigator.onLine !== false) pollSms();
         }, 5000);
         setInterval(() => {
-            if (isAndroidApp()) updateSmsTimers();
+            if (canUseSmsService()) updateSmsTimers();
         }, 1000);
     }
 
@@ -4262,7 +4278,11 @@
     }
 
     function renderCachedActiveOrdersImmediately() {
-        if (!isAndroidApp()) return;
+        if (!canUseSmsService()) {
+            const ordBox = document.getElementById('sms-orders');
+            if (ordBox) ordBox.innerHTML = '';
+            return;
+        }
         const cached = getLocalActiveOrdersList();
         renderSmsOrders(cached);
     }
@@ -4270,6 +4290,23 @@
     function refreshSms() {
         if (typeof applyPlatformAccessUI === 'function') applyPlatformAccessUI();
         if (!isAndroidApp()) return;
+
+        if (!isVerifiedLoggedIn()) {
+            const ordBox = document.getElementById('sms-orders');
+            if (ordBox) ordBox.innerHTML = '';
+            const balEl = document.getElementById('sms-balance');
+            if (balEl) balEl.innerText = 'Rp 0';
+            const pricesBox = document.getElementById('sms-prices');
+            if (pricesBox) {
+                pricesBox.innerHTML = `<div style="padding:22px 16px; text-align:center; color:#475569;">
+                    <i class="fas fa-lock" style="font-size:24px; color:#3498db; margin-bottom:8px; display:block;"></i>
+                    <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:#1e293b;">Layanan SMS Terkunci</div>
+                    <div style="font-size:12px; color:#64748b; margin-bottom:12px;">Silahkan login akun terlebih dahulu untuk menggunakan layanan SMS.</div>
+                    <button type="button" onclick="openAdminMenu(event)" style="background:#3498db; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;"><i class="fas fa-sign-in-alt"></i> Login Akun</button>
+                </div>`;
+            }
+            return;
+        }
 
         // Langsung tampilkan nomor yang sudah dipesan dari penyimpanan lokal tanpa menunggu loading server!
         renderCachedActiveOrdersImmediately();
@@ -4288,7 +4325,7 @@
     }
 
     async function updateSmsBal() {
-        if(!isAndroidApp() || !isWorkerLocked || navigator.onLine === false) return;
+        if(!canUseSmsService() || !isWorkerLocked || navigator.onLine === false) return;
         try {
             const provider = document.getElementById('provider-selector').value;
             const res = await fetchWorker(`/get-balance`);
@@ -4430,7 +4467,7 @@
     }
 
     async function loadSmsPrices() {
-        if(!isAndroidApp() || !isWorkerLocked || navigator.onLine === false) return;
+        if(!canUseSmsService() || !isWorkerLocked || navigator.onLine === false) return;
         const box = document.getElementById('sms-prices');
         if (box) box.innerHTML = '<div style="padding:20px; text-align:center; color:#888; font-size:14px;">Memuat data...</div>';
         try {
@@ -4455,6 +4492,7 @@
 
     async function buySms(pid, price, name) {
         if(!isAndroidApp()) return showModal("Peringatan", "Layanan SMS hanya tersedia melalui aplikasi Android SANTRIDROID.", "alert");
+        if(!isVerifiedLoggedIn()) return showModal("Peringatan", "Silahkan login terlebih dahulu untuk menggunakan layanan SMS.", "alert");
         if(!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
         const provider = document.getElementById('provider-selector').value;
         let priceTxt = `Rp ${price}`;
@@ -4509,7 +4547,7 @@
     }
 
     async function pollSms() {
-        if(!isAndroidApp() || !isWorkerLocked) return;
+        if(!canUseSmsService() || !isWorkerLocked) return;
         if (navigator.onLine === false) {
             renderCachedActiveOrdersImmediately();
             return;
@@ -4786,7 +4824,7 @@
             }
         }
 
-        if (fetchRemote && isAndroidApp() && isWorkerLocked && navigator.onLine !== false) {
+        if (fetchRemote && canUseSmsService() && isWorkerLocked && navigator.onLine !== false) {
             try {
                 const sep = WORKER_URL.includes('?') ? '&' : '?';
                 const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
@@ -4879,6 +4917,7 @@
         const item = window._smsHistoryRenderList[idx];
         if (!item) return;
         if (!isAndroidApp()) return showModal("Peringatan", "Layanan SMS hanya tersedia di aplikasi Android.", "alert");
+        if (!isVerifiedLoggedIn()) return showModal("Peringatan", "Silahkan login terlebih dahulu untuk menggunakan layanan SMS.", "alert");
         if (!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
 
         const prov = item.provider || 'smscode';
@@ -5298,6 +5337,7 @@
 
     async function actSms(action, id) {
         if(!isAndroidApp()) return showModal("Peringatan", "Layanan SMS hanya tersedia melalui aplikasi Android.", "alert");
+        if(!isVerifiedLoggedIn()) return showModal("Peringatan", "Silahkan login terlebih dahulu untuk menggunakan layanan SMS.", "alert");
         if(!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
         if(!await showModal("Konfirmasi", action === 'cancel' ? "Batalkan pesanan ini?" : "Lanjutkan aksi ini?")) return;
         const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
