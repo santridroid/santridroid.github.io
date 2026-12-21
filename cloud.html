@@ -218,10 +218,10 @@
             .top-toolbar { margin-bottom: 12px; padding-bottom: 12px; }
             .stats-group { gap: 6px; }
             .stat-pill { padding: 4px 10px; font-size: 0.75rem; }
-            .toolbar-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 12px; }
-            .search-wrapper { grid-column: 1 / 3; }
+            .toolbar-grid { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; margin-bottom: 12px; }
+            .search-wrapper { grid-column: 1 / 4; }
             .sort-wrapper { grid-column: 1 / 2; width: 100%; }
-            .btn-refresh { grid-column: 2 / 3; }
+            .btn-refresh { grid-column: auto; }
             .file-name { font-size: 0.8rem; }
             .mode-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
             #toastContainer { bottom: 90px; }
@@ -295,6 +295,7 @@
                     <option value="name-desc">Z - A</option>
                 </select>
             </div>
+            <button class="btn-refresh" onclick="openWorkerSettings()" title="Atur URL Worker"><i class="fa-solid fa-gear"></i></button>
             <button class="btn-refresh" onclick="loadFiles()" title="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
         </div>
         
@@ -323,17 +324,13 @@
 
 <script>
     // ==========================================
-    // 1. KONFIGURASI FIREBASE (GANTI DENGAN MILIK ANDA)
+    // 1. KONFIGURASI FIREBASE SANTRIDROID
     // ==========================================
     const firebaseConfig = {
-                apiKey: "AIzaSyCSjZ7ay8kUYXJ_3Jqnke3uvTRtwpgCws0",
-                authDomain: "sms-xurel.firebaseapp.com",
-                databaseURL: "https://sms-xurel-default-rtdb.asia-southeast1.firebasedatabase.app",
-                projectId: "sms-xurel",
-                storageBucket: "sms-xurel.firebasestorage.app",
-                messagingSenderId: "486134590584",
-                appId: "1:486134590584:web:cac02f4429e0432c05518d",
-                measurementId: "G-RV5ZSH1EG6"
+        apiKey: "AIzaSyBuquQlJWdSUuHhmJBxBGa1LNzWUdFNdzE",
+        authDomain: "santridroid-link.firebaseapp.com",
+        databaseURL: "https://santridroid-link-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "santridroid-link"
     };
 
     // Inisialisasi Firebase
@@ -351,7 +348,7 @@
     }
 
     // Listener Realtime: Mengambil daftar favorit saat web dimuat & saat ada perubahan
-    database.ref('favorites').on('value', (snapshot) => {
+    database.ref('cloud_favorites').on('value', (snapshot) => {
         const data = snapshot.val();
         favoritedFiles.clear();
         if (data) {
@@ -365,7 +362,7 @@
     function toggleFavorite(event, name) {
         event.stopPropagation(); // Mencegah preview terbuka saat klik bintang
         const safeKey = encodeFirebaseKey(name);
-        const ref = database.ref('favorites/' + safeKey);
+        const ref = database.ref('cloud_favorites/' + safeKey);
         
         if (favoritedFiles.has(name)) {
             ref.remove();
@@ -380,7 +377,41 @@
     // ==========================================
     // 2. APLIKASI CLOUD STORAGE UTAMA
     // ==========================================
-    const WORKER_URL = "https://cloud.xurel.workers.dev"; 
+    // Isi dengan URL Cloudflare Worker R2 milik Anda sendiri (dari file cloud_worker.js)
+    // Contoh: "https://cloud.santridroid.workers.dev"
+    const DEFAULT_WORKER_URL = "";
+    const WORKER_STORAGE_KEY = "santridroid_cloud_worker_url";
+    let WORKER_URL = (localStorage.getItem(WORKER_STORAGE_KEY) || DEFAULT_WORKER_URL || "").trim().replace(/\/+$/, "");
+
+    // Ambil URL Worker otomatis dari Firebase jika diset di app_config/cloud_worker_url
+    database.ref('app_config/cloud_worker_url').on('value', (snap) => {
+        const val = snap.val();
+        if (val && typeof val === 'string' && val.trim()) {
+            const clean = val.trim().replace(/\/+$/, "");
+            if (clean !== WORKER_URL) {
+                WORKER_URL = clean;
+                localStorage.setItem(WORKER_STORAGE_KEY, clean);
+                loadFiles();
+            }
+        }
+    });
+
+    async function openWorkerSettings() {
+        const inputUrl = await showCustomDialog({
+            title: "URL Cloudflare Worker",
+            message: "Masukkan URL Worker R2 milik Anda sendiri (contoh: https://cloud-nama.workers.dev).",
+            isPrompt: true,
+            defaultValue: WORKER_URL,
+            confirmText: "Simpan"
+        });
+        if (inputUrl === null) return;
+        const clean = inputUrl.trim().replace(/\/+$/, "");
+        WORKER_URL = clean;
+        if (clean) localStorage.setItem(WORKER_STORAGE_KEY, clean);
+        else localStorage.removeItem(WORKER_STORAGE_KEY);
+        showToast(clean ? "URL Worker disimpan" : "URL Worker dikosongkan", "success");
+        loadFiles();
+    }
 
     let allFilesData = []; 
     let currentFilter = 'all';
@@ -448,6 +479,25 @@
     }
 
     async function loadFiles() {
+        if (!WORKER_URL) {
+            allFilesData = [];
+            document.getElementById('storageSummary').style.display = 'none';
+            document.getElementById('fileCount').innerHTML = '<i class="fa-solid fa-gear"></i> Setup';
+            const grid = document.getElementById('fileGrid');
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <h3>Cloud Storage Belum Dihubungkan</h3>
+                    <p style="font-size:0.85rem; color:var(--text-secondary); margin:8px auto 16px; max-width:420px;">
+                        Deploy file <strong>cloud_worker.js</strong> ke Cloudflare Worker dengan binding R2 Bucket bernama <strong>BUCKET</strong>, lalu masukkan URL Worker Anda.
+                    </p>
+                    <button type="button" class="btn-upload-desktop" style="display:inline-flex;" onclick="openWorkerSettings()">
+                        <i class="fa-solid fa-gear"></i> Atur URL Worker
+                    </button>
+                </div>
+            `;
+            return;
+        }
         document.getElementById('fileCount').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
         try {
             const res = await fetch(WORKER_URL);
@@ -560,6 +610,12 @@
 
     function handleFileSelection(e) {
         if (!e.target.files.length) return;
+        if (!WORKER_URL) {
+            e.target.value = '';
+            showToast("Atur URL Worker terlebih dahulu", "error");
+            openWorkerSettings();
+            return;
+        }
         uploadQueue.push(...Array.from(e.target.files));
         e.target.value = '';
         if (!isUploading) processNextInQueue();
@@ -658,8 +714,8 @@
             
             // JIKA FILE DIUBAH NAMANYA, PINDAHKAN FAVORITNYA JUGA
             if (favoritedFiles.has(old)) {
-                database.ref('favorites/' + encodeFirebaseKey(old)).remove();
-                database.ref('favorites/' + encodeFirebaseKey(final)).set(true);
+                database.ref('cloud_favorites/' + encodeFirebaseKey(old)).remove();
+                database.ref('cloud_favorites/' + encodeFirebaseKey(final)).set(true);
             }
 
             showToast("Nama diubah", "success"); loadFiles();
@@ -714,7 +770,7 @@
             
             // HAPUS DARI DAFTAR FAVORIT (JIKA ADA)
             if (favoritedFiles.has(name)) {
-                database.ref('favorites/' + encodeFirebaseKey(name)).remove();
+                database.ref('cloud_favorites/' + encodeFirebaseKey(name)).remove();
             }
 
             showToast("Dihapus", "success"); loadFiles();
