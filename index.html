@@ -174,9 +174,9 @@
         </header>
         <div id="main-menu" class="admin-popup">
             <div class="menu-item" onclick="openAdminMenu(event)"><i class="fas fa-user-shield" style="color: #3498db; font-size: 22px;"></i> Admin Panel</div>
-
             <div class="menu-item" onclick="switchToNotesView()"><i class="fas fa-sticky-note" style="color: #f1c40f; font-size: 22px;"></i> Catatan</div>
-            <div class="menu-item" onclick="openServerModal(event)"><i class="fas fa-server" style="color: #e67e22; font-size: 22px;"></i> Pilih Server</div>
+            <div class="menu-item" id="menu-pilih-server" onclick="openServerModal(event)"><i class="fas fa-server" style="color: #e67e22; font-size: 22px;"></i> Pilih Server</div>
+            <div class="menu-item" id="menu-update-app" style="display: none;" onclick="triggerNativeUpdateDialog()"><i class="fas fa-cloud-download-alt" style="color: #16a085; font-size: 22px;"></i> Update Aplikasi</div>
         </div>
         <div id="admin-menu" class="admin-popup">
             <div id="login-form">
@@ -196,15 +196,45 @@
                     <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Mode Index (Aplikasi):</div>
                     <select id="admin-index-mode" class="form-input" onchange="changeIndexSourceMode()" style="margin-bottom: 8px;">
                         <option value="offline">Versi Offline (Lokal)</option>
-                        <option value="online">Versi Online (santridroid.github.io)</option>
+                        <option value="online">Versi Online (santridroid.com)</option>
                     </select>
-                    <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+                    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
                         <button id="btn-sync-index" class="btn btn-teal" onclick="syncOfflineIndex(this)" style="flex: 1; margin: 0;">
                             <i class="fas fa-sync-alt"></i> SINKRON
                         </button>
                         <button id="btn-sync-all-index" class="btn btn-purple" onclick="triggerGlobalSyncAll(this)" style="flex: 1; margin: 0;">
                             <i class="fas fa-globe"></i> SYNC ALL
                         </button>
+                    </div>
+                    <button type="button" class="btn btn-blue" onclick="syncAllSettingsFromCloud(true)" style="margin-bottom: 12px; font-size: 12px; padding: 7px;">
+                        <i class="fas fa-cloud-download-alt"></i> Simpan Pengaturan ke Lokal
+                    </button>
+
+                    <hr style="margin: 12px 0; border: 0; border-top: 1px solid #ddd;">
+                    <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Link Utama (Update Aplikasi):</div>
+                    <input type="text" id="admin-main-url" class="form-input" placeholder="https://santridroid.com" style="margin-bottom: 6px; font-size: 12px;">
+                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <button type="button" class="btn btn-green" onclick="saveAdminMainUrl()" style="flex: 1; font-size: 12px;">Simpan Link</button>
+                        <button type="button" class="btn btn-orange" onclick="resetAdminMainUrl()" style="width: auto; padding: 0 12px; font-size: 12px;">Default</button>
+                    </div>
+
+                    <hr style="margin: 12px 0; border: 0; border-top: 1px solid #ddd;">
+                    <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">Server Worker (Multi-Server):</div>
+                    <select id="admin-active-worker" class="form-input" onchange="changeAdminDefaultWorker()" style="margin-bottom: 6px; font-size: 12px;"></select>
+                    <input type="text" id="admin-new-worker-name" class="form-input" placeholder="Nama Server (Cth: Server 6)" style="margin-bottom: 6px; font-size: 12px;">
+                    <input type="text" id="admin-new-worker-url" class="form-input" placeholder="https://nama.workers.dev" style="margin-bottom: 6px; font-size: 12px;">
+                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <button type="button" class="btn btn-green" onclick="addAdminWorkerServer()" style="flex: 1; font-size: 12px;">Tambah Server</button>
+                        <button type="button" class="btn btn-red" onclick="removeSelectedAdminWorker()" style="flex: 1; font-size: 12px;">Hapus Aktif</button>
+                    </div>
+
+                    <hr style="margin: 12px 0; border: 0; border-top: 1px solid #ddd;">
+                    <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px;">URL Pengaturan Proxy:</div>
+                    <input type="text" id="admin-proxy-check-url" class="form-input" placeholder="URL Cek IP Proxy (https://ipwho.is/)" style="margin-bottom: 6px; font-size: 12px;">
+                    <input type="text" id="admin-proxy-list-url" class="form-input" placeholder="URL Daftar Proxy (Opsional, 1 baris 1 proxy)" style="margin-bottom: 6px; font-size: 12px;">
+                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <button type="button" class="btn btn-blue" onclick="saveAdminProxyUrls()" style="flex: 1; font-size: 12px;">Simpan Proxy URL</button>
+                        <button type="button" class="btn btn-teal" onclick="syncProxyListFromConfigUrl()" style="width: auto; padding: 0 12px; font-size: 12px;">Sync</button>
                     </div>
                     <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ddd;">
                 </div>
@@ -483,24 +513,7 @@
 <div id="server-modal" class="modal-overlay">
     <div class="modal-box">
         <h3 style="margin-bottom:15px; color:#333;">Pilih Server Worker</h3>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-            <button class="btn btn-blue server-btn" style="position: relative;" data-url="https://sms-virtual.santridroid.workers.dev" onclick="setServer('https://sms-virtual.santridroid.workers.dev')">
-                <i class="fas fa-check server-check-icon" style="position: absolute; left: 15px; display: none;"></i> Server 1 (santridroid)
-            </button>
-            <button class="btn btn-green server-btn" style="position: relative;" data-url="https://sms.laivia-agassy.workers.dev" onclick="setServer('https://sms.laivia-agassy.workers.dev')">
-                <i class="fas fa-check server-check-icon" style="position: absolute; left: 15px; display: none;"></i> Server 2 (laivia-agassy)
-            </button>
-            <button class="btn btn-purple server-btn" style="position: relative;" data-url="https://sms.aureliajasmine717.workers.dev" onclick="setServer('https://sms.aureliajasmine717.workers.dev')">
-                <i class="fas fa-check server-check-icon" style="position: absolute; left: 15px; display: none;"></i> Server 3 (aureliajasmine717)
-            </button>
-            <button class="btn btn-purple server-btn" style="position: relative; background-color: #f39c12; color: white;" data-url="https://sms.ayambalon78.workers.dev" onclick="setServer('https://sms.ayambalon78.workers.dev')">
-                <i class="fas fa-check server-check-icon" style="position: absolute; left: 15px; display: none;"></i> Server 4 (ayambalon78)
-            </button>
-            <button class="btn btn-purple server-btn" style="position: relative; background-color: #16a085; color: white;" data-url="https://sms.nafidan03.workers.dev" onclick="setServer('https://sms.nafidan03.workers.dev')">
-                <i class="fas fa-check server-check-icon" style="position: absolute; left: 15px; display: none;"></i> Server 5 (nafidan03)
-            </button>
-            <button class="btn" style="background:#bdc3c7; color:#333; margin-top:10px;" onclick="closeServerModal()">Batal</button>
-        </div>
+        <div id="server-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
 </div>
 <!-- MODAL EDIT DAFTAR NOMOR -->
@@ -1147,6 +1160,47 @@
         }
     }
 
+    function isAndroidApp() {
+        return Boolean(window.SantridroidNative) || /SantridroidApp\//i.test(navigator.userAgent || '');
+    }
+
+    function applyPlatformAccessUI() {
+        const inApp = isAndroidApp();
+        const provSel = document.getElementById('provider-selector');
+        const balEl = document.getElementById('sms-balance');
+        const smsSec = document.getElementById('sms-service-section');
+        const catatanSec = document.getElementById('main-catatan-section');
+        const menuServer = document.getElementById('menu-pilih-server');
+        const menuUpdate = document.getElementById('menu-update-app');
+
+        if (provSel) provSel.style.display = inApp ? '' : 'none';
+        if (balEl) balEl.style.display = inApp ? '' : 'none';
+        if (menuServer) menuServer.style.display = inApp ? 'flex' : 'none';
+        if (menuUpdate) menuUpdate.style.display = inApp ? 'flex' : 'none';
+
+        if (!inApp) {
+            if (smsSec) smsSec.style.display = 'none';
+        } else {
+            if (currentViewMode === 'catatan') {
+                if (smsSec) smsSec.style.display = 'none';
+                if (catatanSec) catatanSec.style.display = 'block';
+            } else {
+                if (smsSec) smsSec.style.display = 'block';
+                if (catatanSec) catatanSec.style.display = 'none';
+            }
+        }
+    }
+
+    function triggerNativeUpdateDialog() {
+        const mainMenu = document.getElementById('main-menu');
+        if (mainMenu) mainMenu.classList.remove('active');
+        if (window.SantridroidNative && typeof window.SantridroidNative.showUpdateDialog === 'function') {
+            window.SantridroidNative.showUpdateDialog();
+        } else {
+            syncOfflineIndex(null);
+        }
+    }
+
     function syncOfflineIndex(btnElement) {
         if (window.SantridroidNative && typeof window.SantridroidNative.syncIndexFromOnline === 'function') {
             if (btnElement) {
@@ -1168,8 +1222,11 @@
         if (typeof showToast === 'function' && message) {
             showToast(message);
         }
+        if (success && typeof syncAllSettingsFromCloud === 'function') {
+            syncAllSettingsFromCloud(false);
+        }
         if (!success) {
-            showModal('Sinkronisasi Gagal', message || 'Gagal mengunduh index.html dari santridroid.github.io', 'alert');
+            showModal('Sinkronisasi Gagal', message || 'Gagal mengunduh update dari link utama', 'alert');
         }
     };
 
@@ -1353,7 +1410,298 @@
     const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "ULTRAMAN", "MAHFUDZ", "KARIM", "UBAYD", "FATIH", "BAMBANG", "RUSLI", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
     let dynamicUsers = [...DEFAULT_USERS];
 
-    let WORKER_URL = localStorage.getItem('xurel_worker_url') || "https://sms.laivia-agassy.workers.dev";
+    const DEFAULT_MAIN_URL = "https://santridroid.com";
+    const DEFAULT_PROXY_CHECK_URL = "https://ipwho.is/";
+    const DEFAULT_WORKER_SERVERS = [
+        { name: "Server 1 (santridroid)", url: "https://sms-virtual.santridroid.workers.dev" },
+        { name: "Server 2 (laivia-agassy)", url: "https://sms.laivia-agassy.workers.dev" },
+        { name: "Server 3 (aureliajasmine717)", url: "https://sms.aureliajasmine717.workers.dev" },
+        { name: "Server 4 (ayambalon78)", url: "https://sms.ayambalon78.workers.dev" },
+        { name: "Server 5 (nafidan03)", url: "https://sms.nafidan03.workers.dev" }
+    ];
+    const APP_CONFIG_CACHE_KEY = 'santridroid_cache_app_config_v1';
+    const GLOBAL_CACHE_KEY = 'santridroid_cache_global_v1';
+
+    let appConfig = {
+        main_url: DEFAULT_MAIN_URL,
+        active_worker_url: localStorage.getItem('xurel_worker_url') || "https://sms.laivia-agassy.workers.dev",
+        workers: [...DEFAULT_WORKER_SERVERS],
+        proxy_check_url: DEFAULT_PROXY_CHECK_URL,
+        proxy_list_url: ""
+    };
+    let WORKER_URL = appConfig.active_worker_url;
+
+    function loadAppConfigFromCache() {
+        try {
+            const raw = localStorage.getItem(APP_CONFIG_CACHE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    appConfig.main_url = String(parsed.main_url || DEFAULT_MAIN_URL).trim() || DEFAULT_MAIN_URL;
+                    if (Array.isArray(parsed.workers) && parsed.workers.length > 0) {
+                        appConfig.workers = parsed.workers.filter(w => w && w.url).map(w => ({
+                            name: String(w.name || w.url).trim(),
+                            url: String(w.url).trim().replace(/\/+$/, '')
+                        }));
+                    }
+                    if (parsed.active_worker_url) {
+                        appConfig.active_worker_url = String(parsed.active_worker_url).trim().replace(/\/+$/, '');
+                    }
+                    appConfig.proxy_check_url = String(parsed.proxy_check_url || DEFAULT_PROXY_CHECK_URL).trim() || DEFAULT_PROXY_CHECK_URL;
+                    appConfig.proxy_list_url = String(parsed.proxy_list_url || '').trim();
+                }
+            }
+        } catch (e) {}
+
+        // Also sync from native if available
+        if (window.SantridroidNative && typeof window.SantridroidNative.getAppConfigJson === 'function') {
+            try {
+                const nRaw = window.SantridroidNative.getAppConfigJson();
+                if (nRaw) {
+                    const nObj = JSON.parse(nRaw);
+                    if (nObj.mainUrl && !localStorage.getItem(APP_CONFIG_CACHE_KEY)) appConfig.main_url = nObj.mainUrl;
+                    if (nObj.proxyCheckUrl && !localStorage.getItem(APP_CONFIG_CACHE_KEY)) appConfig.proxy_check_url = nObj.proxyCheckUrl;
+                    if (nObj.proxyListUrl !== undefined && !localStorage.getItem(APP_CONFIG_CACHE_KEY)) appConfig.proxy_list_url = nObj.proxyListUrl;
+                }
+            } catch (e) {}
+        }
+
+        const localChosenWorker = localStorage.getItem('xurel_worker_url');
+        WORKER_URL = localChosenWorker || appConfig.active_worker_url || appConfig.workers[0].url;
+    }
+
+    function saveAppConfigToCache() {
+        try {
+            localStorage.setItem(APP_CONFIG_CACHE_KEY, JSON.stringify(appConfig));
+        } catch (e) {}
+        pushAppConfigToNative();
+    }
+
+    function pushAppConfigToNative() {
+        if (window.SantridroidNative && typeof window.SantridroidNative.setAppConfig === 'function') {
+            try {
+                window.SantridroidNative.setAppConfig(
+                    appConfig.main_url || DEFAULT_MAIN_URL,
+                    WORKER_URL || appConfig.active_worker_url || '',
+                    appConfig.proxy_check_url || DEFAULT_PROXY_CHECK_URL,
+                    appConfig.proxy_list_url || ''
+                );
+            } catch (e) {}
+        }
+    }
+
+    function renderServerModalList() {
+        const container = document.getElementById('server-list-container');
+        if (!container) return;
+        const colors = ['#1d4ed8', '#15803d', '#7e22ce', '#f39c12', '#16a085', '#0284c7', '#be185d'];
+        const list = (appConfig.workers && appConfig.workers.length > 0) ? appConfig.workers : DEFAULT_WORKER_SERVERS;
+        let htmlStr = list.map((w, idx) => {
+            const bg = colors[idx % colors.length];
+            const safeUrl = String(w.url || '').replace(/'/g, "\\'");
+            const safeName = escapeBtnHtml(w.name || w.url || ('Server ' + (idx + 1)));
+            const isActive = (w.url === WORKER_URL);
+            return `<button class="btn server-btn" style="position: relative; background-color: ${bg}; color: white;" data-url="${escapeBtnHtml(w.url)}" onclick="setServer('${safeUrl}')">
+                <i class="fas fa-check server-check-icon" style="position: absolute; left: 15px; display: ${isActive ? 'inline-block' : 'none'};"></i> ${safeName}
+            </button>`;
+        }).join('');
+        htmlStr += `<button class="btn" style="background:#bdc3c7; color:#333; margin-top:10px;" onclick="closeServerModal()">Batal</button>`;
+        container.innerHTML = htmlStr;
+    }
+
+    function applyAppConfigToUI() {
+        const mainInp = document.getElementById('admin-main-url');
+        if (mainInp && document.activeElement !== mainInp) mainInp.value = appConfig.main_url || DEFAULT_MAIN_URL;
+
+        const checkInp = document.getElementById('admin-proxy-check-url');
+        if (checkInp && document.activeElement !== checkInp) checkInp.value = appConfig.proxy_check_url || DEFAULT_PROXY_CHECK_URL;
+
+        const listInp = document.getElementById('admin-proxy-list-url');
+        if (listInp && document.activeElement !== listInp) listInp.value = appConfig.proxy_list_url || '';
+
+        const workerSel = document.getElementById('admin-active-worker');
+        if (workerSel) {
+            const list = (appConfig.workers && appConfig.workers.length > 0) ? appConfig.workers : DEFAULT_WORKER_SERVERS;
+            workerSel.options.length = 0;
+            list.forEach(w => {
+                const opt = document.createElement('option');
+                opt.value = w.url;
+                opt.textContent = w.name + ' - ' + w.url;
+                workerSel.appendChild(opt);
+            });
+            const targetVal = appConfig.active_worker_url || WORKER_URL;
+            if (list.some(w => w.url === targetVal)) {
+                workerSel.value = targetVal;
+            }
+        }
+        renderServerModalList();
+    }
+
+    function applyCloudAppConfig(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        if (cfg.main_url && String(cfg.main_url).trim()) {
+            appConfig.main_url = String(cfg.main_url).trim();
+        }
+        if (Array.isArray(cfg.workers) && cfg.workers.length > 0) {
+            appConfig.workers = cfg.workers.filter(w => w && w.url).map(w => ({
+                name: String(w.name || w.url).trim(),
+                url: String(w.url).trim().replace(/\/+$/, '')
+            }));
+        } else if (cfg.workers && typeof cfg.workers === 'object') {
+            const arr = Object.values(cfg.workers).filter(w => w && w.url).map(w => ({
+                name: String(w.name || w.url).trim(),
+                url: String(w.url).trim().replace(/\/+$/, '')
+            }));
+            if (arr.length > 0) appConfig.workers = arr;
+        }
+        if (cfg.active_worker_url && String(cfg.active_worker_url).trim()) {
+            appConfig.active_worker_url = String(cfg.active_worker_url).trim().replace(/\/+$/, '');
+            if (!localStorage.getItem('xurel_worker_url')) {
+                WORKER_URL = appConfig.active_worker_url;
+            }
+        }
+        if (cfg.proxy_check_url !== undefined && String(cfg.proxy_check_url).trim()) {
+            appConfig.proxy_check_url = String(cfg.proxy_check_url).trim();
+        }
+        if (cfg.proxy_list_url !== undefined) {
+            appConfig.proxy_list_url = String(cfg.proxy_list_url || '').trim();
+        }
+        saveAppConfigToCache();
+        applyAppConfigToUI();
+    }
+
+    async function saveAdminMainUrl() {
+        const inp = document.getElementById('admin-main-url');
+        if (!inp) return;
+        let val = inp.value.trim();
+        if (!val) val = DEFAULT_MAIN_URL;
+        if (!/^https?:\/\//i.test(val)) val = 'https://' + val;
+        val = val.replace(/\/+$/, '');
+        appConfig.main_url = val;
+        saveAppConfigToCache();
+        applyAppConfigToUI();
+        try {
+            await db.ref('app_config/main_url').set(val);
+            showModal("Sukses", "Link Utama disimpan: " + val, "alert");
+        } catch (e) {
+            showModal("Tersimpan Lokal", "Link Utama disimpan di lokal, gagal sinkron Firebase: " + e.message, "alert");
+        }
+    }
+
+    function resetAdminMainUrl() {
+        const inp = document.getElementById('admin-main-url');
+        if (inp) inp.value = DEFAULT_MAIN_URL;
+        saveAdminMainUrl();
+    }
+
+    async function changeAdminDefaultWorker() {
+        const sel = document.getElementById('admin-active-worker');
+        if (!sel || !sel.value) return;
+        const url = sel.value;
+        appConfig.active_worker_url = url;
+        WORKER_URL = url;
+        localStorage.setItem('xurel_worker_url', url);
+        saveAppConfigToCache();
+        applyAppConfigToUI();
+        try {
+            await db.ref('app_config/active_worker_url').set(url);
+            showToast("Server Worker default diubah!");
+            refreshAllData();
+        } catch (e) {
+            showToast("Server Worker diubah secara lokal");
+        }
+    }
+
+    async function addAdminWorkerServer() {
+        const nameEl = document.getElementById('admin-new-worker-name');
+        const urlEl = document.getElementById('admin-new-worker-url');
+        const name = nameEl ? nameEl.value.trim() : '';
+        let url = urlEl ? urlEl.value.trim() : '';
+        if (!url) return showModal("Peringatan", "URL Worker wajib diisi!", "alert");
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        url = url.replace(/\/+$/, '');
+        const label = name || ('Server ' + (appConfig.workers.length + 1));
+
+        appConfig.workers = appConfig.workers.filter(w => w.url !== url);
+        appConfig.workers.push({ name: label, url: url });
+        appConfig.active_worker_url = url;
+        WORKER_URL = url;
+        localStorage.setItem('xurel_worker_url', url);
+        saveAppConfigToCache();
+        applyAppConfigToUI();
+        if (nameEl) nameEl.value = '';
+        if (urlEl) urlEl.value = '';
+
+        try {
+            await db.ref('app_config').update({
+                workers: appConfig.workers,
+                active_worker_url: url
+            });
+            showModal("Sukses", "Server Worker ditambahkan: " + label, "alert");
+            refreshAllData();
+        } catch (e) {
+            showModal("Tersimpan Lokal", "Server Worker ditambahkan ke lokal: " + e.message, "alert");
+        }
+    }
+
+    async function removeSelectedAdminWorker() {
+        const sel = document.getElementById('admin-active-worker');
+        if (!sel || !sel.value) return;
+        if (appConfig.workers.length <= 1) {
+            return showModal("Peringatan", "Minimal harus ada 1 server worker.", "alert");
+        }
+        const targetUrl = sel.value;
+        appConfig.workers = appConfig.workers.filter(w => w.url !== targetUrl);
+        if (appConfig.active_worker_url === targetUrl || WORKER_URL === targetUrl) {
+            appConfig.active_worker_url = appConfig.workers[0].url;
+            WORKER_URL = appConfig.active_worker_url;
+            localStorage.setItem('xurel_worker_url', WORKER_URL);
+        }
+        saveAppConfigToCache();
+        applyAppConfigToUI();
+        try {
+            await db.ref('app_config').update({
+                workers: appConfig.workers,
+                active_worker_url: appConfig.active_worker_url
+            });
+            showToast("Server Worker dihapus");
+            refreshAllData();
+        } catch (e) {}
+    }
+
+    async function saveAdminProxyUrls() {
+        const checkEl = document.getElementById('admin-proxy-check-url');
+        const listEl = document.getElementById('admin-proxy-list-url');
+        let checkUrl = checkEl ? checkEl.value.trim() : '';
+        if (!checkUrl) checkUrl = DEFAULT_PROXY_CHECK_URL;
+        if (!/^https?:\/\//i.test(checkUrl)) checkUrl = 'https://' + checkUrl;
+        const listUrl = listEl ? listEl.value.trim() : '';
+
+        appConfig.proxy_check_url = checkUrl;
+        appConfig.proxy_list_url = listUrl;
+        saveAppConfigToCache();
+        applyAppConfigToUI();
+
+        try {
+            await db.ref('app_config').update({
+                proxy_check_url: checkUrl,
+                proxy_list_url: listUrl
+            });
+            showModal("Sukses", "URL Pengaturan Proxy berhasil disimpan!", "alert");
+        } catch (e) {
+            showModal("Tersimpan Lokal", "URL Proxy disimpan di lokal: " + e.message, "alert");
+        }
+    }
+
+    function syncProxyListFromConfigUrl() {
+        const listUrl = (document.getElementById('admin-proxy-list-url')?.value || appConfig.proxy_list_url || '').trim();
+        if (!listUrl) return showModal("Info", "Isi URL Daftar Proxy terlebih dahulu jika ingin sync otomatis dari URL.", "alert");
+        if (window.SantridroidNative && typeof window.SantridroidNative.syncProxiesFromUrl === 'function') {
+            window.SantridroidNative.syncProxiesFromUrl(listUrl);
+            showToast("Mengunduh daftar proxy dari URL...");
+        } else {
+            showModal("Info", "Sync Proxy URL berjalan saat dibuka di aplikasi Android SANTRIDROID.", "alert");
+        }
+    }
 
     function getSantridroidDeviceId() {
         let id = localStorage.getItem('santridroid_device_id');
@@ -1383,12 +1731,17 @@
     let isWorkerLocked = true;
 
     window.addEventListener('DOMContentLoaded', () => {
+        loadAppConfigFromCache();
+        applyAppConfigToUI();
+        pushAppConfigToNative();
+
         const savedEmail = localStorage.getItem('xurel_saved_email');
         if(savedEmail) document.getElementById('genEmailInput').value = savedEmail;
 
         loadNomorListFromStorage();
         updateBottomModeUI();
         applyViewModeUI();
+        applyPlatformAccessUI();
         loadInitialNotesMain();
         syncIndexModeDropdownUI();
 
@@ -1457,30 +1810,23 @@
         const savedProvider = localStorage.getItem('xurel_provider');
         if(savedProvider) document.getElementById('provider-selector').value = savedProvider;
 
-        db.ref('custom_users').on('value', snap => {
-            const customUsers = snap.val() ? Object.values(snap.val()) : [];
-            const mappedCustom = customUsers
-                .map(u => {
-                    const upper = String(u || '').trim().toUpperCase();
-                    return USER_RENAME_MAP[upper] || upper;
-                })
-                .filter(u => u.length > 0);
-            dynamicUsers = [...new Set([...DEFAULT_USERS, ...mappedCustom])];
-            updateDropdownUI();
-        }, err => {
-            console.error("Error membaca custom_users dari Firebase:", err);
-            showToast("Gagal sinkronisasi User: " + err.message);
-            updateDropdownUI();
-        });
-
+        loadGlobalSettingsFromCache();
         updateDropdownUI();
         applyUserLockUI();
         subscribeUserVaListener(currentUser);
         if (typeof subscribeUserSettingsListener === 'function') subscribeUserSettingsListener(currentUser);
         refreshAllData();
 
-        setInterval(pollSms, 5000);
-        setInterval(updateSmsTimers, 1000);
+        if (typeof syncAllSettingsFromCloud === 'function' && navigator.onLine !== false) {
+            syncAllSettingsFromCloud(false);
+        }
+
+        setInterval(() => {
+            if (isAndroidApp() && navigator.onLine !== false) pollSms();
+        }, 5000);
+        setInterval(() => {
+            if (isAndroidApp()) updateSmsTimers();
+        }, 1000);
     }
 
     function updateDropdownUI() {
@@ -1579,22 +1925,30 @@
         return String(currentUser || 'UMAM').trim().toUpperCase();
     }
 
+    function getVaCacheKey(userName) {
+        return 'santridroid_cache_va_' + getSafeVaUserKey(userName);
+    }
+
     function subscribeUserVaListener(userName) {
         if (vaListenerRef) {
             vaListenerRef.off();
             vaListenerRef = null;
         }
-        currentUserVaText = "";
+        const cacheKey = getVaCacheKey(userName);
+        currentUserVaText = localStorage.getItem(cacheKey) || "";
+        syncVaPopupDisplay();
+
         const userKey = getSafeVaUserKey(userName);
         vaListenerRef = db.ref(`va_seabank/${userKey}`);
-        vaListenerRef.on('value', snap => {
+        vaListenerRef.once('value').then(snap => {
             const val = snap.val();
-            currentUserVaText = (val && typeof val.text === 'string') ? val.text : '';
+            const fetched = (val && typeof val.text === 'string') ? val.text : '';
+            currentUserVaText = fetched;
+            try { localStorage.setItem(cacheKey, fetched); } catch (e) {}
             syncVaPopupDisplay();
-        }, err => {
-            console.warn("Gagal sinkronisasi VA Seabank:", err);
+        }).catch(err => {
+            console.warn("Offline/Gagal sinkronisasi VA Seabank (menggunakan cache lokal):", err);
         });
-        syncVaPopupDisplay();
     }
 
     function syncVaPopupDisplay() {
@@ -1638,6 +1992,9 @@
             const existing = (snap.val() && typeof snap.val().text === 'string') ? snap.val().text.trim() : '';
             const combined = existing ? `${existing}\n${trimmedVal}` : trimmedVal;
             await ref.set({ text: combined, updatedAt: Date.now() });
+            currentUserVaText = combined;
+            try { localStorage.setItem(getVaCacheKey(currentUser), combined); } catch (e) {}
+            syncVaPopupDisplay();
             inputEl.value = '';
             if (btnElement) showTempNotif(btnElement, '<i class="fas fa-check"></i> Tersimpan', origHTML);
             showToast(`VA tersimpan untuk ${getVaDisplayLabel()}`);
@@ -1715,6 +2072,7 @@
                 }
                 isEditingVa = false;
                 currentUserVaText = remainingText;
+                try { localStorage.setItem(getVaCacheKey(currentUser), remainingText); } catch (e) {}
                 syncVaPopupDisplay();
                 if (btnElement) showTempNotif(btnElement, '<i class="fas fa-check"></i> Tercut!', origHTML);
                 showToast(`1 baris VA tercut & disalin (${label})`);
@@ -1740,6 +2098,7 @@
             await db.ref(`va_seabank/${userKey}`).remove();
             isEditingVa = false;
             currentUserVaText = "";
+            try { localStorage.setItem(getVaCacheKey(currentUser), ""); } catch (e) {}
             syncVaPopupDisplay();
             showToast(`VA milik ${label} berhasil dihapus`);
         } catch (err) {
@@ -1761,6 +2120,7 @@
             }
             isEditingVa = false;
             currentUserVaText = newText;
+            try { localStorage.setItem(getVaCacheKey(currentUser), newText); } catch (e) {}
             syncVaPopupDisplay();
             showToast(`VA milik ${label} berhasil disimpan`);
         } catch (err) {
@@ -1918,16 +2278,8 @@
     function openServerModal(e) {
         if (e && e.stopPropagation) e.stopPropagation();
         document.getElementById('main-menu').classList.remove('active');
+        renderServerModalList();
         document.getElementById('server-modal').classList.add('active');
-        document.querySelectorAll('.server-btn').forEach(btn => {
-            const url = btn.getAttribute('data-url');
-            const icon = btn.querySelector('.server-check-icon');
-            if (url === WORKER_URL) {
-                icon.style.display = 'inline-block';
-            } else {
-                icon.style.display = 'none';
-            }
-        });
     }
 
     function closeServerModal() {
@@ -2584,28 +2936,184 @@
         refreshAllManagedButtons();
     }
 
+    function getUserSettingsCacheKey(userName) {
+        return 'santridroid_cache_user_' + getSafeUserSettingsKey(userName) + '_v1';
+    }
+
+    function loadRotatorIndicesFromCache(userName) {
+        const key = getSafeUserSettingsKey(userName);
+        emailRotatorIndex = parseInt(localStorage.getItem(`santridroid_rot_email_${key}`) || '0', 10) || 0;
+        linkRotatorIndex = parseInt(localStorage.getItem(`santridroid_rot_link_${key}`) || '0', 10) || 0;
+        orderRotatorIndex = parseInt(localStorage.getItem(`santridroid_rot_order_${key}`) || '0', 10) || 0;
+    }
+
+    function saveRotatorIndexToCache(type, idx) {
+        const key = getSafeUserSettingsKey(currentUser);
+        localStorage.setItem(`santridroid_rot_${type}_${key}`, String(idx));
+    }
+
+    function saveUserSettingsToCache(userName, dataObj) {
+        try {
+            localStorage.setItem(getUserSettingsCacheKey(userName), JSON.stringify(dataObj || {}));
+        } catch (e) {}
+    }
+
+    function loadUserSettingsFromCache(userName) {
+        try {
+            const raw = localStorage.getItem(getUserSettingsCacheKey(userName));
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') return parsed;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function saveGlobalSettingsToCache() {
+        try {
+            localStorage.setItem(GLOBAL_CACHE_KEY, JSON.stringify({
+                globalDefaultButtonLabels,
+                globalDefaultLinkMode,
+                globalDefaultOrderMode,
+                globalDefaultBottomMode,
+                globalIsOrderCleared,
+                globalRawLinks,
+                globalRawOrders,
+                hasGlobalOrdersSnap,
+                dynamicUsers
+            }));
+        } catch (e) {}
+    }
+
+    function loadGlobalSettingsFromCache() {
+        try {
+            const raw = localStorage.getItem(GLOBAL_CACHE_KEY);
+            if (!raw) return;
+            const d = JSON.parse(raw);
+            if (!d || typeof d !== 'object') return;
+            if (d.globalDefaultButtonLabels) globalDefaultButtonLabels = { ...DEFAULT_BUTTON_LABELS, ...d.globalDefaultButtonLabels };
+            if (d.globalDefaultLinkMode) globalDefaultLinkMode = d.globalDefaultLinkMode;
+            if (d.globalDefaultOrderMode) globalDefaultOrderMode = d.globalDefaultOrderMode;
+            if (d.globalDefaultBottomMode) globalDefaultBottomMode = d.globalDefaultBottomMode;
+            if (typeof d.globalIsOrderCleared === 'boolean') globalIsOrderCleared = d.globalIsOrderCleared;
+            if (Array.isArray(d.globalRawLinks)) globalRawLinks = d.globalRawLinks;
+            if (Array.isArray(d.globalRawOrders)) globalRawOrders = d.globalRawOrders;
+            if (typeof d.hasGlobalOrdersSnap === 'boolean') hasGlobalOrdersSnap = d.hasGlobalOrdersSnap;
+            if (Array.isArray(d.dynamicUsers) && d.dynamicUsers.length > 0) dynamicUsers = d.dynamicUsers;
+        } catch (e) {}
+    }
+
     function subscribeUserSettingsListener(userName) {
         if (userSettingsListenerRef) {
             userSettingsListenerRef.off();
             userSettingsListenerRef = null;
         }
-        currentUserSettingsData = null;
-        emailRotatorIndex = 0;
-        linkRotatorIndex = 0;
-        orderRotatorIndex = 0;
+        loadRotatorIndicesFromCache(userName);
+        currentUserSettingsData = loadUserSettingsFromCache(userName) || {};
+        applyEffectiveUserSettings();
+
+        if (navigator.onLine === false) return;
 
         const key = getSafeUserSettingsKey(userName);
         userSettingsListenerRef = db.ref(`user_settings/${key}`);
-        userSettingsListenerRef.on('value', snap => {
-            currentUserSettingsData = snap.val() || {};
+        userSettingsListenerRef.once('value').then(snap => {
+            const val = snap.val() || {};
+            currentUserSettingsData = val;
+            saveUserSettingsToCache(userName, val);
             applyEffectiveUserSettings();
-        }, err => {
-            console.warn("Gagal sinkronisasi user_settings:", err);
-            currentUserSettingsData = {};
-            applyEffectiveUserSettings();
+        }).catch(err => {
+            console.warn("Offline/Gagal sinkronisasi user_settings (menggunakan cache lokal):", err);
         });
-        applyEffectiveUserSettings();
     }
+
+    window.syncAllSettingsFromCloud = async function(showNotif = false) {
+        if (navigator.onLine === false) {
+            if (showNotif) showToast("Mode Offline: menggunakan data tersimpan lokal.");
+            return false;
+        }
+        try {
+            const userKey = getSafeUserSettingsKey(currentUser);
+            const vaKey = getSafeVaUserKey(currentUser);
+            const [appCfgSnap, wsSnap, linkSnap, orderSnap, usersSnap, uSetSnap, vaSnap] = await Promise.all([
+                db.ref('app_config').once('value').catch(() => null),
+                db.ref('worker_status').once('value').catch(() => null),
+                db.ref('linkshopee').orderByChild('createdAt').once('value').catch(() => null),
+                db.ref('ordershopee').orderByChild('createdAt').once('value').catch(() => null),
+                db.ref('custom_users').once('value').catch(() => null),
+                db.ref(`user_settings/${userKey}`).once('value').catch(() => null),
+                db.ref(`va_seabank/${vaKey}`).once('value').catch(() => null)
+            ]);
+
+            if (appCfgSnap && appCfgSnap.val()) {
+                applyCloudAppConfig(appCfgSnap.val());
+            }
+            if (wsSnap && wsSnap.val()) {
+                const ws = wsSnap.val();
+                if (ws.btn_labels && typeof ws.btn_labels === 'object') {
+                    ['email', 'link', 'order'].forEach(t => {
+                        globalDefaultButtonLabels[t] = (ws.btn_labels[t] && String(ws.btn_labels[t]).trim())
+                            ? String(ws.btn_labels[t]).trim()
+                            : DEFAULT_BUTTON_LABELS[t];
+                    });
+                }
+                if (ws.link_mode) globalDefaultLinkMode = ws.link_mode;
+                if (ws.order_mode) globalDefaultOrderMode = ws.order_mode;
+                if (ws.bottom_mode) globalDefaultBottomMode = ws.bottom_mode;
+                if (typeof ws.order_cleared === 'boolean') globalIsOrderCleared = ws.order_cleared;
+            }
+            if (linkSnap) {
+                globalRawLinks = [];
+                linkSnap.forEach(child => {
+                    const data = child.val();
+                    if (data && data.title === "UMUM" && data.url) {
+                        globalRawLinks.push({ key: child.key, url: data.url });
+                    }
+                });
+            }
+            if (orderSnap) {
+                globalRawOrders = [];
+                hasGlobalOrdersSnap = true;
+                orderSnap.forEach(child => {
+                    const data = child.val();
+                    if (data && data.order) {
+                        globalRawOrders.push({ key: child.key, order: data.order });
+                    }
+                });
+            }
+            if (usersSnap) {
+                const customUsers = usersSnap.val() ? Object.values(usersSnap.val()) : [];
+                const mappedCustom = customUsers
+                    .map(u => {
+                        const upper = String(u || '').trim().toUpperCase();
+                        return USER_RENAME_MAP[upper] || upper;
+                    })
+                    .filter(u => u.length > 0);
+                dynamicUsers = [...new Set([...DEFAULT_USERS, ...mappedCustom])];
+                updateDropdownUI();
+            }
+            saveGlobalSettingsToCache();
+
+            if (uSetSnap) {
+                const uVal = uSetSnap.val() || {};
+                currentUserSettingsData = uVal;
+                saveUserSettingsToCache(currentUser, uVal);
+            }
+            if (vaSnap) {
+                const vVal = vaSnap.val();
+                currentUserVaText = (vVal && typeof vVal.text === 'string') ? vVal.text : '';
+                try { localStorage.setItem(getVaCacheKey(currentUser), currentUserVaText); } catch (e) {}
+                syncVaPopupDisplay();
+            }
+
+            applyEffectiveUserSettings();
+            if (showNotif) showToast("Semua pengaturan & data tombol berhasil disimpan ke lokal!");
+            return true;
+        } catch (err) {
+            console.warn("syncAllSettingsFromCloud error:", err);
+            if (showNotif) showToast("Gagal sinkronisasi, menggunakan data lokal.");
+            return false;
+        }
+    };
 
     function refreshAllManagedButtons() {
         updateEmailButtonState();
@@ -2613,23 +3121,17 @@
         updateOrderButtonState();
     }
 
-    db.ref('worker_status/btn_labels').on('value', snap => {
-        const val = snap.val() || {};
-        ['email', 'link', 'order'].forEach(type => {
-            globalDefaultButtonLabels[type] = (val[type] && String(val[type]).trim())
-                ? String(val[type]).trim()
-                : DEFAULT_BUTTON_LABELS[type];
-        });
-        applyEffectiveUserSettings();
-    }, error => {
-        console.warn("Gagal membaca btn_labels default dari Firebase:", error);
-    });
+    // btn_labels default dimuat via cache lokal + syncAllSettingsFromCloud()
 
     function saveButtonLabel(type) {
         const inp = document.getElementById(`admin-${type}-label`);
         if (!inp) return;
         const newName = inp.value.trim();
         buttonLabels[type] = newName || DEFAULT_BUTTON_LABELS[type];
+        if (!currentUserSettingsData || typeof currentUserSettingsData !== 'object') currentUserSettingsData = {};
+        if (!currentUserSettingsData.btn_labels || typeof currentUserSettingsData.btn_labels !== 'object') currentUserSettingsData.btn_labels = {};
+        currentUserSettingsData.btn_labels[type] = newName;
+        saveUserSettingsToCache(currentUser, currentUserSettingsData);
         refreshAllManagedButtons();
         getUserSettingsRef(`btn_labels/${type}`).set(newName).then(() => {
             showModal("Sukses", `Nama tombol untuk user ${currentUser} diubah menjadi "${buttonLabels[type]}"`, "alert");
@@ -2641,61 +3143,44 @@
     function changeEmailMode() {
         const mode = document.getElementById('admin-email-mode').value || 'manual';
         currentEmailMode = mode;
+        if (!currentUserSettingsData || typeof currentUserSettingsData !== 'object') currentUserSettingsData = {};
+        currentUserSettingsData.email_mode = mode;
+        saveUserSettingsToCache(currentUser, currentUserSettingsData);
         getUserSettingsRef('email_mode').set(mode).catch(err => {
             console.warn("Gagal simpan email_mode per user:", err);
         });
         updateEmailButtonState();
     }
 
-    db.ref('worker_status/link_mode').on('value', snap => {
-        const val = snap.val();
-        globalDefaultLinkMode = val ? val : 'cut';
-        applyEffectiveUserSettings();
-    }, error => {
-        console.warn("Gagal membaca link_mode default dari Firebase:", error);
-    });
+    // link_mode default dimuat via cache lokal + syncAllSettingsFromCloud()
 
     function changeLinkMode() {
         const mode = document.getElementById('admin-link-mode').value;
         currentLinkMode = mode;
+        if (!currentUserSettingsData || typeof currentUserSettingsData !== 'object') currentUserSettingsData = {};
+        currentUserSettingsData.link_mode = mode;
+        saveUserSettingsToCache(currentUser, currentUserSettingsData);
         getUserSettingsRef('link_mode').set(mode).catch(err => {
             console.warn("Gagal simpan link_mode per user:", err);
         });
         updateLinkButtonState();
     }
 
-    db.ref('worker_status/order_mode').on('value', snap => {
-        const val = snap.val();
-        globalDefaultOrderMode = val ? val : 'rotator';
-        applyEffectiveUserSettings();
-    }, error => {
-        console.warn("Gagal membaca order_mode default dari Firebase:", error);
-    });
+    // order_mode default dimuat via cache lokal + syncAllSettingsFromCloud()
 
     function changeOrderMode() {
         const mode = document.getElementById('admin-order-mode').value;
         currentOrderMode = mode;
+        if (!currentUserSettingsData || typeof currentUserSettingsData !== 'object') currentUserSettingsData = {};
+        currentUserSettingsData.order_mode = mode;
+        saveUserSettingsToCache(currentUser, currentUserSettingsData);
         getUserSettingsRef('order_mode').set(mode).catch(err => {
             console.warn("Gagal simpan order_mode per user:", err);
         });
         updateOrderButtonState();
     }
 
-    db.ref('worker_status/order_cleared').on('value', snap => {
-        globalIsOrderCleared = snap.val() === true;
-        applyEffectiveUserSettings();
-    }, error => {
-        console.warn("Gagal membaca order_cleared default dari Firebase:", error);
-    });
-
-    db.ref('worker_status/bottom_mode').on('value', snap => {
-        const val = snap.val();
-        globalDefaultBottomMode = val ? val : (localStorage.getItem('xurel_bottom_mode') || 'paste_unduh');
-        applyEffectiveUserSettings();
-    }, error => {
-        console.warn("Gagal membaca bottom_mode default dari Firebase:", error);
-        applyEffectiveUserSettings();
-    });
+    // order_cleared & bottom_mode default dimuat via cache lokal + syncAllSettingsFromCloud()
 
     function changeBottomMode() {
         const selectMode = document.getElementById('admin-bottom-mode');
@@ -2703,6 +3188,9 @@
         const mode = selectMode.value;
         currentBottomMode = mode;
         localStorage.setItem('xurel_bottom_mode', mode);
+        if (!currentUserSettingsData || typeof currentUserSettingsData !== 'object') currentUserSettingsData = {};
+        currentUserSettingsData.bottom_mode = mode;
+        saveUserSettingsToCache(currentUser, currentUserSettingsData);
         getUserSettingsRef('bottom_mode').set(mode).catch(err => {
             console.warn("Gagal simpan bottom_mode per user:", err);
         });
@@ -2713,6 +3201,7 @@
         if (!await showModal("Reset Pengaturan", `Kembalikan semua pengaturan tombol user ${currentUser} ke pengaturan default global?`)) return;
         try {
             await getUserSettingsRef().remove();
+            await syncAllSettingsFromCloud(false);
             showModal("Sukses", `Pengaturan user ${currentUser} berhasil dikembalikan ke default.`, "alert");
         } catch (err) {
             showModal("Gagal", "Gagal reset pengaturan user: " + err.message, "alert");
@@ -2761,7 +3250,7 @@
             if (catatanSection) catatanSection.style.display = 'block';
             if (typeof updateNotesLineNumbersMain === 'function') updateNotesLineNumbersMain();
         } else {
-            if (smsSection) smsSection.style.display = 'block';
+            if (smsSection) smsSection.style.display = isAndroidApp() ? 'block' : 'none';
             if (catatanSection) catatanSection.style.display = 'none';
         }
     }
@@ -3056,35 +3545,7 @@
         }
     }
 
-    // --- LISTENER DEFAULT GLOBAL LINK & ORDER ---
-    db.ref('linkshopee').orderByChild('createdAt').on('value', snap => {
-        globalRawLinks = [];
-        snap.forEach(child => {
-            const data = child.val();
-            if(data && data.title === "UMUM" && data.url) {
-                globalRawLinks.push({ key: child.key, url: data.url });
-            }
-        });
-        applyEffectiveUserSettings();
-    }, error => {
-        console.warn("Gagal memuat Link default, cek Aturan Firebase!", error);
-        applyEffectiveUserSettings();
-    });
-
-    db.ref('ordershopee').orderByChild('createdAt').on('value', snap => {
-        globalRawOrders = [];
-        hasGlobalOrdersSnap = true;
-        snap.forEach(child => {
-            const data = child.val();
-            if(data && data.order) {
-                globalRawOrders.push({ key: child.key, order: data.order });
-            }
-        });
-        applyEffectiveUserSettings();
-    }, error => {
-        console.warn("Gagal memuat Order default, cek Aturan Firebase!", error);
-        applyEffectiveUserSettings();
-    });
+    // linkshopee & ordershopee dimuat via cache lokal + syncAllSettingsFromCloud()
 
     // --- HELPER RENDER TOMBOL EMAIL / LINK / ORDER ---
     function renderManagedButton(btn, isBusy, count, labelType, activeClass, iconHtml, emptySuffix = 'Habis') {
@@ -3145,6 +3606,7 @@
         try {
             await getUserSettingsRef().update(updates);
             document.getElementById('email-rotator-input').value = "";
+            await syncAllSettingsFromCloud(false);
             showModal("Sukses", `${emailArray.length} item Email berhasil ditambahkan untuk user ${currentUser}`, "alert");
         } catch (err) {
             showModal("Gagal", "Gagal menyimpan Email: " + err.message, "alert");
@@ -3176,7 +3638,7 @@
             has_custom_emails: true,
             email_list: emailArray.length > 0 ? newList : null
         });
-
+        await syncAllSettingsFromCloud(false);
         closeEditEmailModal();
         showModal("Sukses", `Daftar Email user ${currentUser} berhasil diperbarui`, "alert");
     }
@@ -3187,6 +3649,7 @@
                 has_custom_emails: true,
                 email_list: null
             });
+            await syncAllSettingsFromCloud(false);
             closeEditEmailModal();
             showModal("Sukses", `Semua daftar Email user ${currentUser} telah dihapus`, "alert");
         }
@@ -3216,6 +3679,7 @@
         try {
             await getUserSettingsRef().update(updates);
             document.getElementById('shopee-url').value = "";
+            await syncAllSettingsFromCloud(false);
             showModal("Sukses", `${urlsArray.length} link berhasil ditambahkan untuk user ${currentUser}`, "alert");
         } catch (err) {
             showModal("Gagal", "Gagal menyimpan link: " + err.message, "alert");
@@ -3247,6 +3711,7 @@
         try {
             await getUserSettingsRef().update(updates);
             document.getElementById('order-input').value = "";
+            await syncAllSettingsFromCloud(false);
             showModal("Sukses", `${orderArray.length} order berhasil ditambahkan untuk user ${currentUser}`, "alert");
         } catch (err) {
             showModal("Gagal", "Gagal menyimpan order: " + err.message, "alert");
@@ -3278,7 +3743,7 @@
             has_custom_links: true,
             link_list: urlsArray.length > 0 ? newLinks : null
         });
-
+        await syncAllSettingsFromCloud(false);
         closeEditLinkModal();
         showModal("Sukses", `Link user ${currentUser} berhasil diperbarui`, "alert");
     }
@@ -3289,6 +3754,7 @@
                 has_custom_links: true,
                 link_list: null
             });
+            await syncAllSettingsFromCloud(false);
             closeEditLinkModal();
             showModal("Sukses", `Semua link user ${currentUser} telah dihapus`, "alert");
         }
@@ -3320,7 +3786,7 @@
             order_cleared: orderArray.length === 0,
             order_list: orderArray.length > 0 ? newOrders : null
         });
-
+        await syncAllSettingsFromCloud(false);
         closeEditOrderModal();
         showModal("Sukses", `Daftar order user ${currentUser} berhasil diperbarui`, "alert");
     }
@@ -3332,9 +3798,45 @@
                 order_cleared: true,
                 order_list: null
             });
+            await syncAllSettingsFromCloud(false);
             closeEditOrderModal();
             showModal("Sukses", `Semua order user ${currentUser} telah dihapus`, "alert");
         }
+    }
+
+    function persistUserLinksLocal(remaining) {
+        const uData = (currentUserSettingsData && typeof currentUserSettingsData === 'object') ? { ...currentUserSettingsData } : {};
+        const newMap = {};
+        const now = Date.now();
+        remaining.forEach((item, idx) => {
+            const k = item.key || ('loc_' + now + '_' + idx);
+            newMap[k] = { title: "UMUM", url: item.url, createdAt: now + idx };
+            item.key = k;
+            item.fromUserNode = true;
+        });
+        uData.has_custom_links = true;
+        uData.link_list = remaining.length > 0 ? newMap : null;
+        currentUserSettingsData = uData;
+        availableShopeeLinks = remaining;
+        saveUserSettingsToCache(currentUser, uData);
+    }
+
+    function persistUserOrdersLocal(remaining) {
+        const uData = (currentUserSettingsData && typeof currentUserSettingsData === 'object') ? { ...currentUserSettingsData } : {};
+        const newMap = {};
+        const now = Date.now();
+        remaining.forEach((item, idx) => {
+            const k = (item.key && item.key !== '__default__') ? item.key : ('loc_' + now + '_' + idx);
+            newMap[k] = { order: item.order, createdAt: now + idx };
+            item.key = k;
+            item.fromUserNode = true;
+        });
+        uData.has_custom_orders = true;
+        uData.order_cleared = remaining.length === 0;
+        uData.order_list = remaining.length > 0 ? newMap : null;
+        currentUserSettingsData = uData;
+        availableOrderData = remaining;
+        saveUserSettingsToCache(currentUser, uData);
     }
 
     function copyLink(btnElement) {
@@ -3347,6 +3849,7 @@
             if (linkRotatorIndex >= availableShopeeLinks.length) linkRotatorIndex = 0;
             const linkData = availableShopeeLinks[linkRotatorIndex];
             linkRotatorIndex++;
+            saveRotatorIndexToCache('link', linkRotatorIndex);
 
             const processSuccess = () => {
                 btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
@@ -3355,30 +3858,29 @@
             doCopy(linkData.url, processSuccess, () => { isCuttingLink = false; updateLinkButtonState(); });
         } else {
             const linkData = availableShopeeLinks[0];
+            const wasFromUserNode = Boolean(linkData.fromUserNode);
+            const oldKey = linkData.key;
+            const remaining = availableShopeeLinks.slice(1);
+
             const processSuccess = () => {
-                let promise;
-                if (linkData.fromUserNode) {
-                    promise = getUserSettingsRef(`link_list/${linkData.key}`).remove();
-                } else {
-                    const remaining = availableShopeeLinks.slice(1);
-                    const newLinks = {};
-                    const now = Date.now();
-                    remaining.forEach((item, idx) => {
-                        const k = getUserSettingsRef('link_list').push().key;
-                        newLinks[k] = { title: "UMUM", url: item.url, createdAt: now + idx };
-                    });
-                    promise = getUserSettingsRef().update({
-                        has_custom_links: true,
-                        link_list: remaining.length > 0 ? newLinks : null
-                    });
+                // Update lokal langsung agar bekerja lancar baik online maupun offline
+                persistUserLinksLocal(remaining);
+                btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
+                setTimeout(() => { isCuttingLink = false; updateLinkButtonState(); }, 900);
+
+                // Sinkronkan ke Firebase di latar belakang jika online
+                if (navigator.onLine !== false && typeof db !== 'undefined') {
+                    let promise;
+                    if (wasFromUserNode && oldKey && !String(oldKey).startsWith('loc_')) {
+                        promise = getUserSettingsRef(`link_list/${oldKey}`).remove();
+                    } else {
+                        promise = getUserSettingsRef().update({
+                            has_custom_links: true,
+                            link_list: currentUserSettingsData.link_list
+                        });
+                    }
+                    promise.catch(() => {});
                 }
-                promise.then(() => {
-                    btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
-                    setTimeout(() => { isCuttingLink = false; updateLinkButtonState(); }, 1000);
-                }).catch(() => {
-                    showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
-                    isCuttingLink = false; updateLinkButtonState();
-                });
             };
             doCopy(linkData.url, processSuccess, () => { isCuttingLink = false; updateLinkButtonState(); });
         }
@@ -3394,6 +3896,7 @@
         if (currentOrderMode === 'rotator') {
             if (orderRotatorIndex >= list.length) orderRotatorIndex = 0;
             const item = list[orderRotatorIndex++];
+            saveRotatorIndexToCache('order', orderRotatorIndex);
             const processSuccess = () => {
                 btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
                 setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 1000);
@@ -3401,46 +3904,52 @@
             doCopy(item.order, processSuccess, () => { isCuttingOrder = false; updateOrderButtonState(); });
         } else {
             const item = list[0];
+            const wasDefault = (item.key === '__default__');
+            const wasFromUserNode = Boolean(item.fromUserNode);
+            const oldKey = item.key;
+            const remaining = wasDefault ? [] : list.slice(1);
+
             const processSuccess = () => {
-                let promise;
-                if (item.key === '__default__') {
-                    promise = getUserSettingsRef().update({
-                        has_custom_orders: true,
-                        order_cleared: true,
-                        order_list: null
-                    });
-                } else if (item.fromUserNode) {
-                    const updates = {};
-                    updates[`order_list/${item.key}`] = null;
-                    if (list.length <= 1) updates['order_cleared'] = true;
-                    promise = getUserSettingsRef().update(updates);
-                } else {
-                    const remaining = list.slice(1);
-                    const newOrders = {};
-                    const now = Date.now();
-                    remaining.forEach((o, idx) => {
-                        const k = getUserSettingsRef('order_list').push().key;
-                        newOrders[k] = { order: o.order, createdAt: now + idx };
-                    });
-                    promise = getUserSettingsRef().update({
-                        has_custom_orders: true,
-                        order_cleared: remaining.length === 0,
-                        order_list: remaining.length > 0 ? newOrders : null
-                    });
+                // Update lokal langsung agar bekerja offline & tanpa menunggu RTDB
+                persistUserOrdersLocal(remaining);
+                btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
+                setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 900);
+
+                if (navigator.onLine !== false && typeof db !== 'undefined') {
+                    let promise;
+                    if (wasDefault) {
+                        promise = getUserSettingsRef().update({
+                            has_custom_orders: true,
+                            order_cleared: true,
+                            order_list: null
+                        });
+                    } else if (wasFromUserNode && oldKey && !String(oldKey).startsWith('loc_')) {
+                        const updates = {};
+                        updates[`order_list/${oldKey}`] = null;
+                        if (remaining.length === 0) updates['order_cleared'] = true;
+                        promise = getUserSettingsRef().update(updates);
+                    } else {
+                        promise = getUserSettingsRef().update({
+                            has_custom_orders: true,
+                            order_cleared: remaining.length === 0,
+                            order_list: currentUserSettingsData.order_list
+                        });
+                    }
+                    promise.catch(() => {});
                 }
-                promise.then(() => {
-                    btnElement.innerHTML = '<i class="fa-solid fa-check"></i> Tercut!';
-                    setTimeout(() => { isCuttingOrder = false; updateOrderButtonState(); }, 1000);
-                }).catch(() => {
-                    showModal("Gagal Cut", "Akses Ditolak. Pastikan Rules Write Firebase = true", "alert");
-                    isCuttingOrder = false; updateOrderButtonState();
-                });
             };
             doCopy(item.order, processSuccess, () => { isCuttingOrder = false; updateOrderButtonState(); });
         }
     }
 
     function doCopy(text, onSuccess, onError) {
+        if (window.SantridroidNative && typeof window.SantridroidNative.copyText === 'function') {
+            try {
+                window.SantridroidNative.copyText(String(text || ''));
+                if (onSuccess) onSuccess();
+                return;
+            } catch (e) {}
+        }
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text)
                 .then(() => { if (onSuccess) onSuccess(); })
@@ -3563,7 +4072,7 @@
 
         const fullData = `${nama}, ${nohp}, ${provinsi}, ${kota}, ${kecamatan}, ${kodepos}, ${addressDetail}`;
 
-        navigator.clipboard.writeText(fullData).then(() => {
+        doCopy(fullData, () => {
             showTempNotif(btnElement, '<i class="fa-solid fa-check"></i> Tersalin!', '<i class="fas fa-id-card"></i> Data Acak');
         });
     }
@@ -3597,6 +4106,7 @@
             }
             if (emailRotatorIndex >= availableEmailData.length) emailRotatorIndex = 0;
             const item = availableEmailData[emailRotatorIndex++];
+            saveRotatorIndexToCache('email', emailRotatorIndex);
             doCopy(item.email, () => {
                 btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
                 setTimeout(() => { updateEmailButtonState(); }, 1000);
@@ -3664,16 +4174,110 @@
         });
     }
 
+    function getClosedOrdersStorageKey(userName) {
+        return `${userName || currentUser || 'UMAM'}_closed_orders`;
+    }
+
+    function getClosedOrdersMap(userName) {
+        try {
+            const raw = localStorage.getItem(getClosedOrdersStorageKey(userName));
+            const map = raw ? JSON.parse(raw) : {};
+            const cutoff = Date.now() - (7 * 24 * 60 * 60 * 1000);
+            let changed = false;
+            Object.keys(map).forEach(k => {
+                if (Number(map[k] || 0) < cutoff) {
+                    delete map[k];
+                    changed = true;
+                }
+            });
+            if (changed) localStorage.setItem(getClosedOrdersStorageKey(userName), JSON.stringify(map));
+            return map;
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function markOrderClosedPermanently(id) {
+        if (id === undefined || id === null || id === '') return;
+        const sid = String(id);
+        locallyClosedOrderIds.add(sid);
+        try {
+            const map = getClosedOrdersMap(currentUser);
+            map[sid] = Date.now();
+            localStorage.setItem(getClosedOrdersStorageKey(currentUser), JSON.stringify(map));
+        } catch (e) {}
+    }
+
+    function unmarkOrderClosedPermanently(id) {
+        if (id === undefined || id === null || id === '') return;
+        const sid = String(id);
+        locallyClosedOrderIds.delete(sid);
+        try {
+            const map = getClosedOrdersMap(currentUser);
+            if (map[sid]) {
+                delete map[sid];
+                localStorage.setItem(getClosedOrdersStorageKey(currentUser), JSON.stringify(map));
+            }
+        } catch (e) {}
+    }
+
+    function isOrderClosedPermanently(id) {
+        if (id === undefined || id === null || id === '') return false;
+        const sid = String(id);
+        if (locallyClosedOrderIds.has(sid)) return true;
+        const map = getClosedOrdersMap(currentUser);
+        return Boolean(map[sid]);
+    }
+
+    function getLocalActiveOrdersList() {
+        const list = [];
+        const prefix = `${currentUser}_phone_`;
+        const now = Date.now();
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith(prefix)) {
+                const id = key.replace(prefix, '');
+                if (isOrderClosedPermanently(id)) continue;
+                const expStr = localStorage.getItem(`${currentUser}_timer_${id}`);
+                if (expStr && now >= parseInt(expStr, 10) + 5000) continue;
+                list.push({
+                    id: id,
+                    phone: localStorage.getItem(key) || 'Mencari...',
+                    price: localStorage.getItem(`${currentUser}_price_${id}`) || null,
+                    otp_code: localStorage.getItem(`${currentUser}_last_otp_${id}`) || null,
+                    _provider: localStorage.getItem(`${currentUser}_provider_${id}`) || 'smscode',
+                    _fromCache: true
+                });
+            }
+        }
+        list.sort((a, b) => {
+            const ca = parseInt(localStorage.getItem(`${currentUser}_created_${a.id}`) || '0', 10);
+            const cb = parseInt(localStorage.getItem(`${currentUser}_created_${b.id}`) || '0', 10);
+            return ca - cb;
+        });
+        return list;
+    }
+
+    function renderCachedActiveOrdersImmediately() {
+        if (!isAndroidApp()) return;
+        const cached = getLocalActiveOrdersList();
+        renderSmsOrders(cached);
+    }
+
     function refreshSms() {
-        document.getElementById('sms-active-orders').innerHTML = '';
-        if(!isVerifiedLoggedIn()) {
-            document.getElementById('sms-prices').innerHTML = '<div style="padding:20px; text-align:center; color:#e74c3c; font-weight:bold;">Anda harus login & verifikasi token terlebih dahulu untuk dapat menggunakan layanan SMS ini atau hubungi Admin untuk informasi lebih lanjut.</div>';
+        if (typeof applyPlatformAccessUI === 'function') applyPlatformAccessUI();
+        if (!isAndroidApp()) return;
+
+        // Langsung tampilkan nomor yang sudah dipesan dari penyimpanan lokal tanpa menunggu loading server!
+        renderCachedActiveOrdersImmediately();
+
+        if(!isWorkerLocked) {
+            document.getElementById('sms-prices').innerHTML = '<div style="padding:20px; text-align:center; color:#e74c3c; font-weight:bold;">Layanan SMS sedang dinonaktifkan oleh Admin (Worker Unlock).</div>';
             document.getElementById('sms-balance').innerText = `Rp 0`;
             return;
         }
-        if(!isWorkerLocked) {
-            document.getElementById('sms-prices').innerHTML = '<div style="padding:20px; text-align:center; color:#e74c3c; font-weight:bold;">Anda harus login terlebih dahulu untuk dapat menggunakan layanan SMS ini atau hubungi Admin untuk informasi lebih lanjut.</div>';
-            document.getElementById('sms-balance').innerText = `Rp 0`;
+        if (navigator.onLine === false) {
+            document.getElementById('sms-prices').innerHTML = '<div style="padding:20px; text-align:center; color:#64748b; font-weight:bold; font-size:13px;">Mode Offline — Layanan daftar harga SMS membutuhkan koneksi internet.</div>';
             return;
         }
         document.getElementById('sms-prices').innerHTML = '<div style="padding:20px; text-align:center; color:#888;">Mengambil Data...</div>';
@@ -3681,7 +4285,7 @@
     }
 
     async function updateSmsBal() {
-        if(!isVerifiedLoggedIn() || !isWorkerLocked) return;
+        if(!isAndroidApp() || !isWorkerLocked || navigator.onLine === false) return;
         try {
             const provider = document.getElementById('provider-selector').value;
             const res = await fetchWorker(`/get-balance`);
@@ -3823,7 +4427,7 @@
     }
 
     async function loadSmsPrices() {
-        if(!isVerifiedLoggedIn() || !isWorkerLocked) return;
+        if(!isAndroidApp() || !isWorkerLocked || navigator.onLine === false) return;
         const box = document.getElementById('sms-prices');
         if (box) box.innerHTML = '<div style="padding:20px; text-align:center; color:#888; font-size:14px;">Memuat data...</div>';
         try {
@@ -3847,7 +4451,7 @@
     }
 
     async function buySms(pid, price, name) {
-        if(!isVerifiedLoggedIn()) return showModal("Peringatan", "Anda harus login & verifikasi token terlebih dahulu untuk menggunakan layanan SMS.", "alert");
+        if(!isAndroidApp()) return showModal("Peringatan", "Layanan SMS hanya tersedia melalui aplikasi Android SANTRIDROID.", "alert");
         if(!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
         const provider = document.getElementById('provider-selector').value;
         let priceTxt = `Rp ${price}`;
@@ -3864,6 +4468,7 @@
                 const phoneNum = o.phone_number || o.phone || o.number || '';
 
                 if (orderId) {
+                    unmarkOrderClosedPermanently(orderId);
                     localStorage.setItem(`${currentUser}_phone_${orderId}`, phoneNum || 'Mencari...');
                     localStorage.setItem(`${currentUser}_price_${orderId}`, price);
                     localStorage.setItem(`${currentUser}_provider_${orderId}`, provider);
@@ -3901,7 +4506,11 @@
     }
 
     async function pollSms() {
-        if(!isVerifiedLoggedIn() || !isWorkerLocked) return;
+        if(!isAndroidApp() || !isWorkerLocked) return;
+        if (navigator.onLine === false) {
+            renderCachedActiveOrdersImmediately();
+            return;
+        }
         try {
             let idsHero = [];
             let idsHero2 = [];
@@ -3917,8 +4526,9 @@
 
             for(let i=0; i<localStorage.length; i++) {
                 let key = localStorage.key(i);
-                if(key.startsWith(prefix)) {
+                if(key && key.startsWith(prefix)) {
                     let id = key.replace(prefix, '');
+                    if (isOrderClosedPermanently(id)) continue;
                     let prov = localStorage.getItem(`${currentUser}_provider_${id}`) || 'smscode';
 
                     if (prov === 'herosms') idsHero.push(id);
@@ -3935,6 +4545,7 @@
             }
 
             let allOrders = [];
+            const succeededProviders = new Set();
             const selectedProvider = document.getElementById('provider-selector')?.value || 'smscode';
             const isDedicatedSite = (typeof SITE_NAME !== 'undefined' && SITE_NAME && SITE_NAME !== 'index');
 
@@ -3954,9 +4565,14 @@
                         body: JSON.stringify({ active_ids: ids })
                     });
                     const j = await res.json();
-                    if (j.success && j.data) {
-                        j.data.forEach(o => o._provider = provider);
-                        allOrders = allOrders.concat(j.data);
+                    if (j.success && Array.isArray(j.data)) {
+                        succeededProviders.add(provider);
+                        j.data.forEach(o => {
+                            if (o && !isOrderClosedPermanently(o.id)) {
+                                o._provider = provider;
+                                allOrders.push(o);
+                            }
+                        });
                     }
                 } catch(err) {
                     console.warn(`Poll error (${provider}):`, err);
@@ -3975,21 +4591,28 @@
                 fetchOrders('otpinstan', idsOtpInstan)
             ]);
 
+            // Pertahankan order lokal jika: baru dibuat (<15s), atau provider gagal merespon (offline/timeout),
+            // atau masih tersimpan aktif & belum expired di perangkat
             const returnedIds = new Set(allOrders.map(o => String(o.id)));
             const nowMs = Date.now();
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
                 if (k && k.startsWith(prefix)) {
                     const id = k.replace(prefix, '');
+                    if (isOrderClosedPermanently(id)) continue;
                     if (!returnedIds.has(String(id))) {
+                        const prov = localStorage.getItem(`${currentUser}_provider_${id}`) || 'smscode';
+                        const normProv = (prov === 'otpcepat') ? 'otpcepat1' : prov;
                         const createdAt = parseInt(localStorage.getItem(`${currentUser}_created_${id}`) || '0', 10);
-                        if (createdAt && (nowMs - createdAt) < 15000) {
+                        const isNew = createdAt && (nowMs - createdAt) < 15000;
+                        const providerFailed = !succeededProviders.has(normProv);
+                        if (isNew || providerFailed) {
                             allOrders.push({
                                 id: id,
                                 phone: localStorage.getItem(`${currentUser}_phone_${id}`) || 'Mencari...',
                                 price: localStorage.getItem(`${currentUser}_price_${id}`) || null,
-                                otp_code: null,
-                                _provider: localStorage.getItem(`${currentUser}_provider_${id}`) || 'smscode'
+                                otp_code: localStorage.getItem(`${currentUser}_last_otp_${id}`) || null,
+                                _provider: prov
                             });
                         }
                     }
@@ -3997,17 +4620,23 @@
             }
 
             renderSmsOrders(allOrders);
-        } catch(e) {}
+        } catch(e) {
+            renderCachedActiveOrdersImmediately();
+        }
     }
 
     function copyPhoneNumber(txt, el) {
-        if(txt.includes('Mencari')) return; navigator.clipboard.writeText(txt);
-        const ori = el.innerText; el.innerText = "Tersalin!"; setTimeout(() => { el.innerText = ori; }, 1000);
+        if(!txt || txt.includes('Mencari')) return;
+        doCopy(txt, () => {
+            const ori = el.innerText; el.innerText = "Tersalin!"; setTimeout(() => { el.innerText = ori; }, 1000);
+        });
     }
 
     function copyOTP(txt, el) {
-        if(!txt) return; navigator.clipboard.writeText(txt);
-        const ori = el.innerText; el.innerText = "Tersalin!"; setTimeout(() => { el.innerText = ori; }, 1000);
+        if(!txt) return;
+        doCopy(txt, () => {
+            const ori = el.innerText; el.innerText = "Tersalin!"; setTimeout(() => { el.innerText = ori; }, 1000);
+        });
     }
 
     function cleanUpOrderStorage(id) {
@@ -4154,7 +4783,7 @@
             }
         }
 
-        if (fetchRemote && isVerifiedLoggedIn() && isWorkerLocked) {
+        if (fetchRemote && isAndroidApp() && isWorkerLocked && navigator.onLine !== false) {
             try {
                 const sep = WORKER_URL.includes('?') ? '&' : '?';
                 const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
@@ -4246,7 +4875,7 @@
     async function reactivateSmsOrderByIndex(idx) {
         const item = window._smsHistoryRenderList[idx];
         if (!item) return;
-        if (!isVerifiedLoggedIn()) return showModal("Peringatan", "Anda harus login & verifikasi token terlebih dahulu.", "alert");
+        if (!isAndroidApp()) return showModal("Peringatan", "Layanan SMS hanya tersedia di aplikasi Android.", "alert");
         if (!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
 
         const prov = item.provider || 'smscode';
@@ -4303,7 +4932,8 @@
                 const newPrice = newO.amount || newO.price || reactivateCost || item.price || '';
 
                 cleanUpOrderStorage(newOrderId);
-                locallyClosedOrderIds.delete(String(newOrderId));
+                unmarkOrderClosedPermanently(newOrderId);
+                unmarkOrderClosedPermanently(item.id);
                 localStorage.setItem(`${currentUser}_phone_${newOrderId}`, newPhone);
                 if (newPrice) localStorage.setItem(`${currentUser}_price_${newOrderId}`, newPrice);
                 localStorage.setItem(`${currentUser}_provider_${newOrderId}`, prov);
@@ -4351,13 +4981,14 @@
         } else {
             localStorage.setItem(key, 'true');
         }
-        pollSms();
+        renderCachedActiveOrdersImmediately();
+        if (navigator.onLine !== false) pollSms();
     }
 
     const locallyClosedOrderIds = new Set();
 
     function renderSmsOrders(orders) {
-        orders = (orders || []).filter(o => o && !locallyClosedOrderIds.has(String(o.id)));
+        orders = (orders || []).filter(o => o && !isOrderClosedPermanently(o.id));
         const container = document.getElementById('sms-active-orders');
         const inactiveContainer = document.getElementById('sms-inactive-orders');
         const activeIds = orders ? orders.map(o => 'order-' + o.id) : [];
@@ -4471,14 +5102,14 @@
                 }
             }
 
-            if (displayOtpVal && !localStorage.getItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`)) {
-                showOtpToast(displayOtpVal); localStorage.setItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`, 'true');
-            }
-
             const isHidden = localStorage.getItem(`${currentUser}_hide_${o.id}`) === 'true';
             const unhideBtnHtml = `<button class="btn btn-blue btn-unhide" style="background-color: #38bdf8; color: white; width: 100%; padding: 8px 10px; font-weight: bold; border-radius: 5px; cursor: pointer;" onclick="toggleHideSms('${o.id}')">UNHIDE</button>`;
 
             if (isHidden) {
+                if (displayOtpVal) {
+                    localStorage.setItem(`${currentUser}_last_otp_${o.id}`, displayOtpVal);
+                    localStorage.setItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`, 'true');
+                }
                 const targetBox = inactiveContainer || container;
                 const existing = document.getElementById('order-' + o.id);
                 if (existing) {
@@ -4494,6 +5125,10 @@
                     </div>`);
                 }
                 return;
+            }
+
+            if (displayOtpVal && !localStorage.getItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`)) {
+                showOtpToast(displayOtpVal); localStorage.setItem(`${currentUser}_notif_otp_${o.id}_${displayOtpVal}`, 'true');
             }
 
             const resendPending = localStorage.getItem(`${currentUser}_resend_pending_${o.id}`);
@@ -4575,7 +5210,8 @@
     function unblockSms(id) {
         localStorage.removeItem(`${currentUser}_block_timer_${id}`);
         showToast("Blokir dibatalkan (Unblocked)");
-        pollSms();
+        renderCachedActiveOrdersImmediately();
+        if (navigator.onLine !== false) pollSms();
     }
 
     function updateSmsTimers() {
@@ -4658,7 +5294,7 @@
     }
 
     async function actSms(action, id) {
-        if(!isVerifiedLoggedIn()) return showModal("Peringatan", "Anda harus login & verifikasi token terlebih dahulu.", "alert");
+        if(!isAndroidApp()) return showModal("Peringatan", "Layanan SMS hanya tersedia melalui aplikasi Android.", "alert");
         if(!isWorkerLocked) return showModal("Peringatan", "Worker sedang terputus (Unlock)", "alert");
         if(!await showModal("Konfirmasi", action === 'cancel' ? "Batalkan pesanan ini?" : "Lanjutkan aksi ini?")) return;
         const orderProvider = localStorage.getItem(`${currentUser}_provider_${id}`) || document.getElementById('provider-selector').value;
@@ -4680,6 +5316,7 @@
             const j = await res.json();
             if(j.success) {
                 if(action !== 'resend') {
+                    markOrderClosedPermanently(id);
                     updateSmsOrderHistoryFields(id, orderProvider, { status: action === 'finish' ? 'COMPLETED' : 'CANCELED' });
                     cleanUpOrderStorage(id);
                     removeOrderCardFromDom(id);
@@ -4693,12 +5330,14 @@
                 const errMsg = String(j.error?.message || j.message || "");
                 const isMissingOrClosed = /not\s*found|tidak\s*(ada|ditemukan)|already|selesai|expired|kadaluarsa|no_activation|bad_status|wrong_activation|finished|canceled|cancelled/i.test(errMsg);
                 if (action === 'finish') {
+                    markOrderClosedPermanently(id);
                     updateSmsOrderHistoryFields(id, orderProvider, { status: 'COMPLETED' });
                     cleanUpOrderStorage(id);
                     removeOrderCardFromDom(id);
                     pollSms(); updateSmsBal();
                     showToast(`Pesanan #${id} selesai dan dibersihkan dari layar`);
                 } else if (action === 'cancel' && isMissingOrClosed) {
+                    markOrderClosedPermanently(id);
                     updateSmsOrderHistoryFields(id, orderProvider, { status: 'CANCELED' });
                     cleanUpOrderStorage(id);
                     removeOrderCardFromDom(id);
@@ -4710,10 +5349,11 @@
             }
         } catch(e){
             if (action === 'finish') {
+                markOrderClosedPermanently(id);
                 updateSmsOrderHistoryFields(id, orderProvider, { status: 'COMPLETED' });
                 cleanUpOrderStorage(id);
                 removeOrderCardFromDom(id);
-                pollSms(); updateSmsBal();
+                renderCachedActiveOrdersImmediately();
                 showToast(`Pesanan #${id} diselesaikan secara lokal`);
             } else {
                 showModal("Gagal", "Error koneksi server worker", "alert");
@@ -4748,9 +5388,13 @@
             }
         } catch(e){}
 
+        markOrderClosedPermanently(id);
         cleanUpOrderStorage(id);
-        pollSms();
-        updateSmsBal();
+        removeOrderCardFromDom(id);
+        if (navigator.onLine !== false) {
+            pollSms();
+            updateSmsBal();
+        }
     }
 
     function blockSms(id) {
@@ -4764,6 +5408,8 @@
         const passed2Mins = (remainingSecs <= 1075);
 
         if (passed2Mins) {
+            markOrderClosedPermanently(id);
+            removeOrderCardFromDom(id);
             autoCancelSms(id);
         } else {
             const blockEndTime = parseInt(expireTime) - (1075 * 1000);
