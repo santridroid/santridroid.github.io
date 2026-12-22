@@ -1176,7 +1176,7 @@
         if (e) e.stopPropagation();
         const mainMenu = document.getElementById('main-menu');
         if (mainMenu) mainMenu.classList.remove('active');
-        if (isAndroidApp() && navigator.onLine === false) {
+        if (isAndroidApp()) {
             window.location.href = 'file:///android_asset/checker.html';
             return;
         }
