@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SANTRIDROID - Shopee Voucher Link Checker</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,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">
+    <link rel="shortcut icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-base: #f8fafc;
+            --surface: #ffffff;
+            --surface-subtle: #f1f5f9;
+            --border-light: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --brand: #ee4d2d;
+            --brand-dark: #d73211;
+            --ok: #10b981;
+            --ok-bg: #ecfdf5;
+            --bad: #ef4444;
+            --bad-bg: #fef2f2;
+            --wait: #f59e0b;
+            --wait-bg: #fffbeb;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.45;
+        }
+        .container-app { max-width: 1120px; margin: 0 auto; padding: 14px 12px 72px; }
+        .card-box {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .brand-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+        }
+        .brand-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            padding: 4px 10px 4px 4px;
+            border-radius: 999px;
+            transition: background 0.15s;
+        }
+        .brand-back-link:hover { background: var(--surface-subtle); }
+        .brand-icon { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; display: block; }
+        .brand-text { font-size: 1rem; font-weight: 800; letter-spacing: -0.02em; }
+        .page-title { font-size: 0.92rem; font-weight: 800; color: var(--brand); display: flex; align-items: center; gap: 6px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+        .stat-val { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+        .stat-lbl { font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); margin-top: 3px; }
+        .progress-track { height: 7px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #ee4d2d); width: 0%; transition: width 0.25s ease; }
+        .btn-base {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.08s, opacity 0.15s, background 0.15s;
+            white-space: nowrap;
+        }
+        .btn-base:active { transform: scale(0.97); }
+        .btn-shopee { background: var(--brand); color: #fff; }
+        .btn-shopee:hover { background: var(--brand-dark); }
+        .btn-ok { background: var(--ok-bg); color: #047857; border-color: #a7f3d0; }
+        .btn-ok.active { background: var(--ok); color: #fff; border-color: var(--ok); }
+        .btn-bad { background: var(--bad-bg); color: #b91c1c; border-color: #fecaca; }
+        .btn-bad.active { background: var(--bad); color: #fff; border-color: var(--bad); }
+        .btn-soft { background: var(--surface-subtle); color: var(--text-secondary); border-color: var(--border-light); }
+        .btn-soft:hover { background: #e2e8f0; }
+        .btn-blue { background: #2563eb; color: #fff; }
+        .btn-blue:hover { background: #1d4ed8; }
+        .btn-open { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+        .btn-open:hover { background: #ffedd5; }
+        .filter-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-light);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .filter-pill.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+        .queue-row {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .queue-row.is-active { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.14); }
+        .queue-row.is-opened { background: #fffbeb; border-color: #fde68a; }
+        .queue-row.status-available { background: #f0fdf4; border-color: #bbf7d0; }
+        .queue-row.status-exhausted { background: #fef2f2; border-color: #fecaca; }
+        .badge-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .badge-dup { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .badge-opened { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .badge-ok { background: #dcfce7; color: #166534; }
+        .badge-bad { background: #fee2e2; color: #991b1b; }
+        .badge-pending { background: #f1f5f9; color: #475569; }
+        .url-text {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            color: #1d4ed8;
+            word-break: break-all;
+        }
+        .toast-wrap {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            width: calc(100% - 28px);
+            max-width: 380px;
+        }
+        .toast-item {
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.2s ease;
+        }
+        .toast-item.show { opacity: 1; transform: translateY(0); }
+        .hidden-el { display: none !important; }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        @media (min-width: 720px) {
+            .queue-row { flex-direction: row; align-items: center; justify-content: space-between; }
+            .row-main { flex: 1; min-width: 0; }
+            .row-actions { flex-shrink: 0; justify-content: flex-end; }
+        }
+        @media (max-width: 639px) {
+            .brand-bar { justify-content: center; }
+            .brand-back-link { padding: 4px; gap: 0; }
+            .brand-text { display: none; }
+            .brand-icon { width: 38px; height: 38px; }
+            .page-title { display: none; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kbd-hint { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="container-app">
+    <!-- HEADER -->
+    <header class="card-box brand-bar">
+        <a href="https://santridroid.com" class="brand-back-link" onclick="return goBackToHome(event)" title="Kembali ke santridroid.com">
+            <img src="favicon.png" onerror="this.onerror=null;this.src='data:image/png;base64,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';" alt="santridroid" class="brand-icon">
+            <span class="brand-text">santridroid</span>
+        </a>
+        <div class="page-title">
+            <i class="fa-solid fa-ticket"></i>
+            <span>Shopee Voucher Link Checker</span>
+        </div>
+    </header>
+
+    <!-- INFO BATASAN TEKNIS -->
+    <div class="card-box" style="padding: 10px 14px; margin-bottom: 12px; background: #fff7ed; border-color: #fed7aa; color: #9a3412; font-size: 0.76rem; display: flex; gap: 8px; align-items: flex-start;">
+        <i class="fa-solid fa-circle-info" style="margin-top: 2px;"></i>
+        <div>
+            <strong>Mode Semi-Otomatis (Offline-First):</strong> Deteksi otomatis penuh tidak dilakukan via <code>fetch()</code> browser karena batasan CORS, sesi login aplikasi Shopee, dan proteksi anti-bot. Gunakan antrean di bawah untuk membuka tautan dan menandai <strong>✅ Tersedia</strong> atau <strong>❌ Habis</strong> secara cepat.
+        </div>
+    </div>
+
+    <!-- PANEL INPUT MASSAL -->
+    <section class="card-box" style="padding: 14px; margin-bottom: 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <label for="rawInput" style="font-size:0.84rem; font-weight:800; color:#1e293b;">
+                <i class="fa-solid fa-paste" style="color:#ee4d2d;"></i> Paste Daftar Link / Catatan Voucher
+            </label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-base btn-soft" onclick="pasteFromClipboard()"><i class="fa-regular fa-clipboard"></i> Tempel</button>
+                <button type="button" class="btn-base btn-soft" onclick="loadSampleData()"><i class="fa-solid fa-flask"></i> Contoh</button>
+                <button type="button" class="btn-base btn-soft" onclick="clearRawInput()"><i class="fa-solid fa-eraser"></i> Bersihkan</button>
+            </div>
+        </div>
+        <textarea id="rawInput" rows="5" placeholder="Contoh:&#10;1. HP 10 - WA HP 7 | Budi | https://shp.ee/abc1234&#10;2. WA HP 71 RUSLI https://s.shopee.co.id/xyz9876&#10;HP 12 - Voucher Shopee shp.ee/def5678" style="width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:10px; font-size:0.8rem; background:#f8fafc; outline:none; resize:vertical; font-family:ui-monospace,Consolas,monospace;"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:0.76rem; color:#475569;">
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <input type="checkbox" id="optDedup"> Hapus duplikat otomatis
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <input type="checkbox" id="optAppend"> Gabung ke antrean yang ada
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <input type="checkbox" id="optIntent"> Android Intent Fallback
+                </label>
+            </div>
+            <button type="button" class="btn-base btn-shopee" onclick="processRawInput()">
+                <i class="fa-solid fa-bolt"></i> Proses &amp; Mulai Cek
+            </button>
+        </div>
+    </section>
+
+    <!-- STATISTIK -->
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-val" id="statTotal" style="color:#0f172a;">0</div>
+            <div class="stat-lbl">Total Link</div>
+        </div>
+        <div class="stat-card" style="border-color:#bbf7d0; background:#f0fdf4;">
+            <div class="stat-val" id="statAvailable" style="color:#059669;">0</div>
+            <div class="stat-lbl">✅ Tersedia</div>
+        </div>
+        <div class="stat-card" style="border-color:#fecaca; background:#fef2f2;">
+            <div class="stat-val" id="statExhausted" style="color:#dc2626;">0</div>
+            <div class="stat-lbl">❌ Habis</div>
+        </div>
+        <div class="stat-card" style="border-color:#fde68a; background:#fffbeb;">
+            <div class="stat-val" id="statPending" style="color:#d97706;">0</div>
+            <div class="stat-lbl">⏳ Belum Cek</div>
+        </div>
+    </section>
+
+    <div class="card-box" style="padding:10px 14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:700; color:#475569; margin-bottom:5px;">
+            <span id="progressLabel">Progress: 0% (0/0 selesai)</span>
+            <span id="dupSummaryLabel">Duplikat: 0</span>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+
+    <!-- TOOLBAR: FILTER, CARI, EKSPOR -->
+    <section class="card-box" style="padding:12px 14px; margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;" id="filterGroup">
+                <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">Semua</button>
+                <button type="button" class="filter-pill" data-filter="pending" onclick="setFilter('pending')">⏳ Belum</button>
+                <button type="button" class="filter-pill" data-filter="available" onclick="setFilter('available')">✅ Tersedia</button>
+                <button type="button" class="filter-pill" data-filter="exhausted" onclick="setFilter('exhausted')">❌ Habis</button>
+                <button type="button" class="filter-pill" data-filter="duplicate" onclick="setFilter('duplicate')">⚠️ Duplikat</button>
+            </div>
+            <div style="position:relative; flex:1; min-width:190px; max-width:300px;">
+                <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.78rem;"></i>
+                <input type="text" id="searchInput" oninput="renderQueue()" placeholder="Cari link, nama, HP/WA..." style="width:100%; padding:7px 10px 7px 30px; border:1px solid #cbd5e1; border-radius:999px; font-size:0.78rem; outline:none; background:#f8fafc;">
+            </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-top:10px; border-top:1px solid #e2e8f0;">
+            <button type="button" class="btn-base btn-ok" onclick="copyList('available')"><i class="fa-regular fa-copy"></i> Salin Tersedia</button>
+            <button type="button" class="btn-base btn-bad" onclick="copyList('exhausted')"><i class="fa-regular fa-copy"></i> Salin Habis</button>
+            <button type="button" class="btn-base btn-soft" onclick="copyList('all')"><i class="fa-regular fa-copy"></i> Salin Semua</button>
+            <span style="width:1px; height:22px; background:#e2e8f0; margin:0 2px;"></span>
+            <button type="button" class="btn-base btn-blue" onclick="exportJson()"><i class="fa-solid fa-file-code"></i> JSON</button>
+            <button type="button" class="btn-base btn-blue" onclick="exportCsv()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+            <button type="button" class="btn-base btn-blue" onclick="exportTxt()"><i class="fa-solid fa-file-lines"></i> TXT</button>
+            <label class="btn-base btn-soft" style="cursor:pointer;">
+                <i class="fa-solid fa-file-import"></i> Import JSON
+                <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
+            </label>
+            <button type="button" class="btn-base btn-soft" style="color:#dc2626; margin-left:auto;" onclick="resetAllData()"><i class="fa-solid fa-trash-can"></i> Reset</button>
+        </div>
+
+        <div class="kbd-hint" style="margin-top:8px; font-size:0.7rem; color:#64748b;">
+            Shortcut: <code>↑</code>/<code>↓</code> pilih baris • <code>Enter</code>/<code>O</code> buka link • <code>1</code>/<code>T</code> Tersedia • <code>2</code>/<code>H</code> Habis • <code>0</code> Belum Cek
+        </div>
+    </section>
+
+    <!-- DAFTAR ANTREAN -->
+    <section id="queueList" style="display:flex; flex-direction:column; gap:8px;"></section>
+
+    <!-- RIWAYAT BATCH -->
+    <section class="card-box" style="padding:12px 14px; margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:0.82rem; color:#1e293b;"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Batch Tersimpan</strong>
+            <button type="button" class="btn-base btn-soft" style="padding:4px 8px; font-size:0.7rem;" onclick="clearBatchHistory()">Hapus Riwayat</button>
+        </div>
+        <div id="batchHistoryList" style="display:flex; flex-direction:column; gap:6px; font-size:0.76rem; color:#475569;"></div>
+    </section>
+</div>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    const STORAGE_KEY = 'santridroid_voucher_checker_v1';
+    const MAX_BATCH_HISTORY = 12;
+
+    let state = {
+        items: [],
+        history: [],
+        settings: {
+            dedup: false,
+            append: false,
+            intentFallback: false
+        }
+    };
+
+    let currentFilter = 'all';
+    let activeItemId = null;
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+            el.classList.remove('show');
+            setTimeout(() => el.remove(), 220);
+        }, 2200);
+    }
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                state.items = Array.isArray(parsed.items) ? parsed.items : [];
+                state.history = Array.isArray(parsed.history) ? parsed.history : [];
+                state.settings = Object.assign(
+                    { dedup: false, append: false, intentFallback: false },
+                    parsed.settings || {}
+                );
+            }
+        } catch (e) {
+            console.warn('Gagal membaca storage:', e);
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+            showToast('Penyimpanan lokal penuh!');
+        }
+    }
+
+    function normalizeUrlKey(url) {
+        return String(url || '').trim().toLowerCase().replace(/\/+$/, '');
+    }
+
+    function recomputeDuplicates() {
+        const seen = new Set();
+        state.items.forEach((item, idx) => {
+            item.index = idx + 1;
+            const key = normalizeUrlKey(item.url);
+            if (seen.has(key)) {
+                item.isDuplicate = true;
+            } else {
+                seen.add(key);
+                item.isDuplicate = false;
+            }
+        });
+    }
+
+    function parseLineToItem(line, fallbackIndex) {
+        const trimmed = String(line || '').trim();
+        if (!trimmed) return [];
+
+        const urlRegex = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)?(?:shp\.ee|shopee\.co\.id|s\.shopee\.co\.id|shopee\.com)\/[^\s,;"'<>\)\]]+/gi;
+        const matches = trimmed.match(urlRegex);
+        if (!matches || matches.length === 0) return [];
+
+        let label = trimmed;
+        matches.forEach(m => {
+            label = label.replace(m, ' ');
+        });
+        label = label.replace(/^[\s\-|:•.,]+|[\s\-|:•.,]+$/g, '').replace(/\s{2,}/g, ' ').trim();
+
+        return matches.map((rawUrl) => {
+            let cleanUrl = rawUrl.replace(/[.,;!?)]+$/, '');
+            if (!/^https?:\/\//i.test(cleanUrl)) {
+                cleanUrl = 'https://' + cleanUrl;
+            }
+            return {
+                id: 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+                index: fallbackIndex,
+                label: label || ('Item #' + fallbackIndex),
+                url: cleanUrl,
+                status: 'pending',
+                openedAt: null,
+                checkedAt: null,
+                isDuplicate: false
+            };
+        });
+    }
+
+    window.processRawInput = function () {
+        const raw = (document.getElementById('rawInput').value || '').trim();
+        if (!raw) return showToast('Tempel daftar link terlebih dahulu.');
+
+        const dedup = document.getElementById('optDedup').checked;
+        const append = document.getElementById('optAppend').checked;
+        state.settings.dedup = dedup;
+        state.settings.append = append;
+        state.settings.intentFallback = document.getElementById('optIntent').checked;
+
+        const lines = raw.split(/\r?\n/);
+        let extracted = [];
+        lines.forEach((line) => {
+            const parsed = parseLineToItem(line, extracted.length + 1);
+            if (parsed.length > 0) extracted.push(...parsed);
+        });
+
+        if (extracted.length === 0) {
+            return showToast('Tidak ada URL shp.ee / shopee yang ditemukan.');
+        }
+
+        if (append && state.items.length > 0) {
+            state.items = state.items.concat(extracted);
+        } else {
+            if (state.items.length > 0) {
+                saveCurrentBatchToHistory();
+            }
+            state.items = extracted;
+        }
+
+        if (dedup) {
+            const seen = new Set();
+            const before = state.items.length;
+            state.items = state.items.filter(item => {
+                const key = normalizeUrlKey(item.url);
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+            const removed = before - state.items.length;
+            if (removed > 0) showToast(`Diproses! ${removed} duplikat dihapus.`);
+        }
+
+        recomputeDuplicates();
+        activeItemId = state.items[0] ? state.items[0].id : null;
+        saveState();
+        updateAllUI();
+        showToast(`${extracted.length} tautan berhasil diproses.`);
+    };
+
+    function saveCurrentBatchToHistory() {
+        if (!state.items.length) return;
+        const avail = state.items.filter(x => x.status === 'available').length;
+        const exh = state.items.filter(x => x.status === 'exhausted').length;
+        state.history.unshift({
+            id: 'b_' + Date.now(),
+            savedAt: new Date().toISOString(),
+            total: state.items.length,
+            available: avail,
+            exhausted: exh,
+            items: JSON.parse(JSON.stringify(state.items))
+        });
+        if (state.history.length > MAX_BATCH_HISTORY) {
+            state.history = state.history.slice(0, MAX_BATCH_HISTORY);
+        }
+    }
+
+    window.pasteFromClipboard = async function () {
+        try {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+                document.getElementById('rawInput').value = text;
+                showToast('Teks berhasil ditempel.');
+            } else {
+                showToast('Clipboard kosong.');
+            }
+        } catch (e) {
+            showToast('Tidak dapat membaca clipboard, tempel manual.');
+        }
+    };
+
+    window.loadSampleData = function () {
+        document.getElementById('rawInput').value = [
+            '1. HP 10 - WA HP 7 | BUDI | https://shp.ee/contoh111',
+            '2. HP 12 | ANDI | https://s.shopee.co.id/contoh222',
+            '3. WA HP 71 RUSLI https://shp.ee/contoh333',
+            '4. HP 10 - WA HP 7 | DUPLIKAT | https://shp.ee/contoh111'
+        ].join('\n');
+        showToast('Data contoh dimuat.');
+    };
+
+    window.clearRawInput = function () {
+        document.getElementById('rawInput').value = '';
+    };
+
+    window.setFilter = function (filter) {
+        currentFilter = filter;
+        document.querySelectorAll('#filterGroup .filter-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.filter === filter);
+        });
+        renderQueue();
+    };
+
+    function getFilteredItems() {
+        const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        return state.items.filter(item => {
+            if (currentFilter === 'pending' && item.status !== 'pending') return false;
+            if (currentFilter === 'available' && item.status !== 'available') return false;
+            if (currentFilter === 'exhausted' && item.status !== 'exhausted') return false;
+            if (currentFilter === 'duplicate' && !item.isDuplicate) return false;
+            if (q) {
+                const hay = (item.label + ' ' + item.url + ' ' + item.index).toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+    }
+
+    function formatTime(iso) {
+        if (!iso) return '';
+        try {
+            return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function updateStats() {
+        const total = state.items.length;
+        const avail = state.items.filter(x => x.status === 'available').length;
+        const exh = state.items.filter(x => x.status === 'exhausted').length;
+        const pending = state.items.filter(x => x.status === 'pending').length;
+        const dup = state.items.filter(x => x.isDuplicate).length;
+        const done = avail + exh;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statAvailable').textContent = avail;
+        document.getElementById('statExhausted').textContent = exh;
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('progressLabel').textContent = `Progress: ${pct}% (${done}/${total} selesai)`;
+        document.getElementById('dupSummaryLabel').textContent = `Duplikat: ${dup}`;
+        document.getElementById('progressFill').style.width = pct + '%';
+    }
+
+    window.renderQueue = function () {
+        const list = document.getElementById('queueList');
+        const filtered = getFilteredItems();
+
+        if (filtered.length === 0) {
+            list.innerHTML = `<div class="card-box" style="padding:32px 16px; text-align:center; color:#64748b; font-size:0.84rem;">
+                <i class="fa-solid fa-inbox" style="font-size:1.8rem; color:#cbd5e1; margin-bottom:8px; display:block;"></i>
+                ${state.items.length === 0 ? 'Belum ada antrean. Tempel daftar link lalu klik <strong>Proses &amp; Mulai Cek</strong>.' : 'Tidak ada item yang cocok dengan filter / pencarian.'}
+            </div>`;
+            return;
+        }
+
+        list.innerHTML = filtered.map(item => {
+            const rowClasses = ['queue-row'];
+            if (item.id === activeItemId) rowClasses.push('is-active');
+            if (item.status === 'available') rowClasses.push('status-available');
+            else if (item.status === 'exhausted') rowClasses.push('status-exhausted');
+            else if (item.openedAt) rowClasses.push('is-opened');
+
+            const statusBadge = item.status === 'available'
+                ? '<span class="badge-chip badge-ok">✅ Tersedia</span>'
+                : (item.status === 'exhausted'
+                    ? '<span class="badge-chip badge-bad">❌ Habis</span>'
+                    : '<span class="badge-chip badge-pending">⏳ Belum</span>');
+
+            const dupBadge = item.isDuplicate ? '<span class="badge-chip badge-dup">⚠️ Duplikat</span>' : '';
+            const openedBadge = item.openedAt ? `<span class="badge-chip badge-opened"><i class="fa-solid fa-eye"></i> Dibuka ${escapeHtml(formatTime(item.openedAt))}</span>` : '';
+
+            return `<div class="${rowClasses.join(' ')}" data-id="${escapeHtml(item.id)}">
+                <div class="row-main">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px;">
+                        <span style="font-size:0.75rem; font-weight:800; color:#64748b;">#${item.index}</span>
+                        <span style="font-size:0.84rem; font-weight:700; color:#0f172a;">${escapeHtml(item.label)}</span>
+                        ${statusBadge}
+                        ${dupBadge}
+                        ${openedBadge}
+                    </div>
+                    <div class="url-text">${escapeHtml(item.url)}</div>
+                </div>
+                <div class="row-actions">
+                    <button type="button" class="btn-base btn-open" data-action="open" data-id="${escapeHtml(item.id)}"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Link</button>
+                    <button type="button" class="btn-base btn-ok ${item.status === 'available' ? 'active' : ''}" data-action="available" data-id="${escapeHtml(item.id)}">✅ Tersedia</button>
+                    <button type="button" class="btn-base btn-bad ${item.status === 'exhausted' ? 'active' : ''}" data-action="exhausted" data-id="${escapeHtml(item.id)}">❌ Habis</button>
+                    <button type="button" class="btn-base btn-soft" style="padding:8px 9px;" title="Salin URL" data-action="copy" data-id="${escapeHtml(item.id)}"><i class="fa-regular fa-copy"></i></button>
+                    <button type="button" class="btn-base btn-soft" style="padding:8px 9px; color:#dc2626;" title="Hapus baris" data-action="delete" data-id="${escapeHtml(item.id)}"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+            </div>`;
+        }).join('');
+    };
+
+    function renderBatchHistory() {
+        const box = document.getElementById('batchHistoryList');
+        if (!state.history.length) {
+            box.innerHTML = '<div style="color:#94a3b8;">Belum ada riwayat batch tersimpan.</div>';
+            return;
+        }
+        box.innerHTML = state.history.map((b, idx) => {
+            const dt = new Date(b.savedAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;">
+                <span><strong>${escapeHtml(dt)}</strong> — Total ${b.total} (✅ ${b.available}, ❌ ${b.exhausted})</span>
+                <button type="button" class="btn-base btn-soft" style="padding:4px 9px; font-size:0.72rem;" onclick="restoreBatch(${idx})">Muat</button>
+            </div>`;
+        }).join('');
+    }
+
+    window.restoreBatch = function (idx) {
+        const b = state.history[idx];
+        if (!b || !Array.isArray(b.items)) return;
+        if (state.items.length > 0 && !confirm('Ganti antrean saat ini dengan batch riwayat ini?')) return;
+        state.items = JSON.parse(JSON.stringify(b.items));
+        recomputeDuplicates();
+        activeItemId = state.items[0] ? state.items[0].id : null;
+        saveState();
+        updateAllUI();
+        showToast('Batch berhasil dimuat.');
+    };
+
+    window.clearBatchHistory = function () {
+        if (!state.history.length) return;
+        if (!confirm('Hapus semua riwayat batch?')) return;
+        state.history = [];
+        saveState();
+        renderBatchHistory();
+    };
+
+    function openVoucherUrl(item) {
+        item.openedAt = new Date().toISOString();
+        activeItemId = item.id;
+        saveState();
+        renderQueue();
+
+        const useIntent = document.getElementById('optIntent').checked;
+        let targetUrl = item.url;
+        if (useIntent && /android/i.test(navigator.userAgent || '')) {
+            const clean = item.url.replace(/^https?:\/\//i, '');
+            targetUrl = `intent://${clean}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(item.url)};end`;
+        }
+
+        if (window.Android && typeof window.Android.openExternal === 'function') {
+            window.Android.openExternal(targetUrl);
+        } else {
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        }
+    }
+
+    function toggleItemStatus(item, nextStatus, autoAdvance) {
+        item.status = (item.status === nextStatus) ? 'pending' : nextStatus;
+        item.checkedAt = (item.status === 'pending') ? null : new Date().toISOString();
+        activeItemId = item.id;
+
+        if (autoAdvance && item.status !== 'pending') {
+            const filtered = getFilteredItems();
+            const pos = filtered.findIndex(x => x.id === item.id);
+            if (pos >= 0 && pos + 1 < filtered.length) {
+                activeItemId = filtered[pos + 1].id;
+            }
+        }
+
+        saveState();
+        updateAllUI();
+    }
+
+    document.getElementById('queueList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        const row = e.target.closest('.queue-row');
+        if (!btn) {
+            if (row && row.dataset.id) {
+                activeItemId = row.dataset.id;
+                renderQueue();
+            }
+            return;
+        }
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const item = state.items.find(x => x.id === id);
+        if (!item) return;
+
+        if (action === 'open') {
+            openVoucherUrl(item);
+        } else if (action === 'available') {
+            toggleItemStatus(item, 'available', false);
+        } else if (action === 'exhausted') {
+            toggleItemStatus(item, 'exhausted', false);
+        } else if (action === 'copy') {
+            copyText(item.url, 'URL disalin!');
+        } else if (action === 'delete') {
+            state.items = state.items.filter(x => x.id !== id);
+            recomputeDuplicates();
+            saveState();
+            updateAllUI();
+            showToast('Baris dihapus.');
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const filtered = getFilteredItems();
+        if (!filtered.length) return;
+
+        let idx = filtered.findIndex(x => x.id === activeItemId);
+        if (idx < 0) idx = 0;
+
+        const key = e.key.toLowerCase();
+        if (e.key === 'ArrowDown' || key === 'j') {
+            e.preventDefault();
+            activeItemId = filtered[Math.min(filtered.length - 1, idx + 1)].id;
+            renderQueue();
+        } else if (e.key === 'ArrowUp' || key === 'k') {
+            e.preventDefault();
+            activeItemId = filtered[Math.max(0, idx - 1)].id;
+            renderQueue();
+        } else if (e.key === 'Enter' || key === 'o') {
+            e.preventDefault();
+            openVoucherUrl(filtered[idx]);
+        } else if (e.key === '1' || key === 't') {
+            e.preventDefault();
+            toggleItemStatus(filtered[idx], 'available', true);
+        } else if (e.key === '2' || key === 'h') {
+            e.preventDefault();
+            toggleItemStatus(filtered[idx], 'exhausted', true);
+        } else if (e.key === '0') {
+            e.preventDefault();
+            filtered[idx].status = 'pending';
+            filtered[idx].checkedAt = null;
+            saveState();
+            updateAllUI();
+        }
+    });
+
+    function copyText(text, successMsg) {
+        if (window.Android && typeof window.Android.copyToClipboard === 'function') {
+            window.Android.copyToClipboard(text);
+            showToast(successMsg);
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+            fallbackCopy(text, successMsg);
+        }
+    }
+
+    function fallbackCopy(text, successMsg) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg);
+        } catch (e) {
+            showToast('Gagal menyalin teks.');
+        }
+    }
+
+    function formatExportLines(mode) {
+        let subset = state.items;
+        if (mode === 'available') subset = state.items.filter(x => x.status === 'available');
+        else if (mode === 'exhausted') subset = state.items.filter(x => x.status === 'exhausted');
+        return subset.map(item => {
+            const icon = item.status === 'available' ? '✅' : (item.status === 'exhausted' ? '❌' : '⏳');
+            return `${item.index}. ${icon} ${item.label} | ${item.url}`;
+        });
+    }
+
+    window.copyList = function (mode) {
+        const lines = formatExportLines(mode);
+        if (!lines.length) return showToast('Tidak ada data untuk disalin.');
+        copyText(lines.join('\n'), `${lines.length} baris disalin!`);
+    };
+
+    function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    window.exportJson = function () {
+        const payload = JSON.stringify({
+            exportedAt: new Date().toISOString(),
+            total: state.items.length,
+            items: state.items,
+            history: state.history
+        }, null, 2);
+        triggerDownload('shopee-voucher-checker.json', payload, 'application/json;charset=utf-8');
+        showToast('Backup JSON diunduh.');
+    };
+
+    window.exportCsv = function () {
+        const csvEsc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+        const header = ['No', 'Status', 'Label', 'URL', 'Duplikat', 'Dibuka Pada', 'Dicek Pada'];
+        const rows = state.items.map(i => [
+            i.index,
+            i.status === 'available' ? 'Tersedia' : (i.status === 'exhausted' ? 'Habis' : 'Belum'),
+            i.label,
+            i.url,
+            i.isDuplicate ? 'Ya' : 'Tidak',
+            i.openedAt || '',
+            i.checkedAt || ''
+        ].map(csvEsc).join(','));
+        const csv = '\uFEFF' + [header.map(csvEsc).join(','), ...rows].join('\r\n');
+        triggerDownload('shopee-voucher-checker.csv', csv, 'text/csv;charset=utf-8');
+        showToast('File CSV diunduh.');
+    };
+
+    window.exportTxt = function () {
+        const lines = formatExportLines('all');
+        if (!lines.length) return showToast('Tidak ada data untuk diekspor.');
+        triggerDownload('shopee-voucher-checker.txt', lines.join('\r\n'), 'text/plain;charset=utf-8');
+        showToast('File TXT diunduh.');
+    };
+
+    window.importJsonFile = function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(String(reader.result || '{}'));
+                if (!parsed || !Array.isArray(parsed.items)) {
+                    return showToast('Format JSON tidak valid.');
+                }
+                state.items = parsed.items;
+                if (Array.isArray(parsed.history)) state.history = parsed.history;
+                recomputeDuplicates();
+                activeItemId = state.items[0] ? state.items[0].id : null;
+                saveState();
+                updateAllUI();
+                showToast(`${state.items.length} item berhasil diimpor!`);
+            } catch (err) {
+                showToast('Gagal membaca file JSON.');
+            }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+    };
+
+    window.resetAllData = function () {
+        if (!confirm('Hapus seluruh antrean saat ini? (Riwayat batch tetap tersimpan)')) return;
+        if (state.items.length > 0) saveCurrentBatchToHistory();
+        state.items = [];
+        activeItemId = null;
+        saveState();
+        updateAllUI();
+        showToast('Antrean direset.');
+    };
+
+    window.goBackToHome = function (e) {
+        if (window.SantridroidNative && typeof window.SantridroidNative.goHome === 'function') {
+            if (e) e.preventDefault();
+            window.SantridroidNative.goHome();
+            return false;
+        }
+        return true;
+    };
+
+    function updateAllUI() {
+        updateStats();
+        renderQueue();
+        renderBatchHistory();
+    }
+
+    // INIT
+    loadState();
+    document.getElementById('optDedup').checked = Boolean(state.settings.dedup);
+    document.getElementById('optAppend').checked = Boolean(state.settings.append);
+    document.getElementById('optIntent').checked = Boolean(state.settings.intentFallback);
+    if (state.items[0]) activeItemId = state.items[0].id;
+    recomputeDuplicates();
+    updateAllUI();
+})();
+</script>
+</body>
+</html>

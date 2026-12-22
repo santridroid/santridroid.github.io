@@ -177,6 +177,7 @@
         </header>
         <div id="main-menu" class="admin-popup">
             <div class="menu-item" onclick="openAdminMenu(event)"><i class="fas fa-user-shield" style="color: #3498db; font-size: 22px;"></i> Admin Panel</div>
+            <div class="menu-item" onclick="openLinkChecker(event)"><i class="fas fa-check-double" style="color: #ee4d2d; font-size: 22px;"></i> Link Checker</div>
             <div class="menu-item" onclick="openDownloadCloud(event)"><i class="fas fa-download" style="color: #2ecc71; font-size: 22px;"></i> Download</div>
             <div class="menu-item" id="menu-pilih-server" onclick="openServerModal(event)"><i class="fas fa-server" style="color: #e67e22; font-size: 22px;"></i> Pilih Server</div>
             <div class="menu-item" id="menu-update-app" style="display: none;" onclick="triggerNativeUpdateDialog()"><i class="fas fa-cloud-download-alt" style="color: #16a085; font-size: 22px;"></i> Update Aplikasi</div>
@@ -1171,6 +1172,17 @@
         return isAndroidApp() && (typeof isVerifiedLoggedIn === 'function' ? isVerifiedLoggedIn() : false);
     }
 
+    function openLinkChecker(e) {
+        if (e) e.stopPropagation();
+        const mainMenu = document.getElementById('main-menu');
+        if (mainMenu) mainMenu.classList.remove('active');
+        if (isAndroidApp() && navigator.onLine === false) {
+            window.location.href = 'file:///android_asset/checker.html';
+            return;
+        }
+        window.location.href = 'checker.html';
+    }
+
     function openDownloadCloud(e) {
         if (e) e.stopPropagation();
         const mainMenu = document.getElementById('main-menu');
@@ -1693,7 +1705,8 @@
         let checkUrl = checkEl ? checkEl.value.trim() : '';
         if (!checkUrl) checkUrl = DEFAULT_PROXY_CHECK_URL;
         if (!/^https?:\/\//i.test(checkUrl)) checkUrl = 'https://' + checkUrl;
-        const listUrl = listEl ? listEl.value.trim() : '';
+        let listUrl = listEl ? listEl.value.trim() : '';
+        if (listUrl && !/^https?:\/\//i.test(listUrl)) listUrl = 'https://' + listUrl;
 
         appConfig.proxy_check_url = checkUrl;
         appConfig.proxy_list_url = listUrl;
@@ -1712,8 +1725,13 @@
     }
 
     function syncProxyListFromConfigUrl() {
-        const listUrl = (document.getElementById('admin-proxy-list-url')?.value || appConfig.proxy_list_url || '').trim();
+        let listUrl = (document.getElementById('admin-proxy-list-url')?.value || appConfig.proxy_list_url || '').trim();
         if (!listUrl) return showModal("Info", "Isi URL Daftar Proxy terlebih dahulu jika ingin sync otomatis dari URL.", "alert");
+        if (!/^https?:\/\//i.test(listUrl)) listUrl = 'https://' + listUrl;
+        const listEl = document.getElementById('admin-proxy-list-url');
+        if (listEl) listEl.value = listUrl;
+        appConfig.proxy_list_url = listUrl;
+        saveAppConfigToCache();
         if (window.SantridroidNative && typeof window.SantridroidNative.syncProxiesFromUrl === 'function') {
             window.SantridroidNative.syncProxiesFromUrl(listUrl);
             showToast("Mengunduh daftar proxy dari URL...");
