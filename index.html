@@ -60,6 +60,12 @@
         .country-pill.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
         .history-pill { background: #0f766e; border: 1px solid #0d9488; color: #ffffff; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap; }
         .history-pill:hover { background: #115e59; }
+        .fav-pill { background: #fef9c3; border: 1px solid #facc15; color: #a16207; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: all 0.2s ease; white-space: nowrap; }
+        .fav-pill:hover { background: #fef08a; }
+        .fav-pill.active { background: #f59e0b; border-color: #d97706; color: #ffffff; box-shadow: 0 1px 3px rgba(245, 158, 11, 0.35); }
+        .item-fav-btn { background: transparent; border: none; color: #cbd5e1; cursor: pointer; font-size: 15px; padding: 2px 6px 2px 0; margin-right: 4px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.15s ease, color 0.15s ease; }
+        .item-fav-btn:hover { color: #f59e0b; transform: scale(1.15); }
+        .item-fav-btn.active { color: #f59e0b; }
         .history-table th, .history-table td { padding: 7px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
         .history-table tbody tr:hover { background-color: #f8fafc; }
         .btn-reactivate { background-color: #15803d; color: #ffffff; border: none; border-radius: 4px; padding: 5px 8px; font-size: 10px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: opacity 0.2s; }
@@ -403,10 +409,11 @@
                 </select>
             </div>
             <div id="country-filter-pills" style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
+                <button type="button" id="btn-sms-fav" class="fav-pill active" data-country="FAV" onclick="setCountryFilter('FAV')" title="Layanan SMS Favorit"><i class="fas fa-star"></i></button>
                 <button type="button" id="btn-sms-riwayat" class="history-pill" onclick="openSmsHistoryModal()" title="Riwayat Nomor Order"><i class="fas fa-history"></i> Riwayat</button>
                 <button type="button" class="country-pill" data-country="ALL" onclick="setCountryFilter('ALL')">SEMUA</button>
                 <button type="button" class="country-pill" data-country="ID" onclick="setCountryFilter('ID')">ID</button>
-                <button type="button" class="country-pill active" data-country="PH" onclick="setCountryFilter('PH')">PH</button>
+                <button type="button" class="country-pill" data-country="PH" onclick="setCountryFilter('PH')">PH</button>
                 <button type="button" class="country-pill" data-country="TH" onclick="setCountryFilter('TH')">TH</button>
             </div>
         </div>
@@ -1053,8 +1060,8 @@
 
     function handleAddProxyClick() {
         const isLoggedIn = isVerifiedLoggedIn();
-        if (window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
-            window.SantridroidNative.setAuthLoggedIn(isLoggedIn);
+        if (isTokenSessionVerified() && window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
+            window.SantridroidNative.setAuthLoggedIn(true);
         }
         if (window.SantridroidNative && typeof window.SantridroidNative.openAddProxyDialog === 'function') {
             window.SantridroidNative.openAddProxyDialog();
@@ -1943,6 +1950,9 @@
         isEditingVa = false;
         subscribeUserVaListener(currentUser);
         if (typeof subscribeUserSettingsListener === 'function') subscribeUserSettingsListener(currentUser);
+        if (typeof renderSmsPrices === 'function' && Array.isArray(currentSmsPricesData) && currentSmsPricesData.length > 0) {
+            renderSmsPrices();
+        }
         refreshAllData();
     }
 
@@ -2331,6 +2341,20 @@
         refreshAllData();
     }
 
+    function hasPersistedAppLogin() {
+        const hasLocalToken = (
+            localStorage.getItem(TOKEN_STORAGE_VERIFIED) === 'true' &&
+            Boolean(localStorage.getItem(TOKEN_STORAGE_REQ_ID)) &&
+            Boolean(localStorage.getItem(TOKEN_STORAGE_VALUE))
+        );
+        const hasNativeAuth = Boolean(
+            window.SantridroidNative &&
+            typeof window.SantridroidNative.getAuthLoggedIn === 'function' &&
+            window.SantridroidNative.getAuthLoggedIn()
+        );
+        return hasLocalToken || hasNativeAuth;
+    }
+
     function isTokenSessionVerified() {
         return Boolean(
             globalUser &&
@@ -2341,7 +2365,9 @@
     }
 
     function isVerifiedLoggedIn() {
-        return isTokenSessionVerified();
+        if (isTokenSessionVerified()) return true;
+        if (isAndroidApp() && hasPersistedAppLogin()) return true;
+        return false;
     }
 
     function getSafeTokenDeviceKey() {
@@ -2355,11 +2381,14 @@
         db.ref(`token_auth/requests/${targetReqId}/devices/${devKey}`).remove().catch(() => {});
     }
 
-    function clearTokenSessionStorage() {
+    function clearTokenSessionStorage(clearNativeFlag = true) {
         localStorage.removeItem(TOKEN_STORAGE_VERIFIED);
         localStorage.removeItem(TOKEN_STORAGE_REQ_ID);
         localStorage.removeItem(TOKEN_STORAGE_VALUE);
         localStorage.removeItem(TOKEN_STORAGE_VERIFIED_AT);
+        if (clearNativeFlag && window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
+            window.SantridroidNative.setAuthLoggedIn(false);
+        }
         tokenAllowedUsers = null;
         isTokenLockEnforced = false;
         if (activeTokenListenerRef) {
@@ -2374,8 +2403,8 @@
 
     function syncVerifiedAuthUI() {
         const verified = isVerifiedLoggedIn();
-        if (window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
-            window.SantridroidNative.setAuthLoggedIn(verified);
+        if (isTokenSessionVerified() && window.SantridroidNative && typeof window.SantridroidNative.setAuthLoggedIn === 'function') {
+            window.SantridroidNative.setAuthLoggedIn(true);
         }
         const loginForm = document.getElementById('login-form');
         const logoutForm = document.getElementById('logout-form');
@@ -2676,11 +2705,15 @@
             const verifiedAt = localStorage.getItem(TOKEN_STORAGE_VERIFIED_AT);
             attachActiveTokenSessionListener(reqId, savedToken, verifiedAt);
         } else if (!user) {
-            clearTokenSessionStorage();
+            if (!isAndroidApp() || !hasPersistedAppLogin()) {
+                clearTokenSessionStorage(false);
+            }
             updateDropdownUI();
             applyUserLockUI();
         } else if (user && !isTokenSessionVerified() && !pendingTokenModalAfterLogin) {
-            openTokenAuthModal();
+            if (!isAndroidApp() || !hasPersistedAppLogin()) {
+                openTokenAuthModal();
+            }
         }
         syncVerifiedAuthUI();
     });
@@ -2720,7 +2753,7 @@
 
     function globalLogout() {
         detachCurrentDeviceFromToken();
-        clearTokenSessionStorage();
+        clearTokenSessionStorage(true);
         isUserLocked = false;
         localStorage.setItem('xurel_user_locked', 'false');
         auth.signOut();
@@ -4366,7 +4399,78 @@
     }
 
     let currentSmsPricesData = [];
-    let currentSmsCountryFilter = 'PH';
+    let currentSmsCountryFilter = 'FAV';
+
+    function getSmsFavStorageKey(userName) {
+        const u = String(userName || currentUser || 'UMAM').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
+        return `sms_favorites_v1_${u}`;
+    }
+
+    function getSmsServiceFavKey(provider, service, id) {
+        return `${String(provider || 'smscode').toLowerCase()}|${String(service || 'shopee').toLowerCase()}|${String(id || '')}`;
+    }
+
+    function readUserSmsFavState(userName) {
+        try {
+            const raw = localStorage.getItem(getSmsFavStorageKey(userName));
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object' && Array.isArray(parsed.items)) {
+                    return { initialized: Boolean(parsed.initialized), items: parsed.items.map(String) };
+                }
+            }
+        } catch (e) {}
+        return { initialized: false, items: [] };
+    }
+
+    function saveUserSmsFavState(state, userName) {
+        try {
+            localStorage.setItem(getSmsFavStorageKey(userName), JSON.stringify({
+                initialized: true,
+                items: Array.from(new Set((state.items || []).map(String)))
+            }));
+        } catch (e) {}
+    }
+
+    function ensureDefaultSmsFavorites(list, provider, service) {
+        const state = readUserSmsFavState(currentUser);
+        if (state.initialized) return state;
+        if (String(service || 'shopee').toLowerCase() !== 'shopee' || !Array.isArray(list) || list.length === 0) {
+            return state;
+        }
+        const defaults = [];
+        list.forEach(i => {
+            const displayName = cleanOperatorDisplayName(i.name, i.price);
+            const priceNum = Math.round(parseFloat(i.price) || 0);
+            if (displayName.startsWith('PH ') && (priceNum === 887 || (priceNum >= 800 && priceNum <= 899))) {
+                defaults.push(getSmsServiceFavKey(provider, service, i.id));
+            }
+        });
+        state.initialized = true;
+        state.items = Array.from(new Set([...state.items, ...defaults]));
+        saveUserSmsFavState(state, currentUser);
+        return state;
+    }
+
+    function toggleSmsFavorite(event, provider, service, id) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        const key = getSmsServiceFavKey(provider, service, id);
+        const state = readUserSmsFavState(currentUser);
+        const idx = state.items.indexOf(key);
+        if (idx >= 0) {
+            state.items.splice(idx, 1);
+            showToast('Dihapus dari Favorit');
+        } else {
+            state.items.push(key);
+            showToast('Ditambahkan ke Favorit');
+        }
+        state.initialized = true;
+        saveUserSmsFavState(state, currentUser);
+        renderSmsPrices();
+    }
 
     function setCountryFilter(country) {
         currentSmsCountryFilter = country;
@@ -4431,29 +4535,45 @@
         const box = document.getElementById('sms-prices');
         if (!box) return;
         const provider = document.getElementById('provider-selector').value;
+        const srv = currentTargetService || 'shopee';
         let currencyStr = "Rp ";
         if (provider === "herosms" || provider === "herosms2" || provider === "smspool" || provider === "5sim" || provider === "smsvirtual") currencyStr = "$ ";
 
-        let list = currentSmsPricesData || [];
+        const rawList = currentSmsPricesData || [];
+        const favState = ensureDefaultSmsFavorites(rawList, provider, srv);
+        const favSet = new Set(favState.items || []);
 
         const pillsContainer = document.getElementById('country-filter-pills');
-        const hasForeign = list.some(i => (i.name || '').includes('PH') || (i.name || '').includes('TH') || /philippines?|filipina|thailand/i.test(i.name || ''));
+        const hasForeign = rawList.some(i => (i.name || '').includes('PH') || (i.name || '').includes('TH') || /philippines?|filipina|thailand/i.test(i.name || ''));
         if (pillsContainer) {
-            pillsContainer.style.display = hasForeign ? 'flex' : 'none';
+            pillsContainer.style.display = 'flex';
         }
+        document.querySelectorAll('.country-pill').forEach(btn => {
+            const c = btn.getAttribute('data-country');
+            if (c === 'PH' || c === 'TH') {
+                btn.style.display = hasForeign ? '' : 'none';
+            }
+        });
 
         const effectiveFilter = (!hasForeign && (currentSmsCountryFilter === 'PH' || currentSmsCountryFilter === 'TH'))
             ? 'ALL'
             : currentSmsCountryFilter;
 
-        if (effectiveFilter === 'ID') {
-            list = list.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('ID '));
+        let list = rawList;
+        if (effectiveFilter === 'FAV') {
+            list = rawList.filter(i => favSet.has(getSmsServiceFavKey(provider, srv, i.id)));
+        } else if (effectiveFilter === 'ID') {
+            list = rawList.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('ID '));
         } else if (effectiveFilter === 'PH') {
-            list = list.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('PH '));
+            list = rawList.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('PH '));
         } else if (effectiveFilter === 'TH') {
-            list = list.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('TH '));
+            list = rawList.filter(i => cleanOperatorDisplayName(i.name, i.price).startsWith('TH '));
         }
 
+        const favBtn = document.getElementById('btn-sms-fav');
+        if (favBtn) {
+            favBtn.classList.toggle('active', effectiveFilter === 'FAV');
+        }
         document.querySelectorAll('.country-pill').forEach(btn => {
             if (btn.getAttribute('data-country') === effectiveFilter) {
                 btn.classList.add('active');
@@ -4464,20 +4584,39 @@
 
         if (list.length > 0) {
             box.innerHTML = list.map(i => {
-                let displayName = cleanOperatorDisplayName(i.name, i.price);
+                const displayName = cleanOperatorDisplayName(i.name, i.price);
+                const safeId = String(i.id || '').replace(/'/g, "\\'");
+                const safeProv = String(provider || '').replace(/'/g, "\\'");
+                const safeSrv = String(srv || '').replace(/'/g, "\\'");
+                const safeName = displayName.replace(/'/g, "\\'");
+                const isFav = favSet.has(getSmsServiceFavKey(provider, srv, i.id));
+                const starIcon = isFav ? 'fas fa-star' : 'far fa-star';
+                const starCls = isFav ? 'item-fav-btn active' : 'item-fav-btn';
+                const starTitle = isFav ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit';
                 return `
-                <div class="list-item" onclick="buySms('${i.id}', ${i.price}, '${displayName}')">
+                <div class="list-item" onclick="buySms('${safeId}', ${i.price}, '${safeName}')">
+                    <button type="button" class="${starCls}" title="${starTitle}" onclick="toggleSmsFavorite(event, '${safeProv}', '${safeSrv}', '${safeId}')">
+                        <i class="${starIcon}"></i>
+                    </button>
                     <span class="item-name">${displayName}</span>
                     <span class="item-price">${currencyStr}${i.price}</span>
                     <span class="item-stock">${i.available} ${provider === "smspool" ? '' : 'stok'}</span>
                 </div>`;
             }).join('');
         } else {
-            let srvName = (currentTargetService === 'wa') ? 'WhatsApp' : 'Shopee';
+            let srvName = (srv === 'wa') ? 'WhatsApp' : 'Shopee';
             let emptyLabel = srvName;
-            if (currentSmsCountryFilter === 'PH') emptyLabel = `${srvName} Philippines`;
-            else if (currentSmsCountryFilter === 'TH') emptyLabel = `${srvName} Thailand`;
-            else if (currentSmsCountryFilter === 'ID') emptyLabel = `${srvName} Indonesia`;
+            if (effectiveFilter === 'FAV') {
+                box.innerHTML = `<div style="padding:20px; text-align:center; color:#64748b; font-size:13px;">
+                    <i class="far fa-star" style="font-size:20px; color:#f59e0b; display:block; margin-bottom:6px;"></i>
+                    Belum ada layanan Favorit untuk user <strong>${currentUser}</strong>.<br>
+                    Tekan ikon bintang (☆) pada daftar harga untuk menambahkan Favorit.
+                </div>`;
+                return;
+            }
+            if (effectiveFilter === 'PH') emptyLabel = `${srvName} Philippines`;
+            else if (effectiveFilter === 'TH') emptyLabel = `${srvName} Thailand`;
+            else if (effectiveFilter === 'ID') emptyLabel = `${srvName} Indonesia`;
             box.innerHTML = `<div style="padding:20px; text-align:center; color:#e74c3c; font-weight:bold; font-size:13px;">
                 Layanan ${emptyLabel} tidak ditemukan / Kosong
             </div>`;
