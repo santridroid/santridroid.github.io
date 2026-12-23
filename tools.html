@@ -133,7 +133,36 @@
   .btn-login  { background-color: #ee4d2d; }
   .btn-profil { background-color: #0f766e; }
   .btn-copy   { background-color: #2563eb; }
-  .btn-order  { background-color: #dc2626; }
+  .btn-order  { background-color: #dc2626; position: relative; }
+  .badge-order {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: #ffffff; color: #dc2626; font-size: 15px; font-weight: 800;
+    min-width: 36px; padding: 4px 8px; border-radius: 14px; text-align: center;
+    cursor: pointer;
+  }
+  #modal-order {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: rgba(15,23,42,0.55); align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  #modal-order .kotak {
+    background: #ffffff; color: #1e293b; border-radius: 14px;
+    padding: 18px 20px; width: 100%; max-width: 440px;
+  }
+  #modal-order h2 { font-size: 17px; text-align: center; }
+  #modal-order p { font-size: 13px; color: #64748b; text-align: center; margin: 8px 0 10px; }
+  #modal-order textarea {
+    width: 100%; min-height: 170px; font-size: 14px; padding: 10px 12px;
+    border: 1px solid #cbd5e1; border-radius: 8px; resize: vertical;
+  }
+  #modal-order .baris { display: flex; gap: 8px; margin-top: 14px; }
+  #modal-order .baris button {
+    flex: 1; height: 48px; border: 0; border-radius: 8px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  #btn-order-simpan { background: #15803d; color: #ffffff; }
+  #btn-order-hapus  { background: #dc2626; color: #ffffff; }
+  #btn-order-tutup  { background: #cbd5e1; color: #334155; flex: 0.7; }
 
   #pesan {
     display: none;
@@ -186,7 +215,21 @@
   <button type="button" class="btn btn-order" id="btn-order">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>
     <span>ORDER</span>
+    <span class="badge-order" id="badge-order" title="Edit daftar link ORDER">1</span>
   </button>
+
+  <div id="modal-order" role="dialog" aria-modal="true" aria-labelledby="modal-order-judul">
+    <div class="kotak">
+      <h2 id="modal-order-judul">&#9776;&nbsp; Daftar Link ORDER</h2>
+      <p>Masukkan daftar link di bawah ini (pisahkan dengan enter):</p>
+      <textarea id="input-order" placeholder="https://...&#10;https://...&#10;..."></textarea>
+      <div class="baris">
+        <button type="button" id="btn-order-simpan">Simpan</button>
+        <button type="button" id="btn-order-hapus">Hapus Semua</button>
+        <button type="button" id="btn-order-tutup">Tutup</button>
+      </div>
+    </div>
+  </div>
 
   <div id="pesan" role="status" aria-live="polite"></div>
   <p id="status">Menyiapkan data…</p>
@@ -292,9 +335,18 @@
     try { document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
   }
-  // Pilih SATU link ORDER secara RANDOM dari daftar order_urls
-  // (bukan berurutan / rotator). Bila daftar kosong, pakai order_url.
-  function pilihLinkOrder() {
+  // Daftar link ORDER: hasil edit manual lewat badge angka
+  // (localStorage) menang atas order_urls di konfigurasi.
+  var KEY_ORDER_OVERRIDE = "copys_order_urls_override";
+  function daftarOrder() {
+    try {
+      var raw = localStorage.getItem(KEY_ORDER_OVERRIDE);
+      if (raw !== null) {
+        var arr = JSON.parse(raw);
+        if (arr && arr.length) return arr;
+        return CONFIG.order_url ? [CONFIG.order_url] : [];
+      }
+    } catch (e) {}
     var daftar = [];
     if (CONFIG.order_urls && CONFIG.order_urls.length) {
       for (var i = 0; i < CONFIG.order_urls.length; i++) {
@@ -302,13 +354,53 @@
         if (u) daftar.push(u);
       }
     }
+    if (!daftar.length && CONFIG.order_url) daftar.push(CONFIG.order_url);
+    return daftar;
+  }
+  // Pilih SATU link ORDER secara RANDOM (bukan berurutan / rotator).
+  function pilihLinkOrder() {
+    var daftar = daftarOrder();
     if (daftar.length) return daftar[Math.floor(Math.random() * daftar.length)];
-    return CONFIG.order_url || "";
+    return "";
   }
   window.pilihLinkOrder = pilihLinkOrder;
 
+  var badgeOrder = document.getElementById("badge-order");
+  var modalOrder = document.getElementById("modal-order");
+  var inputOrder = document.getElementById("input-order");
+  function perbaruiBadge() { badgeOrder.textContent = String(daftarOrder().length); }
+  perbaruiBadge();
+
   btnOrder.addEventListener("click", function () {
     if (!openShopee(pilihLinkOrder())) tampilPesan("Link ORDER belum diisi");
+  });
+  // Klik angka badge: popup edit daftar link (tidak membuka ORDER).
+  badgeOrder.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    inputOrder.value = daftarOrder().join("\n");
+    modalOrder.style.display = "flex";
+    inputOrder.focus();
+  });
+  document.getElementById("btn-order-hapus").addEventListener("click", function () {
+    inputOrder.value = "";
+    inputOrder.focus();
+  });
+  document.getElementById("btn-order-tutup").addEventListener("click", function () {
+    modalOrder.style.display = "none";
+  });
+  document.getElementById("btn-order-simpan").addEventListener("click", function () {
+    var list = [];
+    var baris = inputOrder.value.split("\n");
+    for (var i = 0; i < baris.length; i++) {
+      var u = baris[i].trim();
+      if (u && list.indexOf(u) === -1) list.push(u);
+    }
+    try { localStorage.setItem(KEY_ORDER_OVERRIDE, JSON.stringify(list)); } catch (e) {}
+    perbaruiBadge();
+    modalOrder.style.display = "none";
+    tampilPesan(list.length
+      ? "Daftar link ORDER tersimpan: " + list.length + " link"
+      : "Daftar link ORDER dikosongkan, memakai link default");
   });
 
   /* ---------- Data bawaan (offline, tanpa perlu online dulu) ---------- */
