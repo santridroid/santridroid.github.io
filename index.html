@@ -23,6 +23,15 @@
         #notes-line-numbers-wa::-webkit-scrollbar, #notes-backdrop-wa::-webkit-scrollbar { display: none; }
         .hidden { display: none !important; }
         #sms-view, #whatsapp-view { width: 100%; max-width: 400px; margin: 0 auto; }
+        #sms-view { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+        #sms-view > .app-container { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+        #sms-view .sticky-header-wrapper { flex-shrink: 0; position: relative; top: 0; }
+        #sms-view > .app-container > .card:not(#main-catatan-section) { flex-shrink: 0; }
+        #sms-service-section { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+        #sms-service-section > .list-header { flex-shrink: 0; background-color: #eef2f6; padding: 4px 2px; margin: 2px 0 4px 0; z-index: 10; }
+        #sms-scroll-area { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 72px; }
+        #sms-prices { max-height: none; overflow-y: visible; }
+        #main-catatan-section { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 72px; }
         .app-container { width: 100%; background-color: #eef2f6; position: relative; padding: 2px 2px; padding-top: 2px; }
         .header { background-color: white; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-radius: 8px; flex-wrap: nowrap; gap: 8px; z-index: 1000; }
         .sticky-header-wrapper { position: sticky; top: 2px; z-index: 1000; margin-bottom: 2px; }
@@ -400,7 +409,6 @@
     </div>
     <!-- AREA LAYANAN SMS (MODE SMS) -->
     <div id="sms-service-section">
-        <div id="sms-active-orders"></div>
         <div class="list-header" style="display:flex; justify-content:space-between; align-items:center;">
             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                 <select id="sms-service-selector" onchange="changeTargetService(this.value)" style="border: 1px solid #ced4da; border-radius: 4px; padding: 3px 6px; font-weight: bold; font-size: 12px; color: #2c3e50; outline: none; background: #fff; cursor: pointer; height: 28px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
@@ -417,10 +425,13 @@
                 <button type="button" class="country-pill" data-country="TH" onclick="setCountryFilter('TH')">TH</button>
             </div>
         </div>
-        <div class="list-group" id="sms-prices">
-            <div style="padding:20px; text-align:center; color:#888; font-size:14px;">Memuat data...</div>
+        <div id="sms-scroll-area">
+            <div id="sms-active-orders"></div>
+            <div class="list-group" id="sms-prices">
+                <div style="padding:20px; text-align:center; color:#888; font-size:14px;">Memuat data...</div>
+            </div>
+            <div id="sms-inactive-orders" style="margin-top: 10px;"></div>
         </div>
-        <div id="sms-inactive-orders" style="margin-top: 10px;"></div>
     </div>
 
     <!-- AREA CATATAN (MODE PENCATATAN) -->
@@ -1223,7 +1234,7 @@
                 if (smsSec) smsSec.style.display = 'none';
                 if (catatanSec) catatanSec.style.display = 'block';
             } else {
-                if (smsSec) smsSec.style.display = 'block';
+                if (smsSec) smsSec.style.display = 'flex';
                 if (catatanSec) catatanSec.style.display = 'none';
             }
         }
@@ -1867,7 +1878,15 @@
 
         setInterval(() => {
             if (canUseSmsService() && navigator.onLine !== false) pollSms();
-        }, 5000);
+        }, 2500);
+        window.onAppResumePoll = function() {
+            if (canUseSmsService() && navigator.onLine !== false) pollSms();
+        };
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && canUseSmsService() && navigator.onLine !== false) {
+                pollSms();
+            }
+        });
         setInterval(() => {
             if (canUseSmsService()) updateSmsTimers();
         }, 1000);
@@ -3320,7 +3339,7 @@
             if (catatanSection) catatanSection.style.display = 'block';
             if (typeof updateNotesLineNumbersMain === 'function') updateNotesLineNumbersMain();
         } else {
-            if (smsSection) smsSection.style.display = isAndroidApp() ? 'block' : 'none';
+            if (smsSection) smsSection.style.display = isAndroidApp() ? 'flex' : 'none';
             if (catatanSection) catatanSection.style.display = 'none';
         }
     }
@@ -4703,12 +4722,19 @@
         }
     }
 
+    let isPollingSms = false;
+    let pollSmsStartedAt = 0;
+
     async function pollSms() {
         if(!canUseSmsService() || !isWorkerLocked) return;
         if (navigator.onLine === false) {
             renderCachedActiveOrdersImmediately();
             return;
         }
+        // Hindari request bertumpuk; reset otomatis jika stuck > 12 detik
+        if (isPollingSms && (Date.now() - pollSmsStartedAt) < 12000) return;
+        isPollingSms = true;
+        pollSmsStartedAt = Date.now();
         try {
             let idsHero = [];
             let idsHero2 = [];
@@ -4749,18 +4775,23 @@
 
             const fetchOrders = async (provider, ids, forceFetch = false) => {
                 if (ids.length === 0 && !forceFetch) return;
+                const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
                 try {
                     const sep = WORKER_URL.includes('?') ? '&' : '?';
                     const siteParam = (typeof SITE_NAME !== 'undefined' && SITE_NAME) ? SITE_NAME : 'index';
-                    const res = await fetch(`${WORKER_URL}/get-active${sep}site=${siteParam}`, {
+                    const res = await fetch(`${WORKER_URL}/get-active${sep}site=${siteParam}&_t=${Date.now()}`, {
                         method: "POST",
+                        cache: "no-store",
                         headers: {
                             "Content-Type": "application/json",
+                            "Cache-Control": "no-cache",
                             "X-User-Name": currentUser,
                             "X-Client-Site": siteParam,
                             "X-Provider": provider
                         },
-                        body: JSON.stringify({ active_ids: ids })
+                        body: JSON.stringify({ active_ids: ids }),
+                        signal: ctrl ? ctrl.signal : undefined
                     });
                     const j = await res.json();
                     if (j.success && Array.isArray(j.data)) {
@@ -4774,13 +4805,15 @@
                     }
                 } catch(err) {
                     console.warn(`Poll error (${provider}):`, err);
+                } finally {
+                    if (timer) clearTimeout(timer);
                 }
             };
 
             await Promise.all([
                 fetchOrders('herosms', idsHero),
                 fetchOrders('herosms2', idsHero2),
-                fetchOrders('smscode', idsSmsCode, isDedicatedSite && selectedProvider === 'smscode'),
+                fetchOrders('smscode', idsSmsCode, selectedProvider === 'smscode' || isDedicatedSite),
                 fetchOrders('otpcepat1', idsOtpCepat1),
                 fetchOrders('otpcepat2', idsOtpCepat2),
                 fetchOrders('smspool', idsSmsPool),
@@ -4820,6 +4853,8 @@
             renderSmsOrders(allOrders);
         } catch(e) {
             renderCachedActiveOrdersImmediately();
+        } finally {
+            isPollingSms = false;
         }
     }
 
@@ -5333,7 +5368,7 @@
             const resendPending = localStorage.getItem(`${currentUser}_resend_pending_${o.id}`);
             let isResendWaiting = false;
             if (resendPending) {
-                if (displayOtpVal && displayOtpVal !== resendPending && resendPending !== 'pending') {
+                if (displayOtpVal && displayOtpVal !== resendPending) {
                     localStorage.removeItem(`${currentUser}_resend_pending_${o.id}`);
                     localStorage.setItem(`${currentUser}_last_otp_${o.id}`, displayOtpVal);
                 } else {
