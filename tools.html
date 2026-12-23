@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SANTRIDROID TOOLS</title>
+
+<!--
+  ============================================================
+  KONFIGURASI LINK — UBAH DI SINI SAJA
+  ============================================================
+  Cara mengganti link: ubah nilai di dalam blok JSON di bawah ini.
+    - "login_url"  : link tombol LOGIN, dibuka DI DALAM
+                     aplikasi Shopee ("login_open_mode": "app"
+                     memaksa paket com.shopee.id). Isinya URL
+                     pendaftaran Shopee.
+    - "profil_url" : link tombol Profil, shopeeid://me membuka
+                     tab Saya di aplikasi Shopee (terbukti dari
+                     tes di HP). Rute alamat/pengaturan langsung
+                     tidak ada yang tembus; dari tab Saya ketuk
+                     ikon gerigi > Alamat Saya.
+    - "copy_link_url": URL yang disalin tombol Copy Link, yaitu
+                     halaman pendaftaran Shopee untuk ditempel
+                     di kolom URL browser.
+    - "order_url"  : link ORDER default / cadangan
+    - "order_urls" : DAFTAR link ORDER (satu link per baris di
+                     dalam kurung siku [ ... ], pisahkan dengan
+                     koma di akhir baris kecuali baris terakhir)
+
+  Untuk menambah / mengganti daftar link ORDER, edit daftar
+  "order_urls" di bawah ini saja. Contoh:
+
+    "order_urls": [
+      "https://id.shp.ee/xxxxxx",
+      "https://id.shp.ee/yyyyyy",
+      "https://id.shp.ee/zzzzzz"
+    ]
+
+  Aplikasi Android "copys" akan mendownload file ini dari
+  https://santridroid.com/tools.html di latar belakang (tanpa perlu
+  persetujuan lagi), lalu menyimpan "login_url", "profil_url",
+  "copy_link_url",
+  dan daftar "order_urls" secara lokal di dalam aplikasi.
+  Setiap tombol ORDER diklik akan memilih SATU link SECARA
+  RANDOM / ACAK dari daftar itu — bukan berurutan dan bukan
+  rotator. Jadi untuk mengganti produk ORDER maupun rute
+  LOGIN/Profil/Copy Link cukup ubah file ini di website, tanpa perlu
+  update aplikasi.
+
+  Tombol LOGIN membuka linknya di dalam aplikasi Shopee.
+  Tombol Copy Link hanya MENYALIN linknya (tidak membuka),
+  walau isinya mirip. Tombol Profil membuka shopeeid://me.
+
+  Saat aplikasi pertama kali dibuka (belum sempat mendownload),
+  tombol ORDER memakai link default "order_url". Tombol ORDER di
+  halaman web ini juga memilih secara random dari "order_urls"
+  (bila daftar kosong, memakai "order_url").
+  ============================================================
+-->
+<script type="application/json" id="tools-config">
+{
+  "version": 2,
+  "login_url": "https://shopee.co.id/buyer/signup?from=/&next=/otp",
+  "login_open_mode": "app",
+  "profil_url": "shopeeid://me",
+  "copy_link_url": "https://shopee.co.id/buyer/signup?next=https://shopee.co.id/me",
+  "order_url": "https://shopee.co.id/buyer/signup?next=https://shopee.co.id/me",
+  "order_urls": [
+    "https://shopee.co.id/buyer/signup?next=https://shopee.co.id/me"
+  ]
+}
+</script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+  }
+  body {
+    font-family: Arial, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 16px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { max-width: 400px; margin: 0 auto; }
+  h1 {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-align: center;
+    margin: 6px 0 18px;
+  }
+  .btn {
+    width: 100%;
+    min-height: 58px;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    transition: filter 0.15s ease, transform 0.05s ease;
+  }
+  .btn:active { transform: scale(0.985); filter: brightness(0.92); }
+  .btn svg { width: 22px; height: 22px; flex: none; }
+  .btn-acak   { background-color: #7e22ce; }
+  .btn-login  { background-color: #ee4d2d; }
+  .btn-profil { background-color: #0f766e; }
+  .btn-copy   { background-color: #2563eb; }
+  .btn-order  { background-color: #dc2626; }
+
+  #pesan {
+    display: none;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    #pesan { background: #451a03; color: #fcd34d; }
+  }
+  #status {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>SANTRIDROID TOOLS</h1>
+
+  <button type="button" class="btn btn-acak" id="btn-data-acak">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.5 17c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2"/><path d="M14 9h5M14 13h5"/></svg>
+    <span>ALAMAT</span>
+  </button>
+
+  <button type="button" class="btn btn-copy" id="btn-copy-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    <span>COPY LINK</span>
+  </button>
+
+  <button type="button" class="btn btn-login" id="btn-login">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+    <span>LOGIN</span>
+  </button>
+
+  <button type="button" class="btn btn-profil" id="btn-profil">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+    <span>PROFIL</span>
+  </button>
+
+  <button type="button" class="btn btn-order" id="btn-order">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>
+    <span>ORDER</span>
+  </button>
+
+  <div id="pesan" role="status" aria-live="polite"></div>
+  <p id="status">Menyiapkan data…</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Konfigurasi (dibaca dari blok #tools-config di atas) ---------- */
+  var CONFIG = { version: 2, login_url: "", profil_url: "", copy_link_url: "", order_url: "", order_urls: [] };
+  try {
+    var parsed = JSON.parse(document.getElementById("tools-config").textContent);
+    if (parsed && typeof parsed === "object") CONFIG = parsed;
+  } catch (e) { /* pakai bawaan kosong */ }
+  window.TOOLS_CONFIG = CONFIG;
+
+  /* ---------- Elemen ---------- */
+  var btnAcak = document.getElementById("btn-data-acak");
+  var btnLogin = document.getElementById("btn-login");
+  var btnProfil = document.getElementById("btn-profil");
+  var btnCopyLink = document.getElementById("btn-copy-link");
+  var btnOrder = document.getElementById("btn-order");
+  var pesanBox = document.getElementById("pesan");
+  var statusEl = document.getElementById("status");
+  var labelAcak = btnAcak.querySelector("span");
+  var pesanTimer = null;
+  var acakTimer = null;
+
+  function tampilPesan(teks) {
+    pesanBox.textContent = teks;
+    pesanBox.style.display = "block";
+    if (pesanTimer) clearTimeout(pesanTimer);
+    pesanTimer = setTimeout(function () { pesanBox.style.display = "none"; }, 3500);
+  }
+
+  /* ---------- Membuka aplikasi Shopee ---------- */
+  function openShopee(url) {
+    url = (url || "").trim();
+    if (!url) return false;
+    var isAndroid = /Android/i.test(navigator.userAgent || "");
+    // Link intent:// dan link pendek Shopee dibiarkan apa adanya.
+    if (/^intent:\/\//i.test(url) || /^https?:\/\/(s\.shopee\.co\.id|(id\.)?shp\.ee)\//i.test(url)) {
+      window.location.assign(url);
+      return true;
+    }
+    // Di Android, link https://shopee.co.id/... diubah menjadi intent://
+    // supaya langsung membuka aplikasi Shopee (bukan browser),
+    // dengan fallback ke browser bila aplikasi tidak terpasang.
+    if (isAndroid && /^https:\/\/shopee\.co\.id\//i.test(url)) {
+      var tanpaSkema = url.replace(/^https:\/\//i, "").split("#")[0];
+      window.location.assign(
+        "intent://" + tanpaSkema +
+        "#Intent;scheme=https;package=com.shopee.id;S.browser_fallback_url=" +
+        encodeURIComponent(url) + ";end");
+      return true;
+    }
+    window.location.assign(url);
+    return true;
+  }
+  window.openShopee = openShopee;
+
+  // LOGIN & Profil: buka link apa adanya, TANPA konversi
+  // intent:// (link intent /buyer/login terbukti lari ke
+  // browser eksternal; login_url memicu tampilan login di
+  // dalam aplikasi saat belum login, profil_url shopeeid://me
+  // membuka tab Saya).
+  function bukaLinkBiasa(url) {
+    url = (url || "").trim();
+    if (!url) return false;
+    window.location.assign(url);
+    return true;
+  }
+  window.bukaLinkBiasa = bukaLinkBiasa;
+
+  btnLogin.addEventListener("click", function () {
+    // LOGIN dibuka DI DALAM aplikasi Shopee (bukan disalin,
+    // bukan browser), walau isinya mirip link Copy Link.
+    if (!openShopee(CONFIG.login_url)) tampilPesan("Link LOGIN belum diisi");
+  });
+  btnProfil.addEventListener("click", function () {
+    if (!bukaLinkBiasa(CONFIG.profil_url)) tampilPesan("Link Profil belum diisi");
+  });
+  // Copy Link: salin URL pendaftaran Shopee untuk ditempel di browser.
+  btnCopyLink.addEventListener("click", function () {
+    var url = (CONFIG.copy_link_url || "").trim();
+    if (!url) { tampilPesan("Link daftar belum diisi"); return; }
+    var label = btnCopyLink.querySelector("span");
+    function berhasil() {
+      var asli = label.textContent;
+      label.textContent = "\u2713 Tersalin!";
+      setTimeout(function () { label.textContent = asli; }, 1000);
+      tampilPesan("Link daftar Shopee tersalin, tempel di browser");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(berhasil, function () { salinCadangan(url); berhasil(); });
+    } else { salinCadangan(url); berhasil(); }
+  });
+  function salinCadangan(teks) {
+    var ta = document.createElement("textarea");
+    ta.value = teks; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  // Pilih SATU link ORDER secara RANDOM dari daftar order_urls
+  // (bukan berurutan / rotator). Bila daftar kosong, pakai order_url.
+  function pilihLinkOrder() {
+    var daftar = [];
+    if (CONFIG.order_urls && CONFIG.order_urls.length) {
+      for (var i = 0; i < CONFIG.order_urls.length; i++) {
+        var u = String(CONFIG.order_urls[i] || "").trim();
+        if (u) daftar.push(u);
+      }
+    }
+    if (daftar.length) return daftar[Math.floor(Math.random() * daftar.length)];
+    return CONFIG.order_url || "";
+  }
+  window.pilihLinkOrder = pilihLinkOrder;
+
+  btnOrder.addEventListener("click", function () {
+    if (!openShopee(pilihLinkOrder())) tampilPesan("Link ORDER belum diisi");
+  });
+
+  /* ---------- Data bawaan (offline, tanpa perlu online dulu) ---------- */
+  var BAWAAN_FN = ["Agus","Andi","Anton","Arief","Asep","Bagus","Bambang","Bayu","Budi","Cahya","Dedi","Dian","Dimas","Doni","Eko","Endang","Fajar","Ferry","Galih","Gilang","Hadi","Hendra","Heru","Iwan","Joko","Krisna","Lukman","Maman","Nanda","Nanang","Novi","Nur","Putra","Putri","Rahmat","Rian","Rina","Rizki","Rudi","Sari","Slamet","Sri","Sugeng","Susi","Teguh","Tono","Tri","Udin","Wahyu","Yanto"];
+  var BAWAAN_LN = ["Anggraini","Anwar","Ardiansyah","Astuti","Budiman","Cahyono","Darmawan","Dewi","Fauzi","Firmansyah","Gunawan","Hakim","Handayani","Hariyanto","Hidayat","Irawan","Kurniawan","Kusuma","Lestari","Maharani","Maulana","Nugraha","Nugroho","Nurhadi","Nursari","Permana","Pradana","Pramudya","Prasetyo","Pratama","Purnama","Puspita","Putra","Rahayu","Rahmawati","Ramadhan","Rizaldi","Safitri","Santoso","Saputra","Saputri","Sari","Setiawan","Setyawan","Subagyo","Suharto","Sulistyo","Supriadi","Susanto","Utami","Wahyuni","Wardani","Wibowo","Widodo","Wijaya","Winarto","Wulandari","Yulianti","Yulianto"];
+  // [provinsi, kota, kecamatan, kodepos]
+  var BAWAAN_ALAMAT = [
+    ["DAERAH KHUSUS IBUKOTA JAKARTA","KOTA JAKARTA SELATAN","KEBAYORAN BARU","12110"],
+    ["DAERAH KHUSUS IBUKOTA JAKARTA","KOTA JAKARTA TIMUR","CAKUNG","13910"],
+    ["DAERAH KHUSUS IBUKOTA JAKARTA","KOTA JAKARTA BARAT","GROGOL PETAMBURAN","11460"],
+    ["DAERAH KHUSUS IBUKOTA JAKARTA","KOTA JAKARTA PUSAT","MENTENG","10310"],
+    ["DAERAH KHUSUS IBUKOTA JAKARTA","KOTA JAKARTA UTARA","PENJARINGAN","14440"],
+    ["JAWA BARAT","KOTA BANDUNG","COBLONG","40135"],
+    ["JAWA BARAT","KOTA BOGOR","BOGOR TENGAH","16129"],
+    ["JAWA BARAT","KOTA BEKASI","BEKASI SELATAN","17144"],
+    ["JAWA BARAT","KOTA DEPOK","PANCORAN MAS","16436"],
+    ["JAWA TENGAH","KOTA SEMARANG","SEMARANG TENGAH","50133"],
+    ["JAWA TENGAH","KOTA SURAKARTA","LAWEYAN","57148"],
+    ["JAWA TENGAH","KOTA TEGAL","TEGAL BARAT","52111"],
+    ["DAERAH ISTIMEWA YOGYAKARTA","KOTA YOGYAKARTA","GONDOKUSUMAN","55221"],
+    ["DAERAH ISTIMEWA YOGYAKARTA","KAB. SLEMAN","DEPOK","55281"],
+    ["DAERAH ISTIMEWA YOGYAKARTA","KAB. BANTUL","BANGUNTAPAN","55198"],
+    ["JAWA TIMUR","KOTA SURABAYA","GUBENG","60281"],
+    ["JAWA TIMUR","KOTA MALANG","KLOJEN","65111"],
+    ["JAWA TIMUR","KAB. SIDOARJO","SIDOARJO","61212"],
+    ["JAWA TIMUR","KOTA KEDIRI","MOJOROTO","64112"],
+    ["BANTEN","KOTA TANGERANG","TANGERANG","15111"],
+    ["BANTEN","KOTA TANGERANG SELATAN","SERPONG","15311"],
+    ["BANTEN","KOTA SERANG","SERANG","42111"]
+  ];
+
+  var listFN = BAWAAN_FN.slice();
+  var listLN = BAWAAN_LN.slice();
+  var dataAlamat = BAWAAN_ALAMAT.slice(); // tiap baris: [provinsi, kota, kecamatan, kodepos]
+  var sumberData = "bawaan";
+
+  function setStatus() {
+    var teks = {
+      "bawaan": "Data: bawaan (offline) • siap dipakai",
+      "tersimpan": "Data: tersimpan di perangkat • siap offline",
+      "online": "Data: terbaru (online) • tersimpan untuk offline"
+    };
+    statusEl.textContent = teks[sumberData] || teks.bawaan;
+  }
+
+  /* ---------- Data tersimpan dari kunjungan online sebelumnya ---------- */
+  var KUNCI_SIMPAN = "tools_data_acak_v1";
+  try {
+    var tersimpan = JSON.parse(localStorage.getItem(KUNCI_SIMPAN) || "null");
+    if (tersimpan && tersimpan.fn && tersimpan.fn.length &&
+        tersimpan.ln && tersimpan.ln.length &&
+        tersimpan.alamat && tersimpan.alamat.length) {
+      listFN = tersimpan.fn;
+      listLN = tersimpan.ln;
+      dataAlamat = tersimpan.alamat;
+      sumberData = "tersimpan";
+    }
+  } catch (e) { /* localStorage tidak tersedia: tetap pakai bawaan */ }
+  setStatus();
+
+  /* ---------- Perbarui data di latar belakang saat online ---------- */
+  function simpanData() {
+    try {
+      localStorage.setItem(KUNCI_SIMPAN, JSON.stringify({
+        fn: listFN, ln: listLN, alamat: dataAlamat
+      }));
+    } catch (e) { /* penyimpanan penuh/tidak tersedia: data tetap dipakai sesi ini */ }
+  }
+
+  function muatDataOnline() {
+    if (!window.fetch) return;
+    var adaBaru = false;
+
+    var pNama = fetch("https://cdn.jsdelivr.net/gh/muzans/muzans.github.io@main/base.json")
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        if (d && d.FirstNames && d.FirstNames.length) {
+          listFN = d.FirstNames;
+          listLN = (d.LastNames && d.LastNames.length) ? d.LastNames : d.FirstNames;
+          adaBaru = true;
+        }
+      })
+      .catch(function () { /* offline/gagal: data yang ada tetap dipakai */ });
+
+    var pPos = fetch("https://cdn.jsdelivr.net/gh/santridroid/santridroid.github.io@main/pos.csv")
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(function (t) {
+        var allowedProvinces = [
+          "JAWA TIMUR",
+          "JAWA TENGAH",
+          "JAWA BARAT",
+          "BANTEN",
+          "DAERAH KHUSUS IBUKOTA JAKARTA",
+          "DAERAH ISTIMEWA YOGYAKARTA"
+        ];
+        var lines = t.split("\n");
+        var rows = [];
+        var terlihat = {};
+        for (var i = 1; i < lines.length; i++) {
+          if (lines[i].trim() === "") continue;
+          var cols = lines[i].split(",");
+          var prov = cols[9] ? cols[9].trim().toUpperCase() : "";
+          if (allowedProvinces.indexOf(prov) === -1) continue;
+          // Kolom CSV: kodepos=cols[5], kecamatan=cols[7], kota=cols[8], provinsi=cols[9]
+          var baris = [
+            cols[9] ? cols[9].trim() : "",
+            cols[8] ? cols[8].trim() : "",
+            cols[7] ? cols[7].trim() : "",
+            cols[5] ? cols[5].trim() : ""
+          ];
+          var kunci = baris.join("|");
+          if (!terlihat[kunci]) { terlihat[kunci] = 1; rows.push(baris); }
+        }
+        if (rows.length) { dataAlamat = rows; adaBaru = true; }
+      })
+      .catch(function () { /* offline/gagal: data yang ada tetap dipakai */ });
+
+    Promise.all([pNama, pPos]).then(function () {
+      if (adaBaru) {
+        sumberData = "online";
+        simpanData();
+        setStatus();
+      }
+    });
+  }
+  muatDataOnline();
+
+  /* ---------- Salin ke clipboard (dengan cadangan untuk WebView) ---------- */
+  function salinTeks(teks, onSuccess, onError) {
+    function cadangan() {
+      var ta = document.createElement("textarea");
+      ta.value = teks;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { if (onSuccess) onSuccess(); }
+      else if (onError) onError();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(
+        function () { if (onSuccess) onSuccess(); },
+        cadangan
+      );
+    } else {
+      cadangan();
+    }
+  }
+
+  function tandaiTersalin() {
+    labelAcak.textContent = "✓ Tersalin!";
+    if (acakTimer) clearTimeout(acakTimer);
+    acakTimer = setTimeout(function () { labelAcak.textContent = "Data Acak"; }, 1000);
+  }
+
+  /* ---------- Tombol Data Acak ---------- */
+  function acakDari(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function generateDataAcak() {
+    var nama = acakDari(listFN) + " " + acakDari(listLN);
+
+    var nohp = acakDari(["081", "082", "083", "085", "087", "088", "089"]);
+    for (var i = 0; i < 9; i++) nohp += Math.floor(Math.random() * 10);
+
+    var baris = acakDari(dataAlamat);
+    var provinsi = baris[0], kota = baris[1], kecamatan = baris[2], kodepos = baris[3];
+
+    var streetPrefix = acakDari(["Jl", "Jalan"]);
+    var streetName = acakDari(listFN) + " " + acakDari(listLN);
+    var noPrefix = acakDari(["No.", "No", "Nomor"]);
+    var noValue = Math.floor(Math.random() * 300) + 1;
+
+    var rtValue = Math.floor(Math.random() * 20) + 1;
+    var rtDisplay = rtValue < 10 ? "0" + rtValue : String(rtValue);
+
+    var addressDetail = streetPrefix + " " + streetName + ", " +
+      noPrefix + " " + noValue + " - RT." + rtDisplay;
+
+    return nama + ", " + nohp + ", " + provinsi + ", " + kota + ", " +
+      kecamatan + ", " + kodepos + ", " + addressDetail;
+  }
+
+  // Data detail TIDAK ditampilkan di halaman: cukup disalin ke
+  // clipboard dan tombol berubah "✓ Tersalin!" sesaat.
+  btnAcak.addEventListener("click", function () {
+    var fullData = generateDataAcak();
+    salinTeks(fullData, tandaiTersalin, function () {
+      tampilPesan("Gagal menyalin otomatis — coba klik Data Acak lagi");
+    });
+  });
+})();
+</script>
+</body>
+</html>
