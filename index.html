@@ -29,6 +29,8 @@
         #sms-view > .app-container > .card:not(#main-catatan-section) { flex-shrink: 0; }
         #sms-service-section { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
         #sms-service-section > .list-header { flex-shrink: 0; background-color: #eef2f6; padding: 4px 2px; margin: 2px 0 4px 0; z-index: 10; }
+        #sms-active-orders { flex-shrink: 0; overflow-y: hidden; }
+        #sms-active-orders.multi-orders { max-height: 44vh; max-height: 44dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         #sms-scroll-area { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 72px; }
         #sms-prices { max-height: none; overflow-y: visible; }
         #main-catatan-section { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 72px; }
@@ -115,11 +117,11 @@
         .fab-quick-note { width: 50px; height: 50px; border-radius: 50%; background-color: #f1c40f; color: white; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; border: none; transition: 0.2s; position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
         .fab-quick-note:hover { background-color: #f39c12; transform: scale(1.05); }
         #toast-container { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); width: 94%; max-width: 388px; max-height: 140px; overflow: hidden; z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-        .otp-toast { width: 100%; max-height: 138px; box-sizing: border-box; background: linear-gradient(135deg, #14532d 0%, #15803d 100%); color: #ffffff; padding: 8px 12px; border-radius: 10px; border: 2px solid #86efac; box-shadow: 0 8px 20px rgba(0,0,0,0.3); font-weight: 700; font-size: 13px; text-align: center; pointer-events: auto; cursor: pointer; animation: slideIn 0.28s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
-        .otp-toast-title { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #dcfce7; margin-bottom: 4px; }
-        .otp-toast-code { display: block; font-family: 'Courier New', Consolas, monospace; font-size: 22px; font-weight: 900; letter-spacing: 3px; line-height: 1.15; color: #fef08a; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 6px; padding: 5px 8px; word-break: break-all; max-height: 64px; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,0.45); }
-        .otp-toast-code.is-link { font-family: Arial, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.1px; color: #ffffff; text-decoration: underline; }
-        .otp-toast-hint { margin-top: 4px; font-size: 10px; font-weight: 600; color: #bbf7d0; }
+        #toast-container.otp-corner { left: auto; right: 6px; transform: none; width: calc(50% - 10px); max-width: 194px; max-height: 98px; align-items: flex-end; }
+        .otp-toast { width: 100%; max-height: 96px; box-sizing: border-box; background: linear-gradient(135deg, #14532d 0%, #15803d 100%); color: #ffffff; padding: 7px 8px; border-radius: 10px; border: 2px solid #86efac; box-shadow: 0 8px 20px rgba(0,0,0,0.3); font-weight: 700; text-align: center; pointer-events: auto; cursor: pointer; animation: slideIn 0.28s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
+        .otp-toast-title { font-size: 11px; font-weight: 800; letter-spacing: 0.2px; color: #dcfce7; margin-bottom: 4px; line-height: 1.15; }
+        .otp-toast-code { display: block; font-family: 'Courier New', Consolas, monospace; font-size: 25px; font-weight: 900; letter-spacing: 2px; line-height: 1.15; color: #fef08a; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 6px; padding: 5px 4px; word-break: break-all; max-height: 54px; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,0.45); }
+        .otp-toast-code.is-link { font-family: Arial, 'Segoe UI', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0; color: #ffffff; text-decoration: underline; line-height: 1.25; }
         .proxy-toast { width: 100%; max-height: 136px; box-sizing: border-box; background: rgba(15, 23, 42, 0.96); color: #f8fafc; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.28); font-weight: 700; font-size: 13px; line-height: 1.3; text-align: center; pointer-events: auto; cursor: pointer; overflow: hidden; animation: slideIn 0.25s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
         .proxy-toast.is-connected { border-color: #34d399; }
         .proxy-toast.is-error { border-color: #f87171; }
@@ -425,8 +427,8 @@
                 <button type="button" class="country-pill" data-country="TH" onclick="setCountryFilter('TH')">TH</button>
             </div>
         </div>
+        <div id="sms-active-orders"></div>
         <div id="sms-scroll-area">
-            <div id="sms-active-orders"></div>
             <div class="list-group" id="sms-prices">
                 <div style="padding:20px; text-align:center; color:#888; font-size:14px;">Memuat data...</div>
             </div>
@@ -1143,6 +1145,7 @@
     function showProxyToast(message, variant) {
         const container = document.getElementById('toast-container');
         if (!container || !message) return;
+        container.classList.remove('otp-corner');
         container.querySelectorAll('.proxy-toast, .otp-toast').forEach(el => el.remove());
 
         const toast = document.createElement('div');
@@ -2244,6 +2247,7 @@
         const container = document.getElementById('toast-container');
         if (!container) return;
         container.querySelectorAll('.otp-toast, .proxy-toast').forEach(el => el.remove());
+        container.classList.add('otp-corner');
         const val = String(otpCode || '').trim();
         const isLink = /^https?:\/\//i.test(val);
 
@@ -2252,29 +2256,22 @@
 
         const titleEl = document.createElement('div');
         titleEl.className = 'otp-toast-title';
-        const icon = document.createElement('i');
-        icon.className = 'fa-solid fa-bell';
-        titleEl.appendChild(icon);
-        titleEl.appendChild(document.createTextNode(' KODE OTP MASUK'));
+        titleEl.textContent = 'Kode OTP Masuk';
 
         const codeEl = document.createElement('div');
         codeEl.className = 'otp-toast-code' + (isLink ? ' is-link' : '');
         codeEl.textContent = val;
 
-        const hintEl = document.createElement('div');
-        hintEl.className = 'otp-toast-hint';
-        hintEl.textContent = 'Klik notifikasi untuk menyalin OTP';
-
         toast.onclick = () => {
-            if (navigator.clipboard && val) {
-                navigator.clipboard.writeText(val).catch(() => {});
-                hintEl.textContent = 'OTP Berhasil Disalin!';
+            if (val) {
+                doCopy(val, () => {
+                    if (typeof showToast === 'function') showToast('OTP Tersalin!');
+                });
             }
         };
 
         toast.appendChild(titleEl);
         toast.appendChild(codeEl);
-        toast.appendChild(hintEl);
         container.appendChild(toast);
         playNotifSound();
 
@@ -2282,7 +2279,12 @@
             toast.style.opacity = '0';
             toast.style.transform = 'translateY(-10px)';
         }, 4700);
-        setTimeout(() => { toast.remove(); }, 5000);
+        setTimeout(() => {
+            toast.remove();
+            if (!container.querySelector('.otp-toast')) {
+                container.classList.remove('otp-corner');
+            }
+        }, 5000);
     }
 
     // ================= FIREBASE, MENU & ADMIN =================
@@ -5234,6 +5236,10 @@
             Array.from(inactiveContainer.children).forEach(child => { if (!activeIds.includes(child.id)) child.remove(); });
         }
 
+        if (container) {
+            container.classList.toggle('multi-orders', container.children.length > 1);
+            if (container.children.length <= 1) container.scrollTop = 0;
+        }
         if(!orders || !orders.length) return;
 
         orders.forEach(o => {
@@ -5438,6 +5444,10 @@
                 </div>`);
             }
         });
+        if (container) {
+            container.classList.toggle('multi-orders', container.children.length > 1);
+            if (container.children.length <= 1) container.scrollTop = 0;
+        }
         updateSmsTimers();
     }
 
