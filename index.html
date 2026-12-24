@@ -687,6 +687,7 @@
         </div>
         <div class="flex space-x-5 text-lg">
             <button onclick="toggleModal('multiColorModal')" title="Ubah Warna"><i class="fas fa-palette"></i></button>
+            <button onclick="togglePinMulti()" title="Sematkan"><i class="fas fa-thumbtack"></i></button>
             <button onclick="toggleLockMulti()" title="Kunci"><i class="fas fa-lock"></i></button>
             <button onclick="copySelectedNotes()" title="Salin"><i class="far fa-copy"></i></button>
             <button onclick="deleteSelectedNotes()" title="Hapus"><i class="fas fa-trash-alt"></i></button>
@@ -741,7 +742,8 @@
         <div class="flex items-center p-2 theme-bg-header flex-shrink-0 shadow-sm">
             <button onclick="saveAndCloseEditor()" class="text-inherit p-2"><i class="fas fa-check text-xl"></i></button>
             <input type="text" id="editorTitle" oninput="recordHistory(); if(typeof scheduleRealtimeNoteSave==='function') scheduleRealtimeNoteSave();" placeholder="Judul..." class="flex-1 bg-white bg-opacity-90 ml-2 font-semibold text-lg outline-none text-black px-2 py-1 rounded placeholder-gray-500 placeholder-opacity-70">
-            <button id="editorColorIndicator" onclick="toggleModal('editorColorModal')" class="w-7 h-7 rounded border border-black border-opacity-20 ml-3 shadow-sm"></button>
+            <button id="editorPinBtn" onclick="togglePinSingle(true)" class="ml-2 p-2 text-inherit opacity-60 hover:opacity-100 transition-opacity" title="Sematkan"><i class="fas fa-thumbtack text-base"></i></button>
+            <button id="editorColorIndicator" onclick="toggleModal('editorColorModal')" class="w-7 h-7 rounded border border-black border-opacity-20 ml-1 shadow-sm"></button>
             <button onclick="openEditorMenu()" class="ml-3 p-2 text-inherit"><i class="fas fa-ellipsis-v text-lg"></i></button>
         </div>
 
@@ -915,6 +917,7 @@
             <div onclick="openEditorSearchBar()" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="fas fa-search w-6 text-gray-600"></i> Pencarian</div>
             <div onclick="executeCopySingle()" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="far fa-copy w-6 text-gray-600"></i> Salin Catatan</div>
             <div onclick="openShareModal('single')" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="fas fa-paper-plane w-6 text-gray-600"></i> Kirim / Bagikan</div>
+            <div onclick="togglePinSingle(false)" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i id="pinMenuIcon" class="fas fa-thumbtack w-6 text-gray-600"></i> <span id="pinMenuText">Sematkan</span></div>
             <div onclick="toggleLockSingle()" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="fas fa-lock w-6 text-gray-600"></i> <span id="lockMenuText">Kunci</span></div>
             <div onclick="deleteCurrentNote()" class="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center"><i class="fas fa-trash-alt w-6 text-gray-600"></i> Buang</div>
         </div>
@@ -6185,10 +6188,15 @@
             }
 
             filteredDocs.sort((a, b) => {
-                if(currentSort === 'updatedAt') return (b.updatedAt?.toMillis() || Date.now()) - (a.updatedAt?.toMillis() || Date.now());
-                else if(currentSort === 'createdAt') return (b.createdAt?.toMillis() || Date.now()) - (a.createdAt?.toMillis() || Date.now());
+                const pinA = a.pinned ? 1 : 0;
+                const pinB = b.pinned ? 1 : 0;
+                if (pinA !== pinB) return pinB - pinA;
+                const getMs = (ts) => ts ? (typeof ts.toMillis === 'function' ? ts.toMillis() : new Date(ts).getTime()) : Date.now();
+                if(currentSort === 'updatedAt') return getMs(b.updatedAt) - getMs(a.updatedAt);
+                else if(currentSort === 'createdAt') return getMs(b.createdAt) - getMs(a.createdAt);
                 else if(currentSort === 'alphabet') return (a.title || '').localeCompare(b.title || '');
                 else if(currentSort === 'color') return (a.color || 'yellow').localeCompare(b.color || 'yellow');
+                return 0;
             });
 
             if (currentView === 'grid-small') container.className = "grid grid-cols-3 gap-2";
@@ -6213,6 +6221,7 @@
 
                 const colorClass = `color-${note.color || 'yellow'}`;
                 const noteTitle = note.title || (note.type==='checklist' ? 'Daftar Baru' : 'Catatan Kosong');
+                const pinIcon = note.pinned ? `<i class="fas fa-thumbtack text-[11px] text-amber-700 mr-1" title="Disematkan"></i>` : '';
                 const lockIcon = note.locked ? `<i class="fas fa-lock text-[10px] opacity-70 ml-1"></i>` : '';
 
                 let previewContent = '';
@@ -6241,7 +6250,7 @@
                             <div class="flex items-center flex-1 pr-2 overflow-hidden text-inherit h-full">
                                 <h3 class="text-lg truncate font-medium ml-4 text-black opacity-90">${noteTitle}</h3>
                             </div>
-                            <span class="text-xs opacity-60 whitespace-nowrap flex items-center gap-1 flex-shrink-0 mr-3 text-black">${timeString} ${lockIcon}</span>
+                            <span class="text-xs opacity-70 whitespace-nowrap flex items-center gap-1 flex-shrink-0 mr-3 text-black">${pinIcon}${timeString} ${lockIcon}</span>
                         </div>
                     `;
                 } else if (currentView === 'detail') {
@@ -6255,7 +6264,7 @@
                             <p class="text-xs opacity-80 break-words whitespace-normal line-clamp-2">${previewContent}</p>
                         </div>
                         <div class="w-full text-right mt-1">
-                            <span class="text-[10px] font-mono pointer-events-none opacity-70 flex justify-end items-center gap-1">${timeString} ${lockIcon}</span>
+                            <span class="text-[10px] font-mono pointer-events-none opacity-75 flex justify-end items-center gap-1">${pinIcon}${timeString} ${lockIcon}</span>
                         </div>
                     `;
                 } else if (currentView === 'grid-small') {
@@ -6269,7 +6278,7 @@
                             <p class="text-[10px] opacity-80 break-words whitespace-normal line-clamp-2">${previewContent}</p>
                         </div>
                         <div class="w-full text-right mt-1">
-                            <span class="text-[9px] font-mono pointer-events-none opacity-70 flex justify-end items-center gap-1">${timeString} ${lockIcon}</span>
+                            <span class="text-[9px] font-mono pointer-events-none opacity-75 flex justify-end items-center gap-1">${pinIcon}${timeString} ${lockIcon}</span>
                         </div>
                     `;
                 } else if (currentView === 'grid-large') {
@@ -6283,7 +6292,7 @@
                             <p class="text-xs opacity-80 break-words whitespace-normal line-clamp-4">${previewContent}</p>
                         </div>
                         <div class="w-full text-right mt-1">
-                            <span class="text-[10px] font-mono pointer-events-none opacity-70 flex justify-end items-center gap-1">${timeString} ${lockIcon}</span>
+                            <span class="text-[10px] font-mono pointer-events-none opacity-75 flex justify-end items-center gap-1">${pinIcon}${timeString} ${lockIcon}</span>
                         </div>
                     `;
                 }
@@ -6632,9 +6641,96 @@
             toggleModal('editorMenuModal');
         }
 
+        window.syncEditorPinButtonUI = function() {
+            const isPinned = Boolean(currentEditingId && allNotesData[currentEditingId] && allNotesData[currentEditingId].pinned);
+            const btn = document.getElementById('editorPinBtn');
+            if (btn) {
+                btn.classList.toggle('opacity-100', isPinned);
+                btn.classList.toggle('opacity-50', !isPinned);
+                btn.style.color = isPinned ? '#b45309' : '';
+                btn.title = isPinned ? 'Lepas Sematan' : 'Sematkan';
+                const ic = btn.querySelector('i');
+                if (ic) ic.style.transform = isPinned ? 'rotate(-35deg)' : 'none';
+            }
+            const menuTxt = document.getElementById('pinMenuText');
+            if (menuTxt) menuTxt.innerText = isPinned ? 'Lepas Sematan' : 'Sematkan';
+            const menuIc = document.getElementById('pinMenuIcon');
+            if (menuIc) menuIc.className = isPinned ? 'fas fa-thumbtack w-6 text-amber-600' : 'fas fa-thumbtack w-6 text-gray-600';
+        }
+
+        async function persistNoteFieldUpdate(noteId, noteObj, payload) {
+            if (isAdmin && window.currentAdminTab === 'pribadi') {
+                await fsDb.collection("private_notes").doc(noteId).update(payload);
+            } else if (isAdmin && window.currentAdminTab === 'umum') {
+                if (noteObj && noteObj.fullPath) {
+                    await fsDb.doc(noteObj.fullPath).update(payload);
+                } else {
+                    await fsDb.collection("devices").doc(deviceId).collection("notes").doc(noteId).update(payload);
+                }
+            } else {
+                await notesCollectionRef.doc(noteId).update(payload);
+                if (typeof mirrorDeviceNote === 'function') mirrorDeviceNote(noteId, payload, false);
+            }
+        }
+
+        window.togglePinSingle = async function(fromHeader) {
+            if (!currentEditingId) return showToast("Simpan catatan terlebih dahulu untuk menyematkannya.");
+            const note = allNotesData[currentEditingId];
+            if (note) {
+                const newPinStatus = !note.pinned;
+                try {
+                    await persistNoteFieldUpdate(currentEditingId, note, { pinned: newPinStatus });
+                    note.pinned = newPinStatus;
+                    if (Array.isArray(rawNotesData)) {
+                        const rn = rawNotesData.find(x => x.id === currentEditingId);
+                        if (rn) rn.pinned = newPinStatus;
+                    }
+                    if (Array.isArray(window.extraAdminData)) {
+                        const en = window.extraAdminData.find(x => x.id === currentEditingId);
+                        if (en) en.pinned = newPinStatus;
+                    }
+                    window.syncEditorPinButtonUI();
+                    renderNotes();
+                    showToast(newPinStatus ? "Catatan disematkan di atas" : "Sematan catatan dilepas");
+                } catch (e) {
+                    console.error("Gagal sematkan:", e);
+                    showToast("Gagal mengubah status sematan.");
+                }
+            }
+            if (!fromHeader) toggleModal('editorMenuModal');
+        }
+
+        window.togglePinMulti = async function() {
+            const idsToPin = Array.from(window.selectedNotes);
+            cancelMultiSelect();
+            for (const id of idsToPin) {
+                const note = allNotesData[id];
+                if (note) {
+                    const newPinStatus = !note.pinned;
+                    try {
+                        await persistNoteFieldUpdate(id, note, { pinned: newPinStatus });
+                        note.pinned = newPinStatus;
+                        if (Array.isArray(rawNotesData)) {
+                            const rn = rawNotesData.find(x => x.id === id);
+                            if (rn) rn.pinned = newPinStatus;
+                        }
+                        if (Array.isArray(window.extraAdminData)) {
+                            const en = window.extraAdminData.find(x => x.id === id);
+                            if (en) en.pinned = newPinStatus;
+                        }
+                    } catch (e) {
+                        console.error("Gagal sematkan multi:", e);
+                    }
+                }
+            }
+            renderNotes();
+            showToast("Status sematan catatan berhasil diubah.");
+        }
+
         window.openEditorMenu = function() {
             const isLocked = currentEditingId && allNotesData[currentEditingId] && allNotesData[currentEditingId].locked;
             document.getElementById('lockMenuText').innerText = isLocked ? "Buka Kunci" : "Kunci";
+            window.syncEditorPinButtonUI();
             toggleModal('editorMenuModal');
         }
 
@@ -6677,6 +6773,7 @@
             page.className = page.className.replace(/\bcolor-\S+/g, '');
             page.classList.add(`color-${currentEditingColor}`);
             document.getElementById('editorColorIndicator').style.backgroundColor = pastelColorMap[currentEditingColor];
+            if (typeof window.syncEditorPinButtonUI === 'function') window.syncEditorPinButtonUI();
         }
 
         let currentEditingFontSize = 'normal';
