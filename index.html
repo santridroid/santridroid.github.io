@@ -1458,9 +1458,10 @@
         "AMBIYA": "BAMBANG",
         "JAHID": "BAMBANG",
         "MAMBAUS": "RUSLI",
-        "HANI": "FATIH"
+        "HANI": "ULIL",
+        "FATIH": "ULIL"
     };
-    const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "ULTRAMAN", "MAHFUDZ", "KARIM", "UBAYD", "FATIH", "BAMBANG", "RUSLI", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
+    const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "ULTRAMAN", "MAHFUDZ", "KARIM", "UBAYD", "ULIL", "BAMBANG", "RUSLI", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
     let dynamicUsers = [...DEFAULT_USERS];
 
     const DEFAULT_MAIN_URL = "https://santridroid.com";
@@ -1857,7 +1858,8 @@
             "AMBIYA": "BAMBANG",
             "JAHID": "BAMBANG",
             "MAMBAUS": "RUSLI",
-            "HANI": "FATIH"
+            "HANI": "ULIL",
+            "FATIH": "ULIL"
         };
         const savedUser = localStorage.getItem('xurel_selected_user');
         if(savedUser) {
@@ -2047,9 +2049,24 @@
         const inputEl = document.getElementById('vaSeabankInput');
         if (!inputEl) return;
         const rawVal = inputEl.value;
-        const trimmedVal = rawVal.trim();
+        let trimmedVal = rawVal.trim();
+        let fromClipboard = false;
+
         if (!trimmedVal) {
-            return showToast("Masukkan text VA Seabank terlebih dahulu!");
+            try {
+                if (window.SantridroidNative && typeof window.SantridroidNative.readClipboard === 'function') {
+                    trimmedVal = String(window.SantridroidNative.readClipboard() || '').trim();
+                } else if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+                    trimmedVal = String(await navigator.clipboard.readText() || '').trim();
+                }
+            } catch (e) {
+                console.warn("Gagal membaca papan klip:", e);
+            }
+            if (trimmedVal) fromClipboard = true;
+        }
+
+        if (!trimmedVal) {
+            return showToast("Textbox VA & papan klip kosong!");
         }
 
         const origHTML = btnElement ? btnElement.innerHTML : '';
@@ -2067,7 +2084,7 @@
             syncVaPopupDisplay();
             inputEl.value = '';
             if (btnElement) showTempNotif(btnElement, '<i class="fas fa-check"></i> Tersimpan', origHTML);
-            showToast(`VA tersimpan untuk ${getVaDisplayLabel()}`);
+            showToast(fromClipboard ? `VA dari papan klip tersimpan untuk ${getVaDisplayLabel()}` : `VA tersimpan untuk ${getVaDisplayLabel()}`);
         } catch (err) {
             console.error("Gagal simpan VA:", err);
             showModal("Gagal Simpan VA", "Gagal menyimpan ke database. Pastikan Rules Firebase RTDB node 'va_seabank' sudah diset .write: true (" + err.message + ")", "alert");
