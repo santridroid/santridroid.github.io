@@ -150,7 +150,7 @@
         const db = firebase.database();
         const auth = firebase.auth();
 
-        const USER_RENAME_MAP = {
+        let USER_RENAME_MAP = {
             "MIA": "BUSTANUL",
             "BUSTANUL": "MIA",
             "NAZILA": "ULTRAMAN",
@@ -159,10 +159,50 @@
             "AMBIYA": "BAMBANG",
             "JAHID": "BAMBANG",
             "MAMBAUS": "RUSLI",
-            "HANI": "FATIH"
+            "HANI": "ULIL",
+            "FATIH": "ULIL"
         };
-        const DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "ULTRAMAN", "MAHFUDZ", "KARIM", "UBAYD", "FATIH", "BAMBANG", "RUSLI", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
+        let DEFAULT_USERS = ["UMAM", "YANTO", "BUSTANUL", "ULTRAMAN", "MAHFUDZ", "KARIM", "UBAYD", "ULIL", "BAMBANG", "RUSLI", "MIA", "ROHMAN", "NISFAROH", "FAHRI"];
+        let latestCustomUsers = [];
         let availableUsers = [...DEFAULT_USERS];
+
+        function rebuildAvailableUsers() {
+            const mapped = (latestCustomUsers || [])
+                .map(u => {
+                    const up = String(u || '').trim().toUpperCase();
+                    return USER_RENAME_MAP[up] || up;
+                })
+                .filter(u => u.length > 0);
+            availableUsers = [...new Set([...DEFAULT_USERS, ...mapped])];
+            if (typeof renderRequests === 'function') renderRequests();
+            if (typeof populateManualUsers === 'function') populateManualUsers();
+        }
+
+        async function syncUsersFromIndexHtml() {
+            try {
+                const res = await fetch('index.html?_t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const text = await res.text();
+                const mapMatch = text.match(/const\s+USER_RENAME_MAP\s*=\s*(\{[\s\S]*?\});/);
+                const usersMatch = text.match(/const\s+DEFAULT_USERS\s*=\s*(\[[\s\S]*?\]);/);
+                if (mapMatch) {
+                    const parsedMap = JSON.parse(mapMatch[1]);
+                    if (parsedMap && typeof parsedMap === 'object') {
+                        USER_RENAME_MAP = parsedMap;
+                    }
+                }
+                if (usersMatch) {
+                    const parsedUsers = JSON.parse(usersMatch[1]);
+                    if (Array.isArray(parsedUsers) && parsedUsers.length > 0) {
+                        DEFAULT_USERS = parsedUsers.map(u => String(u || '').trim().toUpperCase()).filter(Boolean);
+                    }
+                }
+                rebuildAvailableUsers();
+            } catch (e) {
+                console.warn('Gagal sinkron daftar user dari index.html:', e);
+            }
+        }
+        syncUsersFromIndexHtml();
         let allRequests = {};
         let currentFilter = 'ALL';
         let requestsRef = null;
@@ -229,16 +269,8 @@
 
         function attachListeners() {
             db.ref('custom_users').on('value', snap => {
-                const custom = snap.val() ? Object.values(snap.val()) : [];
-                const mapped = custom
-                    .map(u => {
-                        const up = String(u || '').trim().toUpperCase();
-                        return USER_RENAME_MAP[up] || up;
-                    })
-                    .filter(u => u.length > 0);
-                availableUsers = [...new Set([...DEFAULT_USERS, ...mapped])];
-                renderRequests();
-                populateManualUsers();
+                latestCustomUsers = snap.val() ? Object.values(snap.val()) : [];
+                rebuildAvailableUsers();
             });
 
             if (requestsRef) requestsRef.off();
