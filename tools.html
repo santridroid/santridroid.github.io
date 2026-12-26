@@ -137,7 +137,87 @@
     line-height: 30px;
     text-align: center;
     letter-spacing: 0;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   }
+  .order-badge:active { transform: translateY(-50%) scale(0.92); }
+
+  /* Popup Modal Edit ORDER */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .modal-title {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .modal-textarea {
+    width: 100%;
+    min-height: 220px;
+    max-height: 48vh;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .modal-btn {
+    flex: 1;
+    height: 42px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #ffffff;
+  }
+  .modal-btn-save { background: #16a34a; }
+  .modal-btn-delete { background: #dc2626; }
+  .modal-btn:active { transform: scale(0.97); }
 
   #pesan {
     display: none;
@@ -188,11 +268,25 @@
   <button type="button" class="btn btn-order" id="btn-order">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>
     <span>ORDER</span>
-    <span class="order-badge" id="order-count">13</span>
+    <span class="order-badge" id="order-count" role="button" tabindex="0" title="Edit daftar link ORDER">13</span>
   </button>
 
   <div id="pesan" role="status" aria-live="polite"></div>
 </main>
+
+<div id="order-edit-modal" class="modal-overlay" onclick="tutupModalOrder(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">Edit Link ORDER</div>
+      <button type="button" class="modal-close" onclick="tutupModalOrder()" aria-label="Tutup">&times;</button>
+    </div>
+    <textarea id="order-edit-textarea" class="modal-textarea" placeholder="Satu link per baris&#10;https://id.shp.ee/..."></textarea>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn modal-btn-save" id="btn-order-save">Simpan</button>
+      <button type="button" class="modal-btn modal-btn-delete" id="btn-order-delete">Delete</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -200,6 +294,7 @@
 
   var REMOTE_TOOLS_URL = "https://santridroid.com/tools.html";
   var KUNCI_ORDER_URLS = "tools_order_urls_v1";
+  var KUNCI_ORDER_MANUAL = "tools_order_manual_v1";
   var KUNCI_SIMPAN = "tools_data_acak_v1";
 
   /* ---------- Konfigurasi default offline ---------- */
@@ -241,26 +336,28 @@
     }
   } catch (e) {}
 
-  // Muat daftar ORDER tersimpan dari sinkronisasi online sebelumnya (offline-ready)
+  // Muat daftar ORDER tersimpan dari sinkronisasi online / edit manual (offline-ready)
   function muatOrderTersimpan() {
     try {
       var nativeUrls = (window.CopysNative && typeof window.CopysNative.getSavedOrderUrlsJson === "function")
         ? window.CopysNative.getSavedOrderUrlsJson()
         : "";
-      if (nativeUrls) {
+      if (nativeUrls !== null && nativeUrls !== "") {
         var arrNative = JSON.parse(nativeUrls);
-        if (Array.isArray(arrNative) && arrNative.length) {
+        if (Array.isArray(arrNative)) {
           CONFIG.order_urls = arrNative.filter(function (u) { return String(u || "").trim() !== ""; });
+          CONFIG.order_url = CONFIG.order_urls[0] || "";
           return;
         }
       }
     } catch (e) {}
     try {
       var raw = localStorage.getItem(KUNCI_ORDER_URLS);
-      if (raw) {
+      if (raw !== null) {
         var arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length) {
+        if (Array.isArray(arr)) {
           CONFIG.order_urls = arr.filter(function (u) { return String(u || "").trim() !== ""; });
+          CONFIG.order_url = CONFIG.order_urls[0] || "";
         }
       }
     } catch (e) {}
@@ -330,6 +427,9 @@
       window.CopysNative.syncOrderUrls();
       return;
     }
+    try {
+      if (localStorage.getItem(KUNCI_ORDER_MANUAL) === "1") return;
+    } catch (e) {}
     if (!window.fetch) return;
     fetch(REMOTE_TOOLS_URL + "?_t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
@@ -409,7 +509,82 @@
   }
   window.pilihLinkOrder = pilihLinkOrder;
 
-  btnOrder.addEventListener("click", function () {
+  /* ---------- Popup Edit Link ORDER ---------- */
+  var orderModal = document.getElementById("order-edit-modal");
+  var orderTextarea = document.getElementById("order-edit-textarea");
+  var btnOrderSave = document.getElementById("btn-order-save");
+  var btnOrderDelete = document.getElementById("btn-order-delete");
+
+  function bukaModalOrder() {
+    if (!orderModal || !orderTextarea) return;
+    var list = (CONFIG.order_urls && CONFIG.order_urls.length)
+      ? CONFIG.order_urls
+      : (CONFIG.order_url ? [CONFIG.order_url] : []);
+    orderTextarea.value = list.join("\n");
+    orderModal.classList.add("active");
+    setTimeout(function () { orderTextarea.focus(); }, 80);
+  }
+  window.tutupModalOrder = function () {
+    if (orderModal) orderModal.classList.remove("active");
+  };
+
+  function simpanDaftarOrderManual(arr) {
+    var clean = [];
+    for (var i = 0; i < arr.length; i++) {
+      var u = String(arr[i] || "").trim();
+      if (u) clean.push(u);
+    }
+    CONFIG.order_urls = clean;
+    CONFIG.order_url = clean[0] || "";
+    var jsonStr = JSON.stringify(clean);
+    try {
+      localStorage.setItem(KUNCI_ORDER_URLS, jsonStr);
+      localStorage.setItem(KUNCI_ORDER_MANUAL, "1");
+    } catch (e) {}
+    if (window.CopysNative && typeof window.CopysNative.saveOrderUrlsJson === "function") {
+      window.CopysNative.saveOrderUrlsJson(jsonStr);
+    }
+    updateOrderBadge();
+  }
+
+  if (orderCountEl) {
+    orderCountEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      bukaModalOrder();
+    });
+    orderCountEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        bukaModalOrder();
+      }
+    });
+  }
+
+  if (btnOrderSave) {
+    btnOrderSave.addEventListener("click", function () {
+      var lines = (orderTextarea.value || "").split(/\r?\n/);
+      simpanDaftarOrderManual(lines);
+      window.tutupModalOrder();
+      tampilPesan(CONFIG.order_urls.length + " link ORDER tersimpan");
+    });
+  }
+
+  if (btnOrderDelete) {
+    btnOrderDelete.addEventListener("click", function () {
+      orderTextarea.value = "";
+      simpanDaftarOrderManual([]);
+      if (window.CopysNative && typeof window.CopysNative.clearOrderUrls === "function") {
+        window.CopysNative.clearOrderUrls();
+      }
+      window.tutupModalOrder();
+      tampilPesan("Semua link ORDER dihapus");
+    });
+  }
+
+  btnOrder.addEventListener("click", function (e) {
+    if (e && e.target === orderCountEl) return;
     if (!openShopee(pilihLinkOrder())) tampilPesan("Link ORDER belum diisi");
   });
 
